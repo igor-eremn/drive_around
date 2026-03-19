@@ -1,0 +1,7 @@
+[submodule "frontend"]
+	path = frontend
+	url = https://github.com/igor-eremn/drive_around_frontend
+
+[submodule "backend"]
+	path = backend
+	url = https://github.com/igor-eremn/drive_around_backend
