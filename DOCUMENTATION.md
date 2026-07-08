@@ -69,18 +69,25 @@ All simulation code lives in `backend/internal/comms/`.
   from how the car *entered* (arriving heading W on a SW tile → exit S), and targets
   must be lanes running exactly the way the car would move, which structurally prevents
   crossing into opposite-direction lanes — including on multi-lane loops.
-- **Lane changes** — on straight lanes a blocked car overtakes into an adjacent lane
-  running the same direction (a diagonal one-tile move), and cars occasionally drift
-  lanes voluntarily so multi-lane roads look alive. The same-direction requirement
-  means dividers are never crossed.
+- **Lane changes** — purposeful, not random: a blocked car overtakes into the
+  adjacent same-direction lane, preferring the driver's **left** (passing lane), and
+  unobstructed cars occasionally merge back toward the **right** (keep-right
+  discipline). The same-direction requirement means dividers are never crossed.
+- **Speeds** — every third car is fast (`Agent.Speed = 2`) and takes two steps per
+  tick while on highway tiles, overtaking slower traffic.
+- **Ramps** — `Tile.Ramp` marks a fork: cars on that tile sometimes leave their lane
+  toward the ramp direction. Highway exits leave the inner (right-hand) highway lane
+  down to the city perimeter; entries feed it from the city.
 - `Grid{Width, Height, Tiles[][]}` — y is the row index (down), x the column (right).
 - Lane convention everywhere: horizontal road pair = top row W / bottom row E;
   vertical pair = left col S / right col N (right-hand traffic).
-- `CityMap()` (`map.go`) — the current 200×200 city: a **6-lane ring highway**
-  (3 lanes per direction, no lights, rows/cols 1–6), a **river** (water tiles crossing
-  the whole map, every crossing road becomes a bridge), a 2-lane city perimeter inside
-  the highway, and internal roads every 24 tiles → 36 four-way + 24 T intersections.
-  ~150 agents spread over all lanes. `TestGrid()` keeps the old 20×20 loop map.
+- `CityMap()` (`map.go`) — the current 200×200 city: a **4-lane one-way ring highway**
+  (rings 1–4, clockwise, no lights; one-way because on a concentric two-direction ring
+  the outer direction can never reach the city without crossing oncoming lanes),
+  **exit/entry ramps** across the gap connecting the highway's inner lane to the city
+  perimeter, a **river** (every crossing road becomes a bridge), and internal roads
+  every 24 tiles → 36 four-way + 24 T intersections. ~150 agents spread over all
+  lanes. `TestGrid()` keeps the old 20×20 loop map.
 - **Buildings** — city blocks are filled procedurally (deterministic seed): buildings on
   a coarse lattice with a one-tile sidewalk gap around roads, footprints 1×1 / 2×1 /
   1×2 / 2×2, floors increasing toward the map center (downtown), three facade kinds.
@@ -99,6 +106,11 @@ staggered per intersection id. A car may enter the box only if its approach axis
 *and* the box holds fewer than 3 cars (a full 4-tile ring is the only way the circulation
 can deadlock, so capping at 3 makes gridlock impossible). Cars already inside the box
 always continue regardless of the light.
+
+**Left-turn yield** — straight-through traffic has priority: a left turn (which crosses
+the oncoming flow) is only started when no car is at or just before the opposite
+approach; otherwise the car waits at the stop line for a gap (and may re-plan a
+different exit next tick).
 
 ### Simulation (`simulation.go`, `coord_map.go`)
 
