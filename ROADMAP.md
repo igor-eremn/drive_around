@@ -10,20 +10,28 @@ Legend: `[B]` backend (Go), `[F]` frontend (React/Three.js).
 
 ## Stage 0 — Current state (done)
 
-- 60×60 city map: perimeter loop + 2 internal vertical and 2 internal horizontal roads.
-- Tiles carry a direction (`N/S/E/W` + diagonal corner tiles); agents follow tile directions,
-  lane-locked, one agent per tile; ~28 agents.
-- **Intersections**: every crossing is a 2×2 box (4 four-way + 8 three-way); cars pick a
-  random exit arm and follow a counter-clockwise micro-route through the box.
+- 200×200 urban map: **6-lane ring highway** (3 per direction, no lights), a **river**
+  crossing the map with **bridges** wherever roads cross it, a 2-lane city perimeter,
+  internal roads every 24 tiles, sidewalks along every road, pavement elsewhere.
+- Tiles carry a direction (`N/S/E/W` + diagonal corner tiles); agents follow tile
+  directions, one agent per tile; ~150 agents. **Lane changes** on multi-lane roads:
+  blocked cars overtake into same-direction lanes, plus occasional voluntary drifts;
+  corner exits are arrival-aware so multi-lane loops stay lane-correct.
+- **Intersections**: every city crossing is a 2×2 box (36 four-way + 24 three-way);
+  cars pick a random exit arm and follow a micro-route through the box.
 - **Traffic lights** on all 3+/4-arm intersections: EW/NS phases with all-red clearance,
-  staggered per intersection; cars stop at stop lines on red; box entry capped to
-  prevent gridlock. (Stage 4 will add stop signs, right-of-way, brake lights.)
+  staggered; cars stop at stop lines on red; box entry capped to prevent gridlock.
+- **Buildings**: dense procedural blocks (1×1 up to 2×2 footprints, up to ~19 floors
+  downtown, three facade kinds), merged meshes with canvas window/roof textures and
+  set-back tiers.
 - Tick-based simulation (1–50 Hz), pause/resume/restart, WebSocket sync; Go unit tests
-  for map shape, collision/off-road invariants, and red-light blocking.
-- Smooth frontend interpolation: waypoint queue, rounded corners, continuous car rotation.
-- Styled tiles (grass, asphalt, edge lines, dashed center divider incl. corner tiles,
-  stop lines, direction arrows), low-poly car models, traffic-light poles.
-- City-builder camera: drag pan / scroll zoom / WASD+QE+RF keyboard, clamped to the map.
+  for map shape, bridges, collision/off-road invariants, and red-light blocking.
+- **Timestamped entity interpolation**: cars render a fixed delay behind the newest
+  tick at constant speed — tick rate changes speed, never smoothness.
+- Instanced rendering (cars 5 draw calls, lights 4); no per-tick React/console churn.
+- **Agent panel** (left): lists all agents; selecting one (list or click in world)
+  locks the Top camera on it; modes Free / Top / Dynamic (chase cam).
+  (Stage 3 grows this panel into the algorithm inspector.)
 
 ---
 

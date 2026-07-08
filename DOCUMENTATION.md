@@ -62,18 +62,30 @@ All simulation code lives in `backend/internal/comms/`.
 
 ### World model (`hub.go`, `map.go`, `intersection.go`)
 
-- `Tile{Type, Dir}` — `Type` ∈ `road | house | empty | intersection`; `Dir` is a `RoadDir`.
+- `Tile{Type, Dir, Bridge}` — `Type` ∈ `road | house | empty | intersection | water`;
+  `Dir` is a `RoadDir`; `Bridge` marks road tiles crossing water.
 - `RoadDir` — 8 values. Cardinals (`N/S/E/W`) mean "leave this tile in that direction".
-  Diagonals (`NE/NW/SE/SW`) are **corner tiles**: two candidate exits are tried in a fixed
-  order (e.g. `NE` = try East, else North); the order is chosen so cars never cross into
-  the adjacent opposite lane.
+  Diagonals (`NE/NW/SE/SW`) are **corner tiles** carrying two flows; the exit is chosen
+  from how the car *entered* (arriving heading W on a SW tile → exit S), and targets
+  must be lanes running exactly the way the car would move, which structurally prevents
+  crossing into opposite-direction lanes — including on multi-lane loops.
+- **Lane changes** — on straight lanes a blocked car overtakes into an adjacent lane
+  running the same direction (a diagonal one-tile move), and cars occasionally drift
+  lanes voluntarily so multi-lane roads look alive. The same-direction requirement
+  means dividers are never crossed.
 - `Grid{Width, Height, Tiles[][]}` — y is the row index (down), x the column (right).
 - Lane convention everywhere: horizontal road pair = top row W / bottom row E;
   vertical pair = left col S / right col N (right-hand traffic).
-- `CityMap()` (`map.go`) — the current 60×60 map: a perimeter loop (diagonal corner
-  tiles at the four map corners) plus two internal vertical and two internal horizontal
-  roads, producing 4 four-way and 8 three-way (T) intersections. ~28 agents are spread
-  evenly over straight lanes. `TestGrid()` keeps the old 20×20 loop map for reference.
+- `CityMap()` (`map.go`) — the current 200×200 city: a **6-lane ring highway**
+  (3 lanes per direction, no lights, rows/cols 1–6), a **river** (water tiles crossing
+  the whole map, every crossing road becomes a bridge), a 2-lane city perimeter inside
+  the highway, and internal roads every 24 tiles → 36 four-way + 24 T intersections.
+  ~150 agents spread over all lanes. `TestGrid()` keeps the old 20×20 loop map.
+- **Buildings** — city blocks are filled procedurally (deterministic seed): buildings on
+  a coarse lattice with a one-tile sidewalk gap around roads, footprints 1×1 / 2×1 /
+  1×2 / 2×2, floors increasing toward the map center (downtown), three facade kinds.
+  `Building{X, Y, W, D, Floors, Kind}` occupies `house` tiles and is served once via
+  `buildings.init`.
 
 **Intersections** (`intersection.go`) — every road crossing is a 2×2 tile box
 (`TileIntersection`). Traffic inside the box circulates counter-clockwise over the ring
@@ -119,8 +131,9 @@ hub. Messages are JSON envelopes `{ "type": string, "data": any }`.
 | server → client | `simulation.init` | `{tickRateHz, paused}` (also re-broadcast after any control change) |
 | server → client | `grid.init` | `Grid` |
 | server → client | `agents.init` / `agents.update` | `Agent[]` (`{id, x, y}`) |
-| server → client | `coordmap.init` / `coordmap.update` | `CoordMap` |
+| server → client | `coordmap.init` | `CoordMap` (not re-broadcast per tick — too large at 200×200 and unused by the frontend; `coordmap.update` only follows a restart) |
 | server → client | `lights.init` / `lights.update` | `LightState[]` (`{id, x, y, green: "EW"\|"NS"\|"none", arms}`; `x,y` = box origin) |
+| server → client | `buildings.init` | `Building[]` (`{x, y, w, d, floors, kind}`) |
 | server → client | `server.tick` | `{tick}` |
 | server → client | `simulation.error` | `{message}` |
 
@@ -152,7 +165,23 @@ Coordinate conventions:
   lanes with opposite directions (detected from neighboring tile dirs), and faint
   direction arrows every third tile on straight lanes.
 
-`AgentLayer.tsx` — smooth movement over discrete backend ticks:
+`BuildingsLayer.tsx` — all buildings are merged into a handful of static meshes (one
+per facade kind + one for roofs). Facade and roof textures are generated on a canvas
+(window grid with some lit windows); box UVs are scaled per building so windows stay
+square. Tall buildings get set-back tiers (up to three stacked blocks), each capped
+with a roof slab.
+
+`AgentLayer.tsx` — smooth movement over discrete backend ticks. Cars are rendered as
+five `InstancedMesh`es (body/cabin/wheels/head/tail lights — five draw calls for any
+number of cars) with per-instance body colors; clicking a car selects it and locks the
+top-down camera on it. Per-frame car positions/headings are published to
+`agentVisuals` (a plain module-level map) for the follow camera.
+
+Movement uses **timestamped entity interpolation**: each incoming tile position gets a
+timestamp exactly one tick after the previous waypoint, and the car renders a fixed
+delay (1.35 ticks) behind the newest one, moving at constant speed through the timed
+polyline. Tick-rate changes only change that speed — WebSocket jitter never causes
+speed oscillation. Path shaping on top of that:
 
 - Each car keeps a **waypoint queue** of received tile-center positions and travels along
   that polyline at `tileSize × tickRate` per second. Speed adapts ±(0.5–2.5×) to the
@@ -165,10 +194,32 @@ Coordinate conventions:
 - Cars are low-poly models (body, glass cabin, 4 wheels, head/tail lights) with a color
   assigned per agent id.
 
+`TrafficLightLayer.tsx` — four `InstancedMesh`es (pole, head, red lamp, green lamp);
+lamp on/off is per-instance color, so the whole city of lights is four draw calls.
+
+### Camera (`CameraRig.tsx`)
+
+- **Free** — city-builder controls: drag pans, scroll/pinch zooms, WASD/arrows pan,
+  Q/E rotate, R/F zoom; focus clamped to the map, never below the horizon.
+- **Top** — locked directly above the selected car, looking straight down.
+- **Dynamic** — third-person chase camera behind the car's tail.
+  Follow modes read `agentVisuals` each frame with exponential smoothing; R/F adjusts
+  follow distance; returning to free keeps the view centered on the car.
+
 ### Panels
 
-`ClickTogglePanel` — connection status, last read/write, agent coordinates, activity log.
-`ControlsPanel` — tick-rate input, pause/resume/restart.
+`AgentPanel` (left, always visible) — lists every agent; clicking one (in the list or
+in the world) selects it and locks the Top camera on it; the detail view has the
+camera mode switch (Free / Top / Dynamic).
+`ControlsPanel` (right) — socket status, tick-rate input, pause/resume/restart.
+
+### Performance notes
+
+- The comms layer keeps **no per-message React state and never console.logs
+  payloads** — both used to run per tick, which re-rendered the whole app several
+  times a tick and leaked memory (Chrome retains logged objects).
+- Tiles, cars, traffic lights are instanced; buildings are merged static meshes.
+- `coordmap.update` is not broadcast per tick (huge at 200×200, unused by the client).
 
 ## Development history
 
