@@ -76,8 +76,11 @@ All simulation code lives in `backend/internal/comms/`.
 - **Speeds** — every third car is fast (`Agent.Speed = 2`) and takes two steps per
   tick while on highway tiles, overtaking slower traffic.
 - **Ramps** — `Tile.Ramp` marks a fork: cars on that tile sometimes leave their lane
-  toward the ramp direction. Highway exits leave the inner (right-hand) highway lane
-  down to the city perimeter; entries feed it from the city.
+  toward the ramp direction. Each ramp is a diagonal **staircase of corner tiles**
+  (the frontend rounds corners, so cars sweep through it like a curved slip road),
+  ending in one cardinal tile that merges into the destination lane. Corner tiles
+  may chain because target checks use `dirMatches` (a corner counts as carrying
+  both of its component flows).
 - `Grid{Width, Height, Tiles[][]}` — y is the row index (down), x the column (right).
 - Lane convention everywhere: horizontal road pair = top row W / bottom row E;
   vertical pair = left col S / right col N (right-hand traffic).
@@ -183,17 +186,21 @@ per facade kind + one for roofs). Facade and roof textures are generated on a ca
 square. Tall buildings get set-back tiers (up to three stacked blocks), each capped
 with a roof slab.
 
-`AgentLayer.tsx` — smooth movement over discrete backend ticks. Cars are rendered as
-five `InstancedMesh`es (body/cabin/wheels/head/tail lights — five draw calls for any
-number of cars) with per-instance body colors; clicking a car selects it and locks the
-top-down camera on it. Per-frame car positions/headings are published to
+`AgentLayer.tsx` — smooth movement over discrete backend ticks. There are four
+vehicle kinds — sedan, SUV, pickup, semi truck — chosen per agent id (40/30/20/10%
+mix); each kind's parts are `InstancedMesh`es sized to its population, with
+per-instance tinting on the painted parts. Clicking any vehicle selects it and locks
+the top-down camera on it. Per-frame positions/headings are published to
 `agentVisuals` (a plain module-level map) for the follow camera.
 
 Movement uses **timestamped entity interpolation**: each incoming tile position gets a
 timestamp exactly one tick after the previous waypoint, and the car renders a fixed
 delay (1.35 ticks) behind the newest one, moving at constant speed through the timed
 polyline. Tick-rate changes only change that speed — WebSocket jitter never causes
-speed oscillation. Path shaping on top of that:
+speed oscillation. When a car resumes after being parked (red light, yield, jam), the
+stale last timestamp is bumped to the current render time first — otherwise the new
+segment would span the whole idle period and the car would visibly jump most of a
+tile on pull-away. Path shaping on top of that:
 
 - Each car keeps a **waypoint queue** of received tile-center positions and travels along
   that polyline at `tileSize × tickRate` per second. Speed adapts ±(0.5–2.5×) to the
