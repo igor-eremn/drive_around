@@ -15,7 +15,8 @@ Legend: `[B]` backend (Go), `[F]` frontend (React/Three.js).
 - **Continuous traffic**: safe following distances, lane changes, turn signals, brake lights, curb
   parking, and junctions that can't be blocked. 2,000 cars.
 - **A\* routing** that avoids jams, with an off switch.
-- **Paper look**: a printed map that pops up into folded buildings and flattens from above.
+- **Architect's model**: white buildings, wooden landmarks and colourful traffic, turning into a
+  plan from above.
 - **Jam tracing**: click a stuck car to see who the queue starts with, and why.
 - **Two futures**: change one thing and watch both outcomes side by side.
 - **Interface**: live numbers, speed and car count, traffic colours on the roads, car search, and

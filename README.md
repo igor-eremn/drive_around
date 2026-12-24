@@ -1,16 +1,16 @@
 # DriveAround
 
-A living city on a printed map. A Go server simulates every car, and a React and Three.js app draws
-it in the browser as folded paper, ink lines and flat colours.
+A living city, built like an architect's model. A Go server simulates every car, and a React and Three.js app draws
+it in the browser in white plaster, card and wood. Only the traffic has strong colour.
 
-![The paper city from above](docs/images/city.jpg)
+![The model city from above](docs/images/city.jpg)
 
 ## Three things to try
 
-**Flatten it.** Look straight down, or press Flat map, and the buildings fold away into a street map
-with names. Tilt, and the city pops up again.
+**Flatten it.** Look straight down, or press Flat map, and the model turns into an architect's plan:
+dark buildings, light streets, and street names. Tilt, and the city rises again.
 
-![The same city as a flat street map](docs/images/map.jpg)
+![The same city as a flat plan](docs/images/map.jpg)
 
 **Ask who started the jam.** Click a stuck car. A red thread runs through every car it waits for, to
 the one where the jam starts, and the card says what holds that one.

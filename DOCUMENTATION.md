@@ -144,19 +144,21 @@ disconnected, then reconnects by itself.
 ## Drawing (`frontend/src/scene`)
 
 - **Few draw calls:** `MeshBuilder` merges each layer (ground, markings, structures, details, buildings) into
-  one vertex-coloured mesh. Trees, cars and lamps are instanced. A full frame is about 30 draw calls
-  and 1.4 million triangles, or 46 calls and 2.1 million with two futures.
-- **Paper** (`paper.ts`): one material for everything. It draws flat ink, hatching instead of shading,
-  and outlines along folds. Hatching keeps its size on screen at any zoom. Only pure white parts of a
-  vehicle or person take its colour. `palette.ts` holds the few inks, and every colour snaps to one.
-- **Folding:** looking straight down lowers one shared number, `paper.rise`, which flattens every
-  building and tree in the shader. `mapSheet.ts` prints the street names.
+  one vertex-coloured mesh. Trees, cars and lamps are instanced. A full frame is about 28 draw calls
+  and 1.8 million triangles, or 42 calls and 2.4 million with two futures.
+- **Model** (`model.ts`): one material for everything. `palette.ts` holds what the model is made of,
+  and every colour of a standing thing snaps to the nearest of those. Wood marks the landmarks and a
+  few other buildings. Only cars, lights and overlays use strong colours, and cars keep theirs in
+  shadow. Only pure white parts of a vehicle or person take its colour.
+- **Soft shading:** `heightMap` draws all buildings from above once. The shader looks up eight spots
+  around each point and darkens it where taller buildings close it in.
+- **Plan:** looking straight down lowers one shared number, `model.rise`, which flattens every building
+  and tree in the shader, drops the light and makes buildings dark. `lettering.ts` draws the names.
 - **Two futures:** both sets of cars and lights are drawn, and the shader drops the pixels on the wrong
   side of the line. The city itself is drawn once.
 - **Scenery** (`Life.tsx`): the browser moves pedestrians, boats and the Ferris wheel by itself. They
   never meet the traffic, so the server knows nothing about them, and each browser shows its own.
-- **Windows** are drawn in the building shader and fade to an average colour far away, so they don't
-  flicker.
+- **Floors** are faint lines drawn in the shader. They fade out far away, so they don't flicker.
 - **Shadows** of buildings and trees are rendered once, because they never move. Cars get a soft
   patch underneath instead.
 - **Smooth cars:** `net/playback.ts` draws about two frames behind the newest one and glides between
