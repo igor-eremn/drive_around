@@ -1,19 +1,46 @@
-# drive_around
+# DriveAround
 
-A 3D city traffic simulation for visualizing pathfinding algorithms — a Go backend runs
-the authoritative tick-based simulation, a React + Three.js frontend renders it.
+A living miniature city. A Go server simulates every car, and a React and Three.js app draws it in
+the browser.
 
-- **[DOCUMENTATION.md](DOCUMENTATION.md)** — architecture, world model, WebSocket
-  protocol, rendering details, development history.
-- **[ROADMAP.md](ROADMAP.md)** — staged plan: destinations & pathfinding (BFS/DFS/
-  Dijkstra/A*), per-car algorithm selection, traffic lights, emergency vehicles,
-  congestion-aware routing, city generation.
+![The city from above, with one car selected](docs/images/city.jpg)
 
-## Quick start
+- **Real roads:** streets, avenues, a boulevard, a ring road, river bridges and a raised expressway
+  with ramps. Cars keep their distance, change lanes, signal, brake and obey traffic lights.
+- **Real trips:** every car parks, picks a new destination, finds the fastest way with A\*, and
+  changes its mind when streets jam up.
+- **Up to 1,200 cars:** 600 by default.
+
+## Run it
+
+You need Go 1.25+ and Node 24+ (Node 22.18+ also works).
 
 ```bash
-git clone --recurse-submodules <repo-url>
-
-cd backend && go run .            # ws://localhost:8080/ws
-cd frontend && npm install && npm run dev   # http://localhost:5173
+git clone --recurse-submodules https://github.com/igor-eremn/drive_around
+cd drive_around
 ```
+
+Start the server in one terminal:
+
+```bash
+cd backend && go run .
+```
+
+Start the app in another, then open http://localhost:5173:
+
+```bash
+cd frontend && npm install && npm run dev
+```
+
+## Where things are
+
+| Path | What it is |
+|---|---|
+| [backend/](backend) | City generator, traffic simulation, WebSocket server (submodule) |
+| [frontend/](frontend) | 3D view and controls (submodule) |
+| [DOCUMENTATION.md](DOCUMENTATION.md) | How it all works, and the protocol between the two |
+| [ROADMAP.md](ROADMAP.md) | What is done and what comes next |
+| [docs/superpowers/specs/](docs/superpowers/specs) | Design notes |
+
+`backend` and `frontend` are separate repositories. This one records which versions belong together:
+after `git pull`, run `git submodule update --init`.

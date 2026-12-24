@@ -8,56 +8,28 @@ Legend: `[B]` backend (Go), `[F]` frontend (React/Three.js).
 
 ---
 
-## Stage 0 — Current state (done)
+## Stage 0 — Current state (rebuilt December 2026)
 
-- 200×200 urban map: an **irregular internal grid with partial roads** (dead-end T
-  intersections mid-map), a **river** with **bridges**, and a **riverside expressway**
-  through the city (Highway-flagged: cheaper A* edges + fast-car double-step, so long
-  trips genuinely take it). Edge districts along the map border are high-rise with
-  dense parking. Mini **parks with trees** scattered through the blocks.
-- **Parking + real trips**: curbside stall runs on the driver's right of every lane.
-  Agents spawn parked; on a randomized dwell timer they pick a new random **free,
-  reserved** spot and drive there, then park again. Reservations + a 40-tick blocked
-  replan prevent the spot-contention deadlock class entirely (tested: all 150 agents
-  complete trips over 4000 ticks).
-- **Pathfinding**: A\* search over a static directed graph of the whole road network
-  (built once at startup), with highway tiles weighted cheaper so long trips
-  genuinely route via the highway when it's faster. See DOCUMENTATION.md for the
-  graph construction details (corner-exit resolution, ramp/parking edges).
-- **Intersections**: every city crossing is a 2×2 box (36 four-way + 24 three-way);
-  cars follow their planned path's exit through the box (no more random exit choice).
-  Left turns yield to oncoming straight-through traffic.
-- **Traffic lights** on all 3+/4-arm intersections: EW/NS phases with all-red clearance,
-  staggered; cars stop at stop lines on red; box entry capped to prevent gridlock.
-- **Buildings**: dense procedural blocks (1×1 up to 3×3 footprints, floors increasing
-  downtown, three facade kinds), merged meshes with canvas window/roof textures and
-  set-back tiers.
-- Tick-based simulation (1–50 Hz), pause/resume/restart, WebSocket sync; Go unit tests
-  for the graph, map shape, bridges, parking/agent invariants, trip completion,
-  red-light blocking, and highway weighting.
-- **Timestamped entity interpolation**: cars render a fixed delay behind the newest
-  tick at constant speed — tick rate changes speed, never smoothness.
-- Instanced rendering (4 vehicle kinds, lights 4 draw calls); no per-tick
-  React/console churn.
-- **Route visualization**: selecting a car draws a Google-Maps-style line along its
-  remaining planned path to its destination, clipped client-side as it drives.
-- **Parking progress**: a small filling ring hovers over any car currently dwelling at
-  a spot.
-- **Agent panel** (left): lists all agents; selecting one (list or click in world)
-  locks the Top camera on it; modes Free / Top / Dynamic (chase cam).
+- **Lane-based city** in place of the old tile grid: curved streets, two-lane avenues, a three-lane
+  boulevard, a ring road, river bridges, and a raised expressway with ramps.
+- **Continuous traffic**: safe following distances, lane changes, turn signals, brake lights, curb
+  parking, and junctions that can't be blocked. 600 cars by default, up to 1,200.
+- **A\* routing** that avoids jams, with an off switch.
+- **Miniature look**: warm sun, soft shadows, parks, trees and a skyline.
+- **Interface**: live numbers, speed and car count, traffic colours on the roads, car search, and
+  free, chase and top cameras.
+- **Compact binary protocol** and tests in both repositories.
+
+[DOCUMENTATION.md](DOCUMENTATION.md) explains how it works.
 
 ---
 
-## Stage 1 — Map foundation (done — folded into Stage 0)
+## Stage 1 — Map foundation (done)
 
-Superseded by the parking/pathfinding work: the map is generated data (not literal
-JSON yet, but a single procedural generator with clear seams), intersections already
-support multiple legal exits, and buildings/parking are real destinations with access
-tiles. Remaining optional items:
+Optional leftovers:
 
-- [ ] A JSON/text map format loaded at startup (currently `CityMap()` is the only
-  source; useful if we ever want hand-authored or shareable maps).
-- [ ] Tiny in-browser map editor (paint tiles, export JSON).
+- [ ] Load the city plan from a file instead of the tables in `city/plan.go`.
+- [ ] A small in-browser city editor.
 
 ## Stage 2 — Destinations & pathfinding (done — see Stage 0)
 
@@ -78,7 +50,7 @@ letting the *algorithm* vary and be inspected.
 
 - [F] Dropdown on the agent panel to change the selected car's algorithm (sent to
   backend, route recomputed live) — depends on Stage 2's multi-algorithm support.
-- [F] "Explain mode": visualize the search itself — visited tiles / frontier animated
+- [F] "Explain mode": visualize the search itself — visited links / frontier animated
   step-by-step for the selected car's last route computation.
 - [B] Expose per-route metrics: path length, nodes expanded, computation time.
 - [F] Side-by-side comparison: same origin/destination run through all algorithms, table of metrics.
@@ -86,25 +58,29 @@ letting the *algorithm* vary and be inspected.
 **Done when:** you can click any car, switch it BFS → A\*, and *see* both the new route and
 how the algorithm explored the map.
 
-## Stage 4 — Traffic rules (mostly done — see Stage 0)
+## Stage 4 — Traffic rules (done)
 
-Traffic lights, queuing, and deadlock-proof box occupancy all shipped as part of the
-intersection rework. Remaining:
+Traffic lights, yielding on left turns, turn signals and brake lights all work.
 
-- [B] Stop signs / right-of-way for the map's plain 2-arm corner turns (currently just
-  forced turns with no other traffic to yield to, since there's nothing to conflict
-  with there).
-- [F] Brake lights on waiting/queued cars.
+## Stage 4.5 — Adaptive signals (planned, starts Dec 26, 2026)
 
-**Done when:** brake lights visibly light up on any car stopped at a red light or
-waiting in a queue.
+Question: can lights that learn beat good conventional control, and when do they fail?
+Full design: [learning traffic lights](docs/superpowers/specs/2026-12-23-learning-traffic-lights-design.md).
+Comes before the algorithm picker in Stages 2 and 3.
+
+- [x] [B] Left turns that don't block each other, and an adjustable car count.
+- [ ] [B] Fair traffic: per-car random streams and a seed setting.
+- [ ] [B] Swappable light controllers: tuned timer and max-pressure.
+- [ ] [B] Headless benchmark over unseen seeds (taken from Stages 6 and 8).
+- [ ] [B] Learned lights: one small shared network, trained in Go.
+- [ ] [B][F] Side-by-side view with live numbers, then a public deployment.
+
+**Done when:** on unseen seeds, learned lights are measured against a tuned timer
+and max-pressure, and anyone can open the comparison.
 
 ## Stage 5 — Heterogeneous vehicles
 
-- [F] Four vehicle kinds already render (sedan/SUV/pickup/semi truck) and `Agent.Speed`
-  already lets fast cars double-step on the highway — done.
-- [B] True sub-tile/continuous speed (position becomes float, not integer-tile) so
-  speed differences show up on city streets too, not just the highway.
+- [x] Four vehicle kinds with their own size, acceleration and pace.
 - [B] Bus/taxi behavior: fixed loop routes instead of random parking-to-parking trips.
 - [B] **Emergency vehicles**: highest priority — traffic lights preempt to green on their
   approach, other cars yield/pull aside; spawned on demand ("dispatch" button).
@@ -115,25 +91,19 @@ cars yield to it.
 
 ## Stage 6 — Traffic & congestion
 
-- [B] Congestion metrics per road segment (occupancy / average speed, rolling window).
-- [B] **Traffic-aware routing**: edge weights include live congestion → weighted Dijkstra/A\*
-  really differ from BFS now; optional periodic mid-trip rerouting.
+- [x] Travel time per link, jam-avoiding routes, and mid-trip re-planning.
 - [B] Demand patterns: rush hour schedules, popular destinations, spawn-rate control.
-- [F] Congestion heatmap overlay (toggle); simulation-wide stats panel (avg trip time,
-  throughput) — compare how the algorithm mix affects city-wide traffic.
+- [x] Traffic colours on the roads and live city numbers.
+- [F] Compare how the algorithm mix affects city-wide traffic.
 
 **Done when:** blocking a road (or rush hour) visibly reroutes traffic-aware cars while
 BFS cars sit in the jam.
 
-## Stage 7 — Bigger city
+## Stage 7 — Bigger city (mostly done)
 
-- [B] Procedural city generation: blocks, arterials vs side streets, zoning
-  (residential/commercial → trip origins/destinations).
-- [B] Multi-lane roads, one-way streets, roundabouts; lane changing.
-- [B] Performance pass: target a few hundred agents (instanced car rendering [F],
-  spatial indexing, delta updates over WebSocket instead of full agent lists).
-
-**Done when:** a generated ~100×100 city runs smoothly with 200+ cars.
+- [x] Multi-lane roads, lane changing, and hundreds of cars at 60 fps.
+- [ ] [B] One-way streets and roundabouts.
+- [ ] [B] Zoning (homes, offices), so trips have a reason.
 
 ## Stage 8 — Extras (grab-bag, any order)
 
@@ -142,7 +112,7 @@ BFS cars sit in the jam.
 - Random events: accidents, road closures, weather (speed modifier).
 - Scenario save/load and shareable replays.
 - Headless benchmark mode: run N trips per algorithm without rendering, output a comparison report.
-- Sound (engine hum, sirens), camera follow-mode for a selected car.
+- Sound (engine hum, sirens).
 
 ---
 
@@ -153,4 +123,4 @@ Not a stage — applies continuously:
 - Tests: Go unit tests for movement/pathfinding rules; a deterministic seed mode for reproducibility.
 - Versioned WebSocket protocol + map schema (things will change every stage).
 - CI for both submodules (build + lint + test).
-- Keep `DOCUMENTATION.md` and `extractions/` logs updated as stages land.
+- Keep `DOCUMENTATION.md` and the three READMEs current as stages land.
