@@ -13,7 +13,7 @@ Legend: `[B]` backend (Go), `[F]` frontend (React/Three.js).
 - **Lane-based city** in place of the old tile grid: curved streets, two-lane avenues, a three-lane
   boulevard, a ring road, river bridges, and a raised expressway with ramps.
 - **Continuous traffic**: safe following distances, lane changes, turn signals, brake lights, curb
-  parking, and junctions that can't be blocked. 600 cars by default, up to 1,200.
+  parking, and junctions that can't be blocked. 1,000 cars by default, up to 2,000.
 - **A\* routing** that avoids jams, with an off switch.
 - **Miniature look**: warm sun, soft shadows, parks, trees and a skyline.
 - **Interface**: live numbers, speed and car count, traffic colours on the roads, car search, and
@@ -80,8 +80,8 @@ and max-pressure, and anyone can open the comparison.
 
 ## Stage 5 — Heterogeneous vehicles
 
-- [x] Four vehicle kinds with their own size, acceleration and pace.
-- [B] Bus/taxi behavior: fixed loop routes instead of random parking-to-parking trips.
+- [x] Ten vehicle kinds with their own size, acceleration and pace.
+- [x] Buses run fixed lines between stops. Taxis only make shorter stops so far.
 - [B] **Emergency vehicles**: highest priority — traffic lights preempt to green on their
   approach, other cars yield/pull aside; spawned on demand ("dispatch" button).
 - [F] Siren light animation for emergency vehicles.
@@ -108,7 +108,7 @@ BFS cars sit in the jam.
 ## Stage 8 — Extras (grab-bag, any order)
 
 - Day/night cycle with headlights mattering.
-- Pedestrians + crosswalks.
+- Pedestrians that use the crosswalks (today they only walk around their block).
 - Random events: accidents, road closures, weather (speed modifier).
 - Scenario save/load and shareable replays.
 - Headless benchmark mode: run N trips per algorithm without rendering, output a comparison report.

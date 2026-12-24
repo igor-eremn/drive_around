@@ -9,7 +9,11 @@ the browser.
   with ramps. Cars keep their distance, change lanes, signal, brake and obey traffic lights.
 - **Real trips:** every car parks, picks a new destination, finds the fastest way with A\*, and
   changes its mind when streets jam up.
-- **Up to 1,200 cars:** 600 by default.
+- **Ten kinds of vehicle:** from motorbikes to trucks, plus taxis with short stops and buses that run
+  six lines between their own stops.
+- **Up to 2,000 cars:** 1,000 by default.
+- **A city worth looking at:** pedestrians, river boats, a stadium, churches, a pond and a Ferris
+  wheel.
 
 ## Run it
 
