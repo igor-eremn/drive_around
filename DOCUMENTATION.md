@@ -8,6 +8,7 @@ backend                                          frontend
 city.Build ──> static city ──── JSON, once ────> scene/*Geometry   one mesh per layer
 sim.Advance ─> cars, lights ─── binary frames ─> net/playback      smooth positions
 sim.Stats ───> live numbers ─── JSON, 1 per s ─> store ─> ui
+sim.Clone ───> second future
 sim.Set… <───── commands ────── JSON ─────────── net/connection
 ```
 
@@ -67,13 +68,31 @@ Trips finished in 30 simulated minutes, one run each, measured on 24 December 20
 
 | Cars | Avoiding jams | Not avoiding jams |
 |---|---|---|
-| 500 | 2,849 | 2,780 |
-| 1,000 | 4,821 | 3,951 |
-| 1,500 | 5,925 | 3,979 |
-| 2,000 | 6,355 | 4,499 |
+| 500 | 2,868 | 2,797 |
+| 1,000 | 4,912 | 4,129 |
+| 1,500 | 5,903 | 4,168 |
+| 2,000 | 6,475 | 4,390 |
 
-A step takes about 0.3 ms with 1,000 cars and 0.6 ms with 2,000. With 2,000 cars avoiding jams, 14
+A step takes about 0.3 ms with 1,000 cars and 0.6 ms with 2,000. With 2,000 cars avoiding jams, 8
 had been stuck for over two minutes when the run ended.
+
+### Who started the jam (`jam.go`)
+
+A stopped car waits either for the car ahead or for something at the junction. When a car fails to
+claim a junction, it notes why, and which car is in the way if the street ahead is full. `trace`
+follows these links until it reaches a car that waits for something other than a queue: a red light,
+crossing cars, oncoming traffic, a gap in another lane, a parking car, or a circle of cars that block
+each other. If that car already moves, the queue is clearing.
+
+### Two futures (`future.go`)
+
+`Clone` copies the whole simulation, including its random source, so an unchanged copy goes on
+identically. The server changes one thing in the copy and runs both in step.
+
+- **Closing a street** shuts one stretch both ways. Cars already on it leave, the others re-plan.
+  A closure that would cut off part of the city is refused (56 of 482 links).
+- **Limits:** each future is one run. The two drift apart by chance as well, so a small difference
+  proves nothing. For a real comparison, average many runs.
 
 ## Protocol
 
@@ -84,10 +103,13 @@ From the server:
 | Message | When | Content |
 |---|---|---|
 | `city` | On connecting | Everything that never moves (about 500 KB) |
-| `state` | On connecting and after changes | Speed, paused, jam avoidance, car count |
+| `state` | On connecting and after changes | Speed, paused, jam avoidance, car count, and `split`: what sets the second future apart, or null |
 | *binary frame* | 10 to 20 times a second | Every light and car |
-| `stats` | Every second | Live numbers and how freely each link flows |
-| `car` | Every second, to those following a car | Destination, time left, route |
+| `stats` | Every second, per future | Live numbers, how freely each link flows, the longest jam |
+| `car` | Every second, per future, to those following a car | Destination, time left, route, the jam it stands in |
+| `notice` | When a street can't be closed | Text to show |
+
+`stats` and `car` hold `{"future": 0 or 1, "about": ...}`. Future 0 is the city as it is.
 
 Binary frame, little-endian:
 
@@ -95,11 +117,12 @@ Binary frame, little-endian:
 |---|---|
 | 4 | Step number |
 | 2, 2 | Number of junctions, number of cars |
+| 1 | Future |
 | 1 per junction | `phase << 2 \| light` (0 red, 1 yellow, 2 green) |
 | 8 per car | x, y (int16, 4 cm units), height (uint8, 5 cm), heading (uint16, 65536 = full turn), flags |
 
-Flags are 1 parked, 2 braking, 4 signalling left, 8 signalling right, 16 standing still. With 1,000
-cars this is about 85 KB/s at normal speed.
+Flags are 1 parked, 2 braking, 4 signalling left, 8 signalling right, 16 standing still. With 2,000
+cars this is about 160 KB/s per future at normal speed.
 
 Commands from the browser look like `{"type": ..., "value": <integer>}`:
 
@@ -110,16 +133,26 @@ Commands from the browser look like `{"type": ..., "value": <integer>}`:
 | `paused`, `trafficAware` | 0 or 1 |
 | `cars` | New car count; restarts |
 | `restart` | Ignored |
+| `splitClose` | Link of the street to close in the second future |
+| `splitAvoidJams` | Ignored; the second future flips jam avoidance |
+| `keep` | Go on with future 0 or 1 only |
 
-Speed, pause, car count and restart affect everyone connected. A browser that can't keep up is
+Speed, pause, car count, restart and the futures affect everyone connected. Changing the car count or
+jam avoidance, or restarting, ends the split. A browser that can't keep up is
 disconnected, then reconnects by itself.
 
 ## Drawing (`frontend/src/scene`)
 
 - **Few draw calls:** `MeshBuilder` merges each layer (ground, markings, structures, details, buildings) into
-  one vertex-coloured mesh. Trees, cars and lamps are instanced. A full frame is about 27 draw calls
-  and up to 1.9 million triangles.
-- **Paint** (`paintMaterial.ts`): only pure white parts of a vehicle or person take its colour.
+  one vertex-coloured mesh. Trees, cars and lamps are instanced. A full frame is about 30 draw calls
+  and 1.4 million triangles, or 46 calls and 2.1 million with two futures.
+- **Paper** (`paper.ts`): one material for everything. It draws flat ink, hatching instead of shading,
+  and outlines along folds. Hatching keeps its size on screen at any zoom. Only pure white parts of a
+  vehicle or person take its colour. `palette.ts` holds the few inks, and every colour snaps to one.
+- **Folding:** looking straight down lowers one shared number, `paper.rise`, which flattens every
+  building and tree in the shader. `mapSheet.ts` prints the street names.
+- **Two futures:** both sets of cars and lights are drawn, and the shader drops the pixels on the wrong
+  side of the line. The city itself is drawn once.
 - **Scenery** (`Life.tsx`): the browser moves pedestrians, boats and the Ferris wheel by itself. They
   never meet the traffic, so the server knows nothing about them, and each browser shows its own.
 - **Windows** are drawn in the building shader and fade to an average colour far away, so they don't
@@ -140,3 +173,5 @@ development Mac.
   The lengths must match.
 - **A street:** edit the tables in `city/plan.go`. The city tests catch dead ends, unreachable
   streets, and buildings on roads.
+- **Something to compare:** add a case to `split` in `server/server.go` and a choice in
+  `ui/Futures.tsx`.

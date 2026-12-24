@@ -1,9 +1,29 @@
 # DriveAround
 
-A living miniature city. A Go server simulates every car, and a React and Three.js app draws it in
-the browser.
+A living city on a printed map. A Go server simulates every car, and a React and Three.js app draws
+it in the browser as folded paper, ink lines and flat colours.
 
-![The city from above, with one car selected](docs/images/city.jpg)
+![The paper city from above](docs/images/city.jpg)
+
+## Three things to try
+
+**Flatten it.** Look straight down, or press Flat map, and the buildings fold away into a street map
+with names. Tilt, and the city pops up again.
+
+![The same city as a flat street map](docs/images/map.jpg)
+
+**Ask who started the jam.** Click a stuck car. A red thread runs through every car it waits for, to
+the one where the jam starts, and the card says what holds that one.
+
+![A red thread along a queue of cars, pinned at the front](docs/images/jam.jpg)
+
+**Split the future.** Press What if…, then close a street or change how drivers behave. The city
+carries on twice from the same moment, with a line you can drag between the two.
+
+![The boulevard bridge, open left of the line and closed right of it](docs/images/futures.jpg)
+
+## What is in it
+
 
 - **Real roads:** streets, avenues, a boulevard, a ring road, river bridges and a raised expressway
   with ramps. Cars keep their distance, change lanes, signal, brake and obey traffic lights.
@@ -11,7 +31,7 @@ the browser.
   changes its mind when streets jam up.
 - **Ten kinds of vehicle:** from motorbikes to trucks, plus taxis with short stops and buses that run
   six lines between their own stops.
-- **Up to 2,000 cars:** 1,000 by default.
+- **2,000 cars** at once.
 - **A city worth looking at:** pedestrians, river boats, a stadium, churches, a pond and a Ferris
   wheel.
 

@@ -13,9 +13,11 @@ Legend: `[B]` backend (Go), `[F]` frontend (React/Three.js).
 - **Lane-based city** in place of the old tile grid: curved streets, two-lane avenues, a three-lane
   boulevard, a ring road, river bridges, and a raised expressway with ramps.
 - **Continuous traffic**: safe following distances, lane changes, turn signals, brake lights, curb
-  parking, and junctions that can't be blocked. 1,000 cars by default, up to 2,000.
+  parking, and junctions that can't be blocked. 2,000 cars.
 - **A\* routing** that avoids jams, with an off switch.
-- **Miniature look**: warm sun, soft shadows, parks, trees and a skyline.
+- **Paper look**: a printed map that pops up into folded buildings and flattens from above.
+- **Jam tracing**: click a stuck car to see who the queue starts with, and why.
+- **Two futures**: change one thing and watch both outcomes side by side.
 - **Interface**: live numbers, speed and car count, traffic colours on the roads, car search, and
   free, chase and top cameras.
 - **Compact binary protocol** and tests in both repositories.
@@ -73,7 +75,8 @@ Comes before the algorithm picker in Stages 2 and 3.
 - [ ] [B] Swappable light controllers: tuned timer and max-pressure.
 - [ ] [B] Headless benchmark over unseen seeds (taken from Stages 6 and 8).
 - [ ] [B] Learned lights: one small shared network, trained in Go.
-- [ ] [B][F] Side-by-side view with live numbers, then a public deployment.
+- [x] [B][F] Side-by-side view with live numbers (two futures).
+- [ ] [B][F] Learned lights as a "What if…" choice, then a public deployment.
 
 **Done when:** on unseen seeds, learned lights are measured against a tuned timer
 and max-pressure, and anyone can open the comparison.
@@ -109,7 +112,7 @@ BFS cars sit in the jam.
 
 - Day/night cycle with headlights mattering.
 - Pedestrians that use the crosswalks (today they only walk around their block).
-- Random events: accidents, road closures, weather (speed modifier).
+- Random events: accidents, weather (speed modifier).
 - Scenario save/load and shareable replays.
 - Headless benchmark mode: run N trips per algorithm without rendering, output a comparison report.
 - Sound (engine hum, sirens).
