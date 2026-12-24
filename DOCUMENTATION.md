@@ -84,13 +84,33 @@ follows these links until it reaches a car that waits for something other than a
 crossing cars, oncoming traffic, a gap in another lane, a parking car, or a circle of cars that block
 each other. If that car already moves, the queue is clearing.
 
+### Street closures (`closure.go`)
+
+A closure covers one block, or every block of a street that can close, both ways. It goes through
+three states:
+
+1. **Planned:** the street is in normal use until the start time.
+2. **Clearing:** nobody may enter. Cars inside drive out, parked ones included, and every car whose
+   route or parking place is on the street re-plans. Cars already crossing the junction still come in.
+3. **Closed:** the last car has left. The street stays empty until its end time, or until it is
+   reopened by hand.
+
+Every open street must stay reachable at every moment of the schedule, so a closure that would cut
+off part of the city is refused (56 of 482 links, with nothing else closed). When closing a whole
+street, such blocks stay open and the rest close. Reopening is refused if the street would still be
+walled in by other closures. Times are in city time, so they run faster at 8x. A restart opens
+everything.
+
+At 2,000 cars, each of the 26 streets emptied within 1 to 6 simulated minutes, and no car entered in
+the 10 minutes after. At the end of those runs 0 to 22 cars had been stuck for over two minutes.
+
 ### Two futures (`future.go`)
 
 `Clone` copies the whole simulation, including its random source, so an unchanged copy goes on
 identically. The server changes one thing in the copy and runs both in step.
 
-- **Closing a street** shuts one stretch both ways. Cars already on it leave, the others re-plan.
-  A closure that would cut off part of the city is refused (56 of 482 links).
+- **Closing a street** works as below, for one block. Real closures and their schedule carry on in
+  both futures.
 - **Limits:** each future is one run. The two drift apart by chance as well, so a small difference
   proves nothing. For a real comparison, average many runs.
 
@@ -105,9 +125,9 @@ From the server:
 | `city` | On connecting | Everything that never moves (about 500 KB) |
 | `state` | On connecting and after changes | Speed, paused, jam avoidance, car count, and `split`: what sets the second future apart, or null |
 | *binary frame* | 10 to 20 times a second | Every light and car |
-| `stats` | Every second, per future | Live numbers, how freely each link flows, the longest jam |
+| `stats` | Every second, per future | Live numbers, how freely each link flows (-1 if closed), the longest jam, every closure with its countdown and the cars left inside |
 | `car` | Every second, per future, to those following a car | Destination, time left, route, the jam it stands in |
-| `notice` | When a street can't be closed | Text to show |
+| `notice` | When a street can't be closed or reopened | Text to show |
 
 `stats` and `car` hold `{"future": 0 or 1, "about": ...}`. Future 0 is the city as it is.
 
@@ -133,6 +153,8 @@ Commands from the browser look like `{"type": ..., "value": <integer>}`:
 | `paused`, `trafficAware` | 0 or 1 |
 | `cars` | New car count; restarts |
 | `restart` | Ignored |
+| `close` | Link of the street to close. Also takes `whole` (every block), `after` and `lasting` (seconds; 0 lasts until reopened) |
+| `reopen` | `id` of the closure to end or cancel |
 | `splitClose` | Link of the street to close in the second future |
 | `splitAvoidJams` | Ignored; the second future flips jam avoidance |
 | `keep` | Go on with future 0 or 1 only |

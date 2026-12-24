@@ -19,6 +19,7 @@ Legend: `[B]` backend (Go), `[F]` frontend (React/Three.js).
   plan from above.
 - **Jam tracing**: click a stuck car to see who the queue starts with, and why.
 - **Two futures**: change one thing and watch both outcomes side by side.
+- **Street control**: close a block or a street, now or on a schedule, and reopen it.
 - **Interface**: live numbers, speed and car count, traffic colours on the roads, car search, and
   free, chase and top cameras.
 - **Compact binary protocol** and tests in both repositories.

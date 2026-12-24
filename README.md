@@ -5,7 +5,7 @@ it in the browser in white plaster, card and wood. Only the traffic has strong c
 
 ![The model city from above](docs/images/city.jpg)
 
-## Three things to try
+## Four things to try
 
 **Flatten it.** Look straight down, or press Flat map, and the model turns into an architect's plan:
 dark buildings, light streets, and street names. Tilt, and the city rises again.
@@ -21,6 +21,12 @@ the one where the jam starts, and the card says what holds that one.
 carries on twice from the same moment, with a line you can drag between the two.
 
 ![The boulevard bridge, open left of the line and closed right of it](docs/images/futures.jpg)
+
+**Close a street.** Press Streets, choose when it closes and for how long, then click it on the map.
+When the time comes nobody may enter, the cars inside leave, and everyone else finds another way.
+Stripes, barriers and no-entry signs mark it until it reopens.
+
+![A closed street with stripes, barriers and no-entry signs](docs/images/closed.jpg)
 
 ## What is in it
 
