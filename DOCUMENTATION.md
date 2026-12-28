@@ -51,7 +51,8 @@ the same moment, then moves everyone.
 - **Junctions:** a car must *claim* its connector before entering. It gets the claim only if the light
   allows it, no conflicting connector is claimed, priority traffic isn't arriving, and there is room
   to leave on the far side. So cars never stop inside a junction, which is what used to cause gridlock.
-- **Signals** (`signal.go`): two phases, 18 s green, 3 s yellow, 1.5 s all red, staggered by junction.
+- **Signals** (`signal.go`): two phases, then 3 s yellow and 1.5 s all red. A controller decides when to
+  switch; see [Traffic light controllers](#traffic-light-controllers-signalgo).
 - **Vehicle kinds** (`car.go`): ten, each with its own length, acceleration, pace, parking time and
   share of the traffic.
 - **Trips:** parked cars wait (most of them 8 to 33 s), reserve a free spot (the farther of two random ones), drive
@@ -62,19 +63,48 @@ the same moment, then moves everyone.
 - **Avoiding jams:** the simulation keeps a running travel time for every link. Cars re-plan every
   12 s and switch only if the new way is at least 20% faster. This can be switched off.
 
-Restarting always gives the same traffic, because the random seed is fixed.
+Restarting always gives the same traffic, because the random seed is fixed (`SEED`, normally 1).
+Every trip of every car has its own random numbers (`random.go`), so a car's tenth trip wants the
+same things however the lights behave. Two runs still differ a little: a parking place can be free
+in one and taken in the other. About three in four trips keep the same destination.
 
-Trips finished in 30 simulated minutes, one run each, measured on 24 December 2026:
+Trips finished in 30 simulated minutes, one run each, measured on 28 December 2026:
 
 | Cars | Avoiding jams | Not avoiding jams |
 |---|---|---|
-| 500 | 2,868 | 2,797 |
-| 1,000 | 4,912 | 4,129 |
-| 1,500 | 5,903 | 4,168 |
-| 2,000 | 6,475 | 4,390 |
+| 500 | 2,805 | 2,701 |
+| 1,000 | 4,672 | 3,657 |
+| 1,500 | 5,634 | 4,162 |
+| 2,000 | 6,181 | 4,407 |
 
-A step takes about 0.3 ms with 1,000 cars and 0.6 ms with 2,000. With 2,000 cars avoiding jams, 8
+A step takes about 0.3 ms with 1,000 cars and 0.6 ms with 2,000. With 2,000 cars avoiding jams, 14
 had been stuck for over two minutes when the run ended.
+
+### Traffic light controllers (`signal.go`)
+
+A controller answers one question per junction, once a second: switch or not? The simulation enforces
+the safety rules for all of them: at least 5 s of green, yellow and all red on every change, and a
+forced change after 60 s if someone waits on the other street.
+
+- **Timer** gives both streets the same green, whatever the traffic. The live city uses 18 s.
+- **Max-pressure** counts the cars within 80 m of the junction. A car counts for less the fuller the
+  street it wants to enter. The street with the higher total gets green.
+
+`go run ./cmd/bench` compares them on the same traffic: 10 seeds, 20 simulated minutes each after 5
+to settle, mean ± standard deviation. Measured on 28 December 2026:
+
+| Cars | Tuned timer: average wait | Max-pressure: average wait | Trips finished, timer | Trips finished, max-pressure |
+|---|---|---|---|---|
+| 1,000 | 90 ± 1 s | **68 ± 2 s** | 3,533 ± 33 | 3,950 ± 42 |
+| 1,500 | 136 ± 1 s | **112 ± 2 s** | 4,258 ± 32 | 4,698 ± 50 |
+| 2,000 | 183 ± 2 s | **154 ± 2 s** | 4,631 ± 44 | 5,188 ± 60 |
+
+Max-pressure had the shorter average wait on every seed. The worst single wait was about the same (9 to 17
+minutes for both, too noisy to call). Trips still going at the end count towards both waits.
+
+Each controller uses its best setting for each amount of traffic, found with `-tune` on six separate
+training seeds: 12, 15 and 18 s for the timer. Limits: the timer gives both streets equal green and
+doesn't coordinate junctions, and jam avoidance is on in every run.
 
 ### Who started the jam (`jam.go`)
 
@@ -101,7 +131,7 @@ street, such blocks stay open and the rest close. Reopening is refused if the st
 walled in by other closures. Times are in city time, so they run faster at 8x. A restart opens
 everything.
 
-At 2,000 cars, each of the 26 streets emptied within 1 to 6 simulated minutes, and no car entered in
+Measured on 24 December 2026 at 2,000 cars, each of the 26 streets emptied within 1 to 6 simulated minutes, and no car entered in
 the 10 minutes after. At the end of those runs 0 to 22 cars had been stuck for over two minutes.
 
 ### Two futures (`future.go`)
@@ -192,7 +222,8 @@ development Mac.
 
 ## Adding things
 
-- **A signal controller:** `signal.step` decides when to switch. It is the only place that does.
+- **A signal controller:** implement `Controller` in `sim/signal.go`, then add it to `contenders` in
+  `cmd/bench/main.go`.
 - **A vehicle kind:** add it to `kinds` in `sim/car.go`, then add its shape in `scene/carGeometry.ts`.
   The lengths must match.
 - **A street:** edit the tables in `city/plan.go`. The city tests catch dead ends, unreachable

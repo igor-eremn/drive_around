@@ -66,16 +66,17 @@ how the algorithm explored the map.
 
 Traffic lights, yielding on left turns, turn signals and brake lights all work.
 
-## Stage 4.5 — Adaptive signals (planned, starts Dec 26, 2026)
+## Stage 4.5 — Adaptive signals (in progress since Dec 28, 2026)
 
 Question: can lights that learn beat good conventional control, and when do they fail?
 Full design: [learning traffic lights](docs/superpowers/specs/2026-12-23-learning-traffic-lights-design.md).
 Comes before the algorithm picker in Stages 2 and 3.
 
 - [x] [B] Left turns that don't block each other, and an adjustable car count.
-- [ ] [B] Fair traffic: per-car random streams and a seed setting.
-- [ ] [B] Swappable light controllers: tuned timer and max-pressure.
-- [ ] [B] Headless benchmark over unseen seeds (taken from Stages 6 and 8).
+- [x] [B] Fair traffic: random numbers per trip and a seed setting.
+- [x] [B] Swappable light controllers: tuned timer and max-pressure.
+- [x] [B] Headless benchmark over unseen seeds (taken from Stages 6 and 8). Max-pressure cuts the
+  average wait by 16 to 25% against a tuned timer.
 - [ ] [B] Learned lights: one small shared network, trained in Go.
 - [x] [B][F] Side-by-side view with live numbers (two futures).
 - [ ] [B][F] Learned lights as a "What if…" choice, then a public deployment.

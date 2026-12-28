@@ -17,6 +17,20 @@ artifact or decided in chat; they are proposals to accept or change.
 > - **Safety rules in ticks** need new values in seconds. Today: 18 s green, 3 s yellow, 1.5 s all red.
 > - **Fairness:** turn jam avoidance off, or keep it the same on both sides.
 
+> **Update, December 28:** steps 1 to 3 are built for the new city. Where this differs from the text
+> below, this wins:
+>
+> - **Test car counts:** 1,000, 1,500 and 2,000. **Seeds:** 1 to 6 for training, 101 to 110 for tests.
+> - **Safety rules:** at least 5 s green, 3 s yellow, 1.5 s all red, a forced switch after 60 s.
+> - **Numbers to beat** (average wait per trip): tuned timer 90, 136 and 183 s; max-pressure 68, 112
+>   and 154 s.
+> - **Worst wait** varies a lot between seeds (standard deviation around 100 s), so "no higher" has to
+>   be judged on the mean over all seeds.
+> - **Training** should use random car counts from about 800 to 2,000.
+> - Junctions could lock for good when a car stopped with its tail in one. That is fixed, and every
+>   number above was measured after the fix.
+> - The benchmark reports cars stuck for two minutes, because cars no longer abandon trips.
+
 ## Why
 
 A* gets every car to its destination, but it doesn't manage traffic. The project should answer one
