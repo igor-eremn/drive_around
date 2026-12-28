@@ -1,6 +1,7 @@
 # Learning traffic lights: design
 
-Date: 2026-12-23. Status: **saved as the current plan**; work starts December 26. The city overhaul comes first.
+Date: 2026-12-23. Status: **replaced by [the current plan](../../learning-lights.md)**, and kept as
+a record of the first design.
 
 Source: the artifact "DriveAround: learning traffic lights"
 (https://claude.ai/artifact/7Z6x9mfu76GuahemicoiKh). Items marked *(my call)* were not in the

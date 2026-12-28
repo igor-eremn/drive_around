@@ -5,12 +5,17 @@ it in the browser in white plaster, card and wood. Only the traffic has strong c
 
 ![The model city from above](docs/images/city.jpg)
 
-## Four things to try
+## Five things to try
 
 **Flatten it.** Look straight down, or press Flat map, and the model turns into an architect's plan:
 dark buildings, light streets, and street names. Tilt, and the city rises again.
 
 ![The same city as a flat plan](docs/images/map.jpg)
+
+**See where it is slow.** Press Show traffic. Green streets flow freely, red ones are jammed. Under
+Traffic settings you can change the number of cars, or stop drivers from avoiding jams.
+
+![Streets coloured from green to red, with the traffic settings open](docs/images/traffic.jpg)
 
 **Ask who started the jam.** Click a stuck car. A red thread runs through every car it waits for, to
 the one where the jam starts, and the card says what holds that one.
@@ -30,16 +35,33 @@ Stripes, barriers and no-entry signs mark it until it reopens.
 
 ## What is in it
 
-
 - **Real roads:** streets, avenues, a boulevard, a ring road, river bridges and a raised expressway
   with ramps. Cars keep their distance, change lanes, signal, brake and obey traffic lights.
 - **Real trips:** every car parks, picks a new destination, finds the fastest way with A\*, and
   changes its mind when streets jam up.
 - **Ten kinds of vehicle:** from motorbikes to trucks, plus taxis with short stops and buses that run
   six lines between their own stops.
-- **2,000 cars** at once.
+- **2,000 cars** at once, at up to 8 times normal speed.
+- **Three ways to follow a car:** freely, from behind, or from above. Pick one by clicking it, by number, or
+  let Surprise me choose.
+- **A fair test for traffic lights:** a benchmark runs the same traffic under different lights.
 - **A city worth looking at:** pedestrians, river boats, a stadium, churches, a pond and a Ferris
   wheel.
+
+## Can the lights learn?
+
+That is the next step: traffic lights that teach themselves, measured against good conventional ones.
+The opponents are ready. *Max-pressure* gives green to the street with the most cars that have room to go,
+and it already beats a well-tuned timer:
+
+| Cars | Tuned timer, average wait per trip | Max-pressure |
+|---|---|---|
+| 1,000 | 90 s | **68 s** |
+| 1,500 | 136 s | **112 s** |
+| 2,000 | 183 s | **154 s** |
+
+Averages over 10 random seeds. The app itself still runs on a timer. Training has not started; the
+[plan](docs/learning-lights.md) says how it will work.
 
 ## Run it
 
@@ -70,7 +92,8 @@ cd frontend && npm install && npm run dev
 | [frontend/](frontend) | 3D view and controls (submodule) |
 | [DOCUMENTATION.md](DOCUMENTATION.md) | How it all works, and the protocol between the two |
 | [ROADMAP.md](ROADMAP.md) | What is done and what comes next |
-| [docs/superpowers/specs/](docs/superpowers/specs) | Design notes |
+| [docs/learning-lights.md](docs/learning-lights.md) | The plan for traffic lights that learn |
+| [docs/superpowers/specs/](docs/superpowers/specs) | Earlier design notes |
 
 `backend` and `frontend` are separate repositories. This one records which versions belong together:
 after `git pull`, run `git submodule update --init`.

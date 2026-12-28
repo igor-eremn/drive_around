@@ -106,6 +106,8 @@ Each controller uses its best setting for each amount of traffic, found with `-t
 training seeds: 12, 15 and 18 s for the timer. Limits: the timer gives both streets equal green and
 doesn't coordinate junctions, and jam avoidance is on in every run.
 
+Next come lights that learn: see [the plan](docs/learning-lights.md).
+
 ### Who started the jam (`jam.go`)
 
 A stopped car waits either for the car ahead or for something at the junction. When a car fails to
@@ -139,7 +141,7 @@ the 10 minutes after. At the end of those runs 0 to 22 cars had been stuck for o
 `Clone` copies the whole simulation, including its random source, so an unchanged copy goes on
 identically. The server changes one thing in the copy and runs both in step.
 
-- **Closing a street** works as below, for one block. Real closures and their schedule carry on in
+- **Closing a street** works as above, for one block. Real closures and their schedule carry on in
   both futures.
 - **Limits:** each future is one run. The two drift apart by chance as well, so a small difference
   proves nothing. For a real comparison, average many runs.

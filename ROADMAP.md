@@ -20,6 +20,7 @@ Legend: `[B]` backend (Go), `[F]` frontend (React/Three.js).
 - **Jam tracing**: click a stuck car to see who the queue starts with, and why.
 - **Two futures**: change one thing and watch both outcomes side by side.
 - **Street control**: close a block or a street, now or on a schedule, and reopen it.
+- **Fair comparison of traffic lights**: a timer and max-pressure on the same traffic, over unseen seeds.
 - **Interface**: live numbers, speed and car count, traffic colours on the roads, car search, and
   free, chase and top cameras.
 - **Compact binary protocol** and tests in both repositories.
@@ -66,10 +67,11 @@ how the algorithm explored the map.
 
 Traffic lights, yielding on left turns, turn signals and brake lights all work.
 
-## Stage 4.5 — Adaptive signals (in progress since Dec 28, 2026)
+## Stage 4.5 — Adaptive signals (in progress)
 
 Question: can lights that learn beat good conventional control, and when do they fail?
-Full design: [learning traffic lights](docs/superpowers/specs/2026-12-23-learning-traffic-lights-design.md).
+Full plan: [learning traffic lights](docs/learning-lights.md). Training waits for Igor's go-ahead, on a
+charger.
 Comes before the algorithm picker in Stages 2 and 3.
 
 - [x] [B] Left turns that don't block each other, and an adjustable car count.
