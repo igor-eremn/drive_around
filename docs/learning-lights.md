@@ -1,6 +1,6 @@
 # Learning traffic lights: the plan
 
-Status on 29 December 2026: **the groundwork is done, training has not started.** It is paused until
+Status on 29 December 2026: **the network is built, training has not started.** It is paused until
 Igor says so, because training keeps every processor core busy and drains a laptop battery fast.
 Start it plugged in.
 
@@ -8,7 +8,7 @@ This is the current plan. The [first design](superpowers/specs/2026-12-23-learni
 is kept as a record; it was written for the old tile city, and this page wins where they differ.
 
 New to this? Start with the [video](learning-lights.mp4) (3 minutes, with sound), then the
-[explanation in the backend README](https://github.com/igor-eremn/drive_around_backend#learning-traffic-lights-planned).
+[explanation in the backend README](https://github.com/igor-eremn/drive_around_backend#learning-traffic-lights).
 
 ## The question
 
@@ -23,7 +23,8 @@ measured, open for anyone to try, and simple enough that Igor can explain every 
 | 2. Swappable controllers: timer and max-pressure, under shared safety rules | Done |
 | 3. Benchmark over unseen seeds | Done |
 | Harder traffic: 30% of drivers avoid jams, and jams are visible | Done |
-| 4. Learned lights | Next, not started |
+| 4a. The network, the training program and their checks | Done |
+| 4b. Training, and the final test | Next, waits for Igor |
 | 5. Show them in the app as a "What if…" choice | Not started |
 | 6. Put it online, and write up the results | Not started; hosting is undecided |
 
@@ -46,10 +47,10 @@ These are higher than on 28 December, because only 30% of the drivers now avoid 
 - **Stretch:** the same against max-pressure. That is a hard opponent, so losing to it is a real
   possibility. If that happens, the result gets published with an explanation.
 
-## Step 4: how the lights will learn
+## Step 4: how the lights learn
 
-Decided by Igor: a small neural network, trained in Go. Everything else in this section is a proposal,
-and nothing here has been tried yet.
+Decided by Igor: a small neural network, trained in Go. The rest was proposed
+and is now built, but whether it learns to control traffic well is unknown until it is trained.
 
 **One network for all lights.** The city has 133 traffic lights. They share one network, so every light
 learns from all the others, and it also works at junctions it has seen little of.
@@ -60,7 +61,7 @@ For each of them:
 - whether it exists
 - cars within 80 m, per lane
 - how many of those stand still
-- how long the first one has waited
+- how long the longest one has waited
 - how full the streets are that its cars want to enter
 
 It also sees how long the current green has lasted. The streets that have green always come first in
@@ -73,26 +74,26 @@ but never unsafe.
 **What counts as good.** Every second costs points for each car standing still at the junction, plus
 an extra cost that grows with the longest wait, so that a side street isn't forgotten.
 
-**The network.** About 21 numbers in, one hidden layer of about 32, and two numbers out: how good it
+**The network.** 21 numbers in, one hidden layer of 32, and two numbers out: how good it
 expects keeping and switching to be.
 
 **The learning method.** Q-learning: the network predicts the future cost of each choice, sees what
 really happened, and corrects itself. Two standard additions keep it stable: it learns from a random
 mix of past moments, and compares itself with a copy that changes slowly. After a switch the next
-choice comes 9.5 seconds later, and the costs in between are added up.
+choice comes 10 seconds later, and the costs in between are added up.
 
-**Training.** A separate command, `cmd/train`. It uses seeds 1 to 6 plus others outside the test list,
-with 800 to 2,000 cars picked at random, so the network doesn't learn a single amount of traffic. It
-saves the network to a JSON file that is built into the server. The server itself never trains.
+**Training.** A separate command, `cmd/train`. It practises on seeds from 1,000 up and is checked on seeds 1 and 2,
+never on the test seeds. Cities get 800 to 2,000 cars at random, so the network doesn't learn a single amount of traffic. It
+saves the best network to a JSON file, which step 5 will build into the server. The server itself never trains.
 
 **In the code:**
 
 | Where | What |
 |---|---|
-| `backend/internal/sim/signal.go` | A third `Controller`, next to `Timer` and `MaxPressure` |
-| `backend/internal/learn` (new) | The network, its learning step, and the memory of past moments |
-| `backend/cmd/train` (new) | Runs many cities at once and saves the result |
-| `backend/cmd/bench/main.go` | Adds the learned lights to `contenders` |
+| `backend/internal/sim/learned.go` | A third `Controller`, next to `Timer` and `MaxPressure` |
+| `backend/internal/learn` | The network, its learning step, and the memory of past moments |
+| `backend/cmd/train` | Runs many cities at once and saves the result |
+| `backend/cmd/bench/main.go` | `-lights file.json` adds the learned lights to the comparison |
 
 **Checks before trusting a result:**
 
@@ -101,9 +102,11 @@ saves the network to a JSON file that is built into the server. The server itsel
 - The safety test that covers the other controllers also passes for this one.
 - The test seeds are used once, at the end. All choices are made on training seeds.
 
-**Power and time.** Simulating 25 minutes of traffic takes about 7 seconds of one core. A few hundred
-such runs are therefore several minutes on all cores, before the learning itself. My guess is 10 to 30
-minutes per attempt, and it will take several attempts. A short run comes first, to measure that.
+The first three pass and run with the other tests. The loop in `cmd/train` that connects practice to lessons
+has not run yet: that would already be training.
+
+**Power and time.** From the speed of its parts, 600 rounds should take 5 to 10 minutes with every core busy.
+That is an estimate, and it will probably take several attempts with different settings.
 
 ## Steps 5 and 6: showing it
 
@@ -127,6 +130,7 @@ minutes per attempt, and it will take several attempts. A short run comes first,
 ## To pick it up again
 
 1. Plug in the laptop.
-2. Check that the numbers above still hold: `cd backend && go run ./cmd/bench` (about a minute).
-3. Build the network and its checks. That needs little power.
-4. Do a short training run to measure the time, then the long one.
+2. Do a short run first: `cd backend && go run ./cmd/train -rounds 50`. The average wait should drop from
+   about 425 s.
+3. Do the long run, and change settings only by the check on training seeds.
+4. When it is final, test it once: `go run ./cmd/bench -lights lights.json`.

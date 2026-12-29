@@ -116,7 +116,12 @@ Each controller uses its best setting for each amount of traffic, found with `-t
 training seeds: 15, 15 and 12 s for the timer. Limits: the timer gives both streets equal green and
 doesn't coordinate junctions, and 30% of the drivers avoid jams in every run.
 
-Next come lights that learn: see [the plan](docs/learning-lights.md).
+- **Learned** (`learned.go`) asks a neural network for the expected cost of keeping and of switching, and
+  picks the cheaper. The network is in `internal/learn`: 21 inputs, 32 cells, 2 outputs, 770 weights. It is
+  built but not trained, and the app doesn't offer it yet.
+
+How it learns is explained in the [backend README](backend/README.md#learning-traffic-lights), and what
+comes next in [the plan](docs/learning-lights.md).
 
 ### Who started the jam (`jam.go`)
 
