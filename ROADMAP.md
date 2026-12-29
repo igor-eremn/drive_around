@@ -14,7 +14,8 @@ Legend: `[B]` backend (Go), `[F]` frontend (React/Three.js).
   boulevard, a ring road, river bridges, and a raised expressway with ramps.
 - **Continuous traffic**: safe following distances, lane changes, turn signals, brake lights, curb
   parking, and junctions that can't be blocked. 2,000 cars.
-- **A\* routing** that avoids jams, with an off switch.
+- **A\* routing**. A share of the drivers knows where the jams are and avoids them: 30% unless changed.
+- **Visible jams**: queues of ten cars or more glow red.
 - **Architect's model**: white buildings, wooden landmarks and colourful traffic, turning into a
   plan from above.
 - **Jam tracing**: click a stuck car to see who the queue starts with, and why.
@@ -78,7 +79,9 @@ Comes before the algorithm picker in Stages 2 and 3.
 - [x] [B] Fair traffic: random numbers per trip and a seed setting.
 - [x] [B] Swappable light controllers: tuned timer and max-pressure.
 - [x] [B] Headless benchmark over unseen seeds (taken from Stages 6 and 8). Max-pressure cuts the
-  average wait by 16 to 25% against a tuned timer.
+  average wait by 16 to 23% against a tuned timer.
+- [x] [B][F] Harder traffic: only some drivers avoid jams, and big jams are visible. A stadium event was
+  tried too, but it made no measurable difference, so it was left out.
 - [ ] [B] Learned lights: one small shared network, trained in Go.
 - [x] [B][F] Side-by-side view with live numbers (two futures).
 - [ ] [B][F] Learned lights as a "What if…" choice, then a public deployment.

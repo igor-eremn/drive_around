@@ -51,6 +51,8 @@ the same moment, then moves everyone.
 - **Junctions:** a car must *claim* its connector before entering. It gets the claim only if the light
   allows it, no conflicting connector is claimed, priority traffic isn't arriving, and there is room
   to leave on the far side. So cars never stop inside a junction, which is what used to cause gridlock.
+  After 60 s at the line, the car that has waited longest goes first, so steady traffic can't hold
+  anyone back forever.
 - **Signals** (`signal.go`): two phases, then 3 s yellow and 1.5 s all red. A controller decides when to
   switch; see [Traffic light controllers](#traffic-light-controllers-signalgo).
 - **Vehicle kinds** (`car.go`): ten, each with its own length, acceleration, pace, parking time and
@@ -61,24 +63,32 @@ the same moment, then moves everyone.
 - **Buses** (`bus.go`): 2 in 100 vehicles. Six lines loop around the city, half of them each way. A bus
   skips a stop that is taken.
 - **Avoiding jams:** the simulation keeps a running travel time for every link. Cars re-plan every
-  12 s and switch only if the new way is at least 20% faster. This can be switched off.
+  12 s and switch only if the new way is at least 20% faster. Only drivers with *navigation* do this: 30%
+  of them unless changed. The others know the way, but not the traffic. Who has it is part of the seed.
 
 Restarting always gives the same traffic, because the random seed is fixed (`SEED`, normally 1).
 Every trip of every car has its own random numbers (`random.go`), so a car's tenth trip wants the
 same things however the lights behave. Two runs still differ a little: a parking place can be free
 in one and taken in the other. About three in four trips keep the same destination.
 
-Trips finished in 30 simulated minutes, one run each, measured on 28 December 2026:
+Trips finished in 30 simulated minutes, one run each, measured on 29 December 2026:
 
-| Cars | Avoiding jams | Not avoiding jams |
-|---|---|---|
-| 500 | 2,805 | 2,701 |
-| 1,000 | 4,672 | 3,657 |
-| 1,500 | 5,634 | 4,162 |
-| 2,000 | 6,181 | 4,407 |
+| Cars | Everyone avoids jams | 30% do | Nobody does |
+|---|---|---|---|
+| 500 | 2,832 | 2,786 | 2,622 |
+| 1,000 | 4,681 | 4,081 | 3,338 |
+| 1,500 | 5,774 | 4,843 | 3,670 |
+| 2,000 | 6,007 | 5,146 | 4,036 |
 
-A step takes about 0.3 ms with 1,000 cars and 0.6 ms with 2,000. With 2,000 cars avoiding jams, 14
-had been stuck for over two minutes when the run ended.
+Average over minutes 5 to 25 with 2,000 cars, 4 seeds:
+
+| | Everyone avoids jams | 30% do | Nobody does |
+|---|---|---|---|
+| Drivers standing still | 43% | 50% | 57% |
+| Longest jam | 17 cars | 28 cars | 34 cars |
+| Jams of ten or more | 9 | 22 | 33 |
+
+A step takes about 0.2 ms with 1,000 cars and 0.4 ms with 2,000.
 
 ### Traffic light controllers (`signal.go`)
 
@@ -91,20 +101,20 @@ forced change after 60 s if someone waits on the other street.
   street it wants to enter. The street with the higher total gets green.
 
 `go run ./cmd/bench` compares them on the same traffic: 10 seeds, 20 simulated minutes each after 5
-to settle, mean ± standard deviation. Measured on 28 December 2026:
+to settle, mean ± standard deviation. Measured on 29 December 2026:
 
 | Cars | Tuned timer: average wait | Max-pressure: average wait | Trips finished, timer | Trips finished, max-pressure |
 |---|---|---|---|---|
-| 1,000 | 90 ± 1 s | **68 ± 2 s** | 3,533 ± 33 | 3,950 ± 42 |
-| 1,500 | 136 ± 1 s | **112 ± 2 s** | 4,258 ± 32 | 4,698 ± 50 |
-| 2,000 | 183 ± 2 s | **154 ± 2 s** | 4,631 ± 44 | 5,188 ± 60 |
+| 1,000 | 117 ± 5 s | **90 ± 3 s** | 3,144 ± 77 | 3,523 ± 67 |
+| 1,500 | 174 ± 4 s | **146 ± 3 s** | 3,681 ± 64 | 4,027 ± 58 |
+| 2,000 | 228 ± 4 s | **192 ± 4 s** | 3,914 ± 67 | 4,408 ± 73 |
 
-Max-pressure had the shorter average wait on every seed. The worst single wait was about the same (9 to 17
-minutes for both, too noisy to call). Trips still going at the end count towards both waits.
+Max-pressure had the shorter average wait on every seed. The worst single wait was about the same (13 to 19
+minutes on average for both, too noisy to call). Trips still going at the end count towards both waits.
 
 Each controller uses its best setting for each amount of traffic, found with `-tune` on six separate
-training seeds: 12, 15 and 18 s for the timer. Limits: the timer gives both streets equal green and
-doesn't coordinate junctions, and jam avoidance is on in every run.
+training seeds: 15, 15 and 12 s for the timer. Limits: the timer gives both streets equal green and
+doesn't coordinate junctions, and 30% of the drivers avoid jams in every run.
 
 Next come lights that learn: see [the plan](docs/learning-lights.md).
 
@@ -155,9 +165,9 @@ From the server:
 | Message | When | Content |
 |---|---|---|
 | `city` | On connecting | Everything that never moves (about 500 KB) |
-| `state` | On connecting and after changes | Speed, paused, jam avoidance, car count, and `split`: what sets the second future apart, or null |
+| `state` | On connecting and after changes | Speed, paused, percent of drivers with navigation, car count, and `split`: what sets the second future apart, or null |
 | *binary frame* | 10 to 20 times a second | Every light and car |
-| `stats` | Every second, per future | Live numbers, how freely each link flows (-1 if closed), the longest jam, every closure with its countdown and the cars left inside |
+| `stats` | Every second, per future | Live numbers, how freely each link flows (-1 if closed), the longest jam, the number of jams of ten cars or more, every closure with its countdown and the cars left inside |
 | `car` | Every second, per future, to those following a car | Destination, time left, route, the jam it stands in |
 | `notice` | When a street can't be closed or reopened | Text to show |
 
@@ -173,7 +183,7 @@ Binary frame, little-endian:
 | 1 per junction | `phase << 2 \| light` (0 red, 1 yellow, 2 green) |
 | 8 per car | x, y (int16, 4 cm units), height (uint8, 5 cm), heading (uint16, 65536 = full turn), flags |
 
-Flags are 1 parked, 2 braking, 4 signalling left, 8 signalling right, 16 standing still. With 2,000
+Flags are 1 parked, 2 braking, 4 signalling left, 8 signalling right, 16 standing still, 32 in a jam of ten cars or more. With 2,000
 cars this is about 160 KB/s per future at normal speed.
 
 Commands from the browser look like `{"type": ..., "value": <integer>}`:
@@ -182,17 +192,18 @@ Commands from the browser look like `{"type": ..., "value": <integer>}`:
 |---|---|
 | `watch` | Car to follow, or -1 |
 | `speed` | 1, 2, 4 or 8 |
-| `paused`, `trafficAware` | 0 or 1 |
+| `paused` | 0 or 1 |
+| `navigation` | Percent of drivers who avoid jams, 0 to 100 |
 | `cars` | New car count; restarts |
 | `restart` | Ignored |
 | `close` | Link of the street to close. Also takes `whole` (every block), `after` and `lasting` (seconds; 0 lasts until reopened) |
 | `reopen` | `id` of the closure to end or cancel |
 | `splitClose` | Link of the street to close in the second future |
-| `splitAvoidJams` | Ignored; the second future flips jam avoidance |
+| `splitNavigation` | Percent of drivers who avoid jams in the second future |
 | `keep` | Go on with future 0 or 1 only |
 
 Speed, pause, car count, restart and the futures affect everyone connected. Changing the car count or
-jam avoidance, or restarting, ends the split. A browser that can't keep up is
+navigation, or restarting, ends the split. A browser that can't keep up is
 disconnected, then reconnects by itself.
 
 ## Drawing (`frontend/src/scene`)

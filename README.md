@@ -12,8 +12,9 @@ dark buildings, light streets, and street names. Tilt, and the city rises again.
 
 ![The same city as a flat plan](docs/images/map.jpg)
 
-**See where it is slow.** Press Show traffic. Green streets flow freely, red ones are jammed. Under
-Traffic settings you can change the number of cars, or stop drivers from avoiding jams.
+**See where it is slow.** Queues of ten cars or more glow red. Press Show traffic to colour every street,
+from green for free to red for jammed. Under Traffic settings you choose the number of cars, and how many
+drivers know where the jams are: 30% at first.
 
 ![Streets coloured from green to red, with the traffic settings open](docs/images/traffic.jpg)
 
@@ -56,12 +57,17 @@ and it already beats a well-tuned timer:
 
 | Cars | Tuned timer, average wait per trip | Max-pressure |
 |---|---|---|
-| 1,000 | 90 s | **68 s** |
-| 1,500 | 136 s | **112 s** |
-| 2,000 | 183 s | **154 s** |
+| 1,000 | 117 s | **90 s** |
+| 1,500 | 174 s | **146 s** |
+| 2,000 | 228 s | **192 s** |
 
-Averages over 10 random seeds. The app itself still runs on a timer. Training has not started; the
-[plan](docs/learning-lights.md) says how it will work.
+Averages over 10 random seeds. The app itself still runs on a timer. Training has not started.
+
+How it will work:
+
+- [Watch the video](docs/learning-lights.mp4) (3 minutes, with sound)
+- [Read the explanation](https://github.com/igor-eremn/drive_around_backend#learning-traffic-lights-planned)
+- [See the full plan](docs/learning-lights.md)
 
 ## Run it
 

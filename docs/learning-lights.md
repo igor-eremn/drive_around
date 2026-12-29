@@ -1,11 +1,14 @@
 # Learning traffic lights: the plan
 
-Status on 28 December 2026: **the groundwork is done, training has not started.** It is paused until
+Status on 29 December 2026: **the groundwork is done, training has not started.** It is paused until
 Igor says so, because training keeps every processor core busy and drains a laptop battery fast.
 Start it plugged in.
 
 This is the current plan. The [first design](superpowers/specs/2026-12-23-learning-traffic-lights-design.md)
 is kept as a record; it was written for the old tile city, and this page wins where they differ.
+
+New to this? Start with the [video](learning-lights.mp4) (3 minutes, with sound), then the
+[explanation in the backend README](https://github.com/igor-eremn/drive_around_backend#learning-traffic-lights-planned).
 
 ## The question
 
@@ -19,6 +22,7 @@ measured, open for anyone to try, and simple enough that Igor can explain every 
 | 1. Fair traffic: random numbers per trip, and a seed setting | Done |
 | 2. Swappable controllers: timer and max-pressure, under shared safety rules | Done |
 | 3. Benchmark over unseen seeds | Done |
+| Harder traffic: 30% of drivers avoid jams, and jams are visible | Done |
 | 4. Learned lights | Next, not started |
 | 5. Show them in the app as a "What if…" choice | Not started |
 | 6. Put it online, and write up the results | Not started; hosting is undecided |
@@ -31,9 +35,11 @@ Average wait per trip, over the 10 test seeds:
 
 | Cars | Tuned timer | Max-pressure |
 |---|---|---|
-| 1,000 | 90 s | 68 s |
-| 1,500 | 136 s | 112 s |
-| 2,000 | 183 s | 154 s |
+| 1,000 | 117 s | 90 s |
+| 1,500 | 174 s | 146 s |
+| 2,000 | 228 s | 192 s |
+
+These are higher than on 28 December, because only 30% of the drivers now avoid jams.
 
 - **Success:** a shorter average wait than the tuned timer at all three car counts, with a worst wait
   that is no higher on average.
