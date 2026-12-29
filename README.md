@@ -61,12 +61,13 @@ and it already beats a well-tuned timer:
 | 1,500 | 174 s | **146 s** |
 | 2,000 | 228 s | **192 s** |
 
-Averages over 10 random seeds. The app itself still runs on a timer. The learning network is
-built, but not trained yet.
+Averages over 10 random seeds. The app itself still runs on a timer. The learning network
+already beat both in a first short run on training traffic. Longer runs and the final test are still to come.
 
 How it will work:
 
 - [Watch the video](docs/learning-lights.mp4) (3 minutes, with sound)
+- [Watch the first training run](docs/first-training.mp4) (2 minutes, with sound)
 - [Read the explanation](https://github.com/igor-eremn/drive_around_backend#learning-traffic-lights)
 - [See the full plan](docs/learning-lights.md)
 

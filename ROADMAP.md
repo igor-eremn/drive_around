@@ -83,7 +83,8 @@ Comes before the algorithm picker in Stages 2 and 3.
 - [x] [B][F] Harder traffic: only some drivers avoid jams, and big jams are visible. A stadium event was
   tried too, but it made no measurable difference, so it was left out.
 - [x] [B] One small shared network, its learning step and a training program, in Go.
-- [ ] [B] Train it, and test it once on the unseen seeds.
+- [x] [B] First short training run: it learns, and beats both opponents on training traffic.
+- [ ] [B] Train it longer, and test it once on the unseen seeds.
 - [x] [B][F] Side-by-side view with live numbers (two futures).
 - [ ] [B][F] Learned lights as a "What if…" choice, then a public deployment.
 

@@ -1,7 +1,7 @@
 # Learning traffic lights: the plan
 
-Status on 29 December 2026: **the network is built, training has not started.** It is paused until
-Igor says so, because training keeps every processor core busy and drains a laptop battery fast.
+Status on 29 December 2026: **the first short training run worked, the long runs and the final test are
+still to come.** Training keeps every processor core busy and drains a laptop battery fast.
 Start it plugged in.
 
 This is the current plan. The [first design](superpowers/specs/2026-12-23-learning-traffic-lights-design.md)
@@ -24,7 +24,8 @@ measured, open for anyone to try, and simple enough that Igor can explain every 
 | 3. Benchmark over unseen seeds | Done |
 | Harder traffic: 30% of drivers avoid jams, and jams are visible | Done |
 | 4a. The network, the training program and their checks | Done |
-| 4b. Training, and the final test | Next, waits for Igor |
+| 4b. First short training run | Done |
+| 4c. Longer runs, and the final test | Next |
 | 5. Show them in the app as a "What if…" choice | Not started |
 | 6. Put it online, and write up the results | Not started; hosting is undecided |
 
@@ -47,10 +48,31 @@ These are higher than on 28 December, because only 30% of the drivers now avoid 
 - **Stretch:** the same against max-pressure. That is a hard opponent, so losing to it is a real
   possibility. If that happens, the result gets published with an explanation.
 
+## First short run
+
+50 rounds, 85 seconds on 8 cores, on 29 December 2026. [Watch what happened](first-training.mp4) (2 minutes,
+with sound). Average wait at each check, on training traffic (seeds 1 and 2, mean of 1,000, 1,500 and 2,000
+cars):
+
+| Start | Round 5 | 10 | 15 | 20 | 25 | 30 | **35** | 40 | 45 | 50 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 425 s | 181 | 146 | 142 | 139 | 133 | 136 | **132** | 134 | 135 | 156 |
+
+The network from round 35 was kept. On training seeds 3 to 6, which it neither practised on nor was chosen by:
+
+| Cars | Tuned timer | Max-pressure | Learned, short run |
+|---|---|---|---|
+| 1,000 | 120 s | 95 s | **80 s** |
+| 1,500 | 175 s | 144 s | **131 s** |
+| 2,000 | 228 s | 194 s | **182 s** |
+
+It also finished 7 to 9% more trips than max-pressure over seeds 1 to 6. This is promising, not final: the
+test seeds have not been used. The jump back at round 50 shows that learning is not steady yet.
+
 ## Step 4: how the lights learn
 
 Decided by Igor: a small neural network, trained in Go. The rest was proposed
-and is now built, but whether it learns to control traffic well is unknown until it is trained.
+and is now built, and the short run shows that it learns.
 
 **One network for all lights.** The city has 133 traffic lights. They share one network, so every light
 learns from all the others, and it also works at junctions it has seen little of.
@@ -102,11 +124,10 @@ saves the best network to a JSON file, which step 5 will build into the server. 
 - The safety test that covers the other controllers also passes for this one.
 - The test seeds are used once, at the end. All choices are made on training seeds.
 
-The first three pass and run with the other tests. The loop in `cmd/train` that connects practice to lessons
-has not run yet: that would already be training.
+The first three pass and run with the other tests.
 
-**Power and time.** From the speed of its parts, 600 rounds should take 5 to 10 minutes with every core busy.
-That is an estimate, and it will probably take several attempts with different settings.
+**Power and time.** The short run took about 0.3 s per round plus 6 to 7 s per check, so 600 rounds should
+take about 5 minutes with nearly every core busy. It will probably take several attempts with different settings.
 
 ## Steps 5 and 6: showing it
 
@@ -130,7 +151,6 @@ That is an estimate, and it will probably take several attempts with different s
 ## To pick it up again
 
 1. Plug in the laptop.
-2. Do a short run first: `cd backend && go run ./cmd/train -rounds 50`. The average wait should drop from
-   about 425 s.
-3. Do the long run, and change settings only by the check on training seeds.
+2. Do the long run: `cd backend && go run ./cmd/train`.
+3. Try to make learning steadier, and change settings only by the check on training seeds.
 4. When it is final, test it once: `go run ./cmd/bench -lights lights.json`.
