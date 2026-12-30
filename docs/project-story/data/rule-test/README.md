@@ -6,3 +6,6 @@ test: same starting weights and practice, without the rule. `runs/R.jsonl` is th
 
 These networks have 25 inputs. `../best-network.json` is `R-s1` without the four unused ones. It was picked by the check on
 training seeds 1 and 2.
+
+`far_test.go.txt` tested the road sensor inside the rule, without new training. It belongs in `internal/sim` of the sensor test's
+copy of the backend. "Quiet 10 s" is the version described in the project story.

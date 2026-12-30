@@ -165,6 +165,21 @@ network learns only from the hard choices, when both streets have cars or neithe
 Quiet streets went from the lights' weak spot to a draw with max-pressure, with nothing lost in heavy traffic. The three
 networks differ at 300 cars: 13.7, 16.6 and 14.1 s. The first was best on the check that picks the winner.
 
+**The road sensor's second try, inside the rule.** Cars within 80 m still go first. Only when nobody is that close, the street whose
+next car arrives within 10 s gets green. That is Igor's original idea, and this time it works on quiet streets. Time
+lost per trip with 300 cars, same three networks, no new training:
+
+| Network | First 12 runs | 12 fresh runs |
+|---|---|---|
+| 1, the one in use | -1.2 s | -0.9 s |
+| 2 | -3.3 s | -3.4 s |
+| 3 | -1.7 s | -1.9 s |
+
+Looking further *always*, not only when it is quiet, was less reliable. In heavy traffic the networks differ: with 2,000 cars the
+average wait of network 1 grew by 2 s (12 fresh runs, longer in 10), network 2 got better and network 3 didn't change
+much (4 runs each). So it isn't in the program yet. These networks never trained with it, and training helped the first
+rule a lot.
+
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it.
 
@@ -203,6 +218,6 @@ Mac's default voice wasn't good. The road sensor video is the first one made wit
 ## Still open
 
 - Does the result hold on the 10 locked test runs?
-- Is the road sensor worth a second try now?
+- Does the road sensor keep its gain, without the loss in heavy traffic, if the network trains with it?
 - Why does longer training still get worse?
 - Where to host the public version?

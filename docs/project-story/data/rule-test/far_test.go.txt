@@ -1,0 +1,19 @@
+package sim
+import ("testing";"fmt";"sync";"os";"strings";"math";"backend/internal/city";"backend/internal/learn")
+type far2 struct{ base Controller; always bool; secs float64 } // secs<=0: off; 999: whole street
+func (h far2) coming(s *Sim,node,ph int) (f bool) { s.approaches(node,ph,func(l int){ L:=s.city.Lanes[l].Path.Len(); for _,c:=range s.onLane[l]{ if s.nextConnector(c)!=none && (L-c.s<=pressureReach || L-c.s < h.secs*max(1,c.v)) {f=true} } }); return }
+func (h far2) wantsSwitch(s *Sim,node int) bool { ph:=s.signals[node].phase
+ if h.secs>0 { a,b:=s.anyone(node,ph),s.anyone(node,1-ph)
+  if h.always || (!a&&!b) { x,y:=h.coming(s,node,ph),h.coming(s,node,1-ph); if x!=y {return y}; if h.always { if l,ok:=h.base.(Learned);ok{ in:=s.look(node); return cheaper(l.Net.Costs(&in))==switchGreen } } } }
+ return h.base.wantsSwitch(s,node) }
+func TestFar(t *testing.T){ w:=city.Build(); var mu sync.Mutex; var g sync.WaitGroup; lim:=make(chan int,8)
+ var cars []int; for _,x:=range strings.Fields(os.Getenv("CARS")){var n int;fmt.Sscan(x,&n);cars=append(cars,n)}
+ seeds:=[]uint64{3,4,5,6,11,12,13,14,15,16,17,18}; if os.Getenv("FEW")!=""{seeds=seeds[:4]}; if os.Getenv("FRESH")!=""{seeds=[]uint64{21,22,23,24,25,26,27,28,29,30,31,32}}
+ type v struct{n string;a bool;s float64}; vs:=[]v{{"80 m (now)",false,0},{"always 10 s",true,10},{"always whole street",true,999},{"quiet 8 s",false,8},{"quiet 10 s",false,10},{"quiet whole street",false,999}}
+ if o:=os.Getenv("ONLY");o!=""{ var k []v; for _,x:=range vs{ if x.s==0||strings.Contains(o,x.n){k=append(k,x)}}; vs=k }
+ bases:=map[string]Controller{"pressure":MaxPressure{}}; for _,f:=range []string{"R-s1","R-s2","R-s3"}{n,e:=learn.Load("../../runs/"+f+".json");if e!=nil{t.Fatal(e)};bases[f]=Learned{n}}
+ order:=[]string{"R-s1","R-s2","R-s3","pressure"}; if b:=os.Getenv("BASE");b!=""{order=[]string{b};bases=map[string]Controller{b:bases[b]}}
+ type key struct{b,v string;c int;z uint64}; res:=map[key]Result{}
+ for _,c:=range cars{for b,bc:=range bases{for _,x:=range vs{for _,z:=range seeds{ g.Go(func(){lim<-1;defer func(){<-lim}(); s:=New(w,c,z); s.SetController(far2{bc,x.a,x.s}); r:=s.Measure(5,20); mu.Lock();res[key{b,x.n,c,z}]=r;mu.Unlock()})}}}}; g.Wait()
+ for _,c:=range cars{ for _,b:=range order{ for _,x:=range vs{ var m,st,lo,d,d2,wr float64; win:=0; n:=float64(len(seeds)); for _,z:=range seeds{ r,q:=res[key{b,x.n,c,z}],res[key{b,vs[0].n,c,z}]; m+=r.AvgWait/n;st+=r.Stops/n;lo+=r.Lost/n;wr+=r.MaxWait/n; e:=r.Lost-q.Lost;d+=e/n;d2+=e*e/n; if r.AvgWait<q.AvgWait{win++} }
+   fmt.Printf("X %4d %-9s %-20s wait %.1f stops %.2f lost %.1f (%+.1f ± %.1f) worst %.0f shorter wait %d/%d\n",c,b,x.n,m,st,lo,d,math.Sqrt(max(0,d2-d*d)/n),wr,win,len(seeds)) }}}}

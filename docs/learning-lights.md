@@ -27,7 +27,8 @@ measured, open for anyone to try, and simple enough that Igor can explain every 
 | 4b. First short training run | Done |
 | 4c. Longer runs, and the road sensor test | Done |
 | 4d. Do better in light traffic | Done, with a rule for the obvious cases |
-| 4e. The final test, once | Next |
+| The road sensor inside that rule | Helps quiet streets; needs training with it |
+| 4e. The final test, once | After that |
 | 5. Show them in the app as a "What if…" choice | Not started |
 | 6. Put it online, and write up the results | Not started; hosting is undecided |
 
@@ -121,6 +122,10 @@ instead of 17.3, against 14.8 for max-pressure, and heavier traffic doesn't chan
 2,000 (mean of three trainings, training seeds 3 to 6). That is now in the program. Details are in the
 [project story](project-story/README.md), and here is the data [before](project-story/data/anyone-test/) and
 [after](project-story/data/rule-test/) training with it.
+
+**The road sensor inside that rule** helps on quiet streets: when nobody is within 80 m, the street whose next car arrives within
+10 s gets green. With 300 cars, trips lose 0.9 to 3.4 s less. The network in use gets 2 s slower with 2,000 cars, though,
+so it has to train with the sensor before a decision.
 
 ## Step 4: how the lights learn
 
