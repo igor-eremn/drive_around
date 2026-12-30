@@ -398,6 +398,22 @@ app still beats the timer, 181 to 232 seconds, but its worst wait is longer. It 
 each light how many cars the lights around it are sending its way, and how many they hold back. The rule, written before the runs, on cities 81 to 92: neighbours
 only go into the app if the average wait is at least 2% shorter with 1,500 and with 2,000 cars, and the worst wait is not longer.
 
+**Neighbours don't help, and the old network is still the best.** Six trainings, 12 cities at each amount of traffic, average wait per trip:
+
+| Cars | Timer | Network in the app | Trained again (3) | With neighbours (3) | Neighbours against trained again |
+|---|---|---|---|---|---|
+| 300 | 38.1 s | 14.4 s | 13.8 s | 14.8 s | 7.5% longer |
+| 1,000 | 122.5 s | 80.3 s | 81.5 s | 82.1 s | 0.7% longer |
+| 1,500 | 182.5 s | 134.1 s | 134.9 s | 136.1 s | 0.9% longer |
+| 2,000 | 233.7 s | 180.1 s | 182.4 s | 183.7 s | 0.7% longer |
+
+The rule asked for 2% shorter, so neighbours stay out. Cars that come from the next light are already seen 80 metres away, and a green lasts at most a minute,
+so knowing more seems to change little. Training again in the new traffic gave nothing either: the network learned to read queues, and a queue is still a queue.
+
+**The rule for the fourth final test, written before it runs.** The network in the app, on cities 401 to 410 that nothing has seen, against the timer (10 seconds
+with 300 cars, 15 seconds with more, the best on training cities) and max-pressure. It stays in the app if its average wait is shorter than the timer's in at least 9 of 10
+cities at every amount of traffic. The worst wait is reported either way. The test runs once.
+
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it. The second tells the whole
 story up to the final test, as a presentation about the project, without naming anyone (Igor).

@@ -1,65 +1,84 @@
 # DriveAround
 
-A living city, built like an architect's model. A Go server simulates every car, and a React and Three.js app draws
-it in the browser in white plaster, card and wood. Only the traffic has strong colour.
+A city at night, photographed with the shutter left open. Every car draws its way in light: long white streaks where traffic flows,
+a red glow where it stands. A Go server simulates up to 2,000 cars, and 133 traffic lights that taught themselves when to switch.
+A React and Three.js app draws it in the browser.
 
-![The model city from above](docs/images/city.jpg)
+![The city at night: streaks of light along the streets, red queues at the lights](docs/images/night.jpg)
 
-## Five things to try
+![How to read it: white streaks are fast cars, gold is normal speed, red glow is standing still](docs/images/drawing-streaks.svg)
 
-**Flatten it.** Look straight down, or press Flat map, and the model turns into an architect's plan:
-dark buildings, light streets, and street names. Tilt, and the city rises again.
+## Things to try
 
-![The same city as a flat plan](docs/images/map.jpg)
+**Compare two cities.** Press *Compare*. The city splits into two that share the same past and differ in one thing: smart lights and the
+timer, the lights before and after their training, or a street open and closed. The chart shows the trips finished in each, and the card below
+says how much standing around was saved and how many drivers are further along.
 
-**See where it is slow.** Queues of ten cars or more glow red. Press Show traffic to colour every street,
-from green for free to red for jammed. Under Traffic settings you choose the number of cars, and how many
-drivers know where the jams are: 30% at first.
+![Two cities side by side: the timer on the left, smart lights on the right, and a chart of finished trips](docs/images/compare.jpg)
 
-![Streets coloured from green to red, with the traffic settings open](docs/images/traffic.jpg)
+**See which streets gained.** After five city minutes, press *Which streets gained?* Green streets have fewer cars standing, red ones
+more, grey ones no clear difference.
+
+![The city from above, with streets coloured by who gained](docs/images/gains.jpg)
+
+**Ride along.** Click a car, or press *Surprise me*. Watch it from behind, from above, or from the driver's seat, and drag to look around.
+The blue line is its way, orange and red where it is slow. The card predicts when it arrives, and says when that changes.
+
+![A car followed from behind, with its route on the road and its arrival time](docs/images/ride.jpg)
+
+**Cause a crash.** *Make it crash* wrecks the car you follow and blocks its lane, until an ambulance or a police car has been there. Every
+light on its way turns green for it. A few crashes an hour also happen by themselves; you choose how many under *Traffic settings*.
+
+![A police car with its siren on, at a light that turned green for it](docs/images/rescue.jpg)
 
 **Ask who started the jam.** Click a stuck car. A red thread runs through every car it waits for, to
 the one where the jam starts, and the card says what holds that one.
 
-![A red thread along a queue of cars, pinned at the front](docs/images/jam.jpg)
-
 **Ask a traffic light why.** Click a junction with lights. The card shows what the light sees on each street, what it
-does now, and why: the timer, a plain rule, or the neural network. The road it watches turns blue.
+does now, and why: the timer, a plain rule, an ambulance, or the neural network.
 
 ![A traffic light's card: cars and waits on both streets, and the network's reason](docs/images/junction.jpg)
 
-**Switch on the smart lights.** One button hands every traffic light to a neural network that learned its job in this city.
+**Close a street.** Press *Streets*, choose when it closes and for how long, then click it on the map. Nobody may enter,
+the cars inside leave, and everyone else finds another way.
 
-**Compare two futures.** Press Compare, then choose the smart lights against the timer, or a street open and closed. The city
-carries on twice from the same moment, with a line you can drag between the two, and one sentence says which does better.
+**Flatten it, or turn on the day.** *Flat map* turns the city into a plan with street names, and *Show traffic* colours every street
+from green to red. *Night* switches between the night and an architect's model in white plaster and wood.
 
-![Grand Boulevard, open left of the line and closed right of it](docs/images/futures.jpg)
+| Traffic map | By day |
+|---|---|
+| ![Streets coloured from green to red](docs/images/map.jpg) | ![The same city as a white plaster model](docs/images/day.jpg) |
 
-**See which streets gained.** After five city minutes, press *Which streets gained?* in the comparison. Streets where fewer cars stand
-turn green, streets where more do turn red, and the ones with no clear difference stay grey.
+## How it fits together
 
-![The whole city from above: with smart lights 13 streets are green, 7 red and 6 grey](docs/images/gains.jpg)
-
-**Close a street.** Press Streets, choose when it closes and for how long, then click it on the map.
-When the time comes nobody may enter, the cars inside leave, and everyone else finds another way.
-Stripes, barriers and no-entry signs mark it until it reopens.
-
-![A closed street with stripes, barriers and no-entry signs](docs/images/closed.jpg)
+```mermaid
+flowchart LR
+  subgraph server["Server, in Go"]
+    city["City<br/>roads, lanes, junctions"] --> sim["Simulation<br/>10 steps a second"]
+    route["Routes<br/>A*"] --> sim
+    net["Trained network<br/>decides the lights"] --> sim
+    sim -- "copy, change one thing" --> twin["Second city"]
+  end
+  subgraph browser["Browser, React and Three.js"]
+    play["Smooth playback"] --> scene["Streets, cars, light trails"]
+    store["Numbers and charts"] --> cards["Cards"]
+  end
+  sim -- "every car, 10 to 20 times a second" --> play
+  twin --> play
+  sim -- "numbers, once a second" --> store
+  cards -- "commands" --> sim
+```
 
 ## What is in it
 
 - **Real roads:** streets, avenues, a boulevard, a ring road, river bridges and a raised expressway
-  with ramps. Cars keep their distance, change lanes, signal, brake and obey traffic lights.
+  with ramps. Cars keep their distance, change lanes, let others merge, signal, brake and obey traffic lights.
 - **Real trips:** every car parks, picks a new destination, finds the fastest way with A\*, and
   changes its mind when streets jam up.
-- **Ten kinds of vehicle:** from motorbikes to trucks, plus taxis with short stops and buses that run
-  six lines between their own stops.
+- **Twelve kinds of vehicle:** from motorbikes to trucks, taxis, buses that run six lines between their own stops, ambulances and police cars.
 - **2,000 cars** at once, at up to 8 times normal speed.
-- **Three ways to follow a car:** freely, from behind, or from above. Pick one by clicking it, by number, or
-  let Surprise me choose.
 - **A fair test for traffic lights:** a benchmark runs the same traffic under different lights.
-- **A city worth looking at:** pedestrians, river boats, a stadium, churches, a pond and a Ferris
-  wheel.
+- **Life around it:** pedestrians, river boats, a stadium, churches, a pond and a Ferris wheel.
 
 ## Can the lights learn?
 

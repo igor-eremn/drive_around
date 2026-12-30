@@ -58,7 +58,8 @@ the same moment, then moves everyone.
 - **Vehicle kinds** (`car.go`): ten, each with its own length, acceleration, pace, parking time and
   share of the traffic.
 - **Trips:** parked cars wait (most of them 8 to 33 s), reserve a free spot (the farther of two random ones), drive
-  there and park. A car stuck in the wrong lane takes another exit and re-plans, and one
+  there and park. A car in the wrong lane for its turn stops for up to 5 s, and drivers who are still rolling make room for it. If nobody can,
+  it takes the exit with the quickest remaining way and doesn't plan back over the street it gave up on for 5 minutes. A car
   that can't reach the curb in time goes around again.
 - **Buses** (`bus.go`): 2 in 100 vehicles. Six lines loop around the city, half of them each way. A bus
   skips a stop that is taken.
@@ -135,6 +136,26 @@ follows these links until it reaches a car that waits for something other than a
 crossing cars, oncoming traffic, a gap in another lane, a parking car, or a circle of cars that block
 each other. If that car already moves, the queue is clearing.
 
+### Crashes and rescuers (`crash.go`)
+
+Now and then a moving car hits the one in front of it, or breaks down if the road ahead is free. The wreck blocks its lane. If no help gets through, it is gone after 7 minutes.
+
+```mermaid
+sequenceDiagram
+  participant W as Wreck
+  participant R as Nearest free rescuer
+  participant L as Lights on the way
+  W->>R: blocked lane
+  R->>L: siren on
+  L-->>R: green for its street, after yellow and all red
+  R->>W: arrives and helps
+  W->>W: drives on, the lane is free
+```
+
+One in 200 vehicles is an ambulance and one in 200 a police car; without a crash they drive around like everyone else. Cars behind the
+wreck change lanes where there is one. In a test hour with 24 crashes, 21 were cleared, after 82 s on average and 419 s at most.
+The server causes 8 an hour unless changed, and none while two cities are compared: luck mustn't decide which one looks better.
+
 ### Street closures (`closure.go`)
 
 A closure covers one block, or every block of a street that can close, both ways. It goes through
@@ -177,10 +198,10 @@ From the server:
 | Message | When | Content |
 |---|---|---|
 | `city` | On connecting | Everything that never moves (about 500 KB) |
-| `state` | On connecting and after changes | Speed, paused, percent of drivers with navigation, whether the lights are the learned ones, car count, and `split`: what sets the second future apart, or null |
+| `state` | On connecting and after changes | Speed, paused, percent of drivers with navigation, whether the lights are the learned ones, crashes per hour, car count, and `split`: what sets the second future apart, or null |
 | *binary frame* | 10 to 20 times a second | Every light and car |
-| `stats` | Every second, per future | Live numbers, how freely each link flows (-1 if closed), how many seconds cars have stood on it (`stood`), the longest jam, the number of jams of ten cars or more, every closure with its countdown and the cars left inside |
-| `car` | Every second, per future, to those following a car | Destination, time left, route, the jam it stands in |
+| `stats` | Every second, per future | Live numbers, how freely each link flows (-1 if closed), how many seconds cars have stood on it (`stood`), the longest jam, the number of jams of ten cars or more, finished trips by car (`finished`), every crash and who helps, every closure with its countdown and the cars left inside |
+| `car` | Every second, per future, to those following a car | Destination, time left, finished trips, route and how freely it flows (`flow`), the jam it stands in, whether it crashed or has its siren on |
 | `junction` | Every second, per future, to those looking at a traffic light | Per street: cars within 80 m, standing, longest wait, room ahead. What the light does, why, and the network's two costs |
 | `notice` | When a street can't be closed or reopened | Text to show |
 
@@ -194,10 +215,10 @@ Binary frame, little-endian:
 | 2, 2 | Number of junctions, number of cars |
 | 1 | Future |
 | 1 per junction | `phase << 2 \| light` (0 red, 1 yellow, 2 green) |
-| 8 per car | x, y (int16, 4 cm units), height (uint8, 5 cm), heading (uint16, 65536 = full turn), flags |
+| 13 per car | x, y (float32), height (uint16, mm), heading (uint16, 65536 = full turn), flags (uint8) |
 
-Flags are 1 parked, 2 braking, 4 signalling left, 8 signalling right, 16 standing still, 32 in a jam of ten cars or more. With 2,000
-cars this is about 160 KB/s per future at normal speed.
+Flags are 1 parked, 2 braking, 4 signalling left, 8 signalling right, 16 standing still, 32 in a jam of ten cars or more, 64 crashed, 128 siren on. With 2,000
+cars this is about 260 KB/s per future at normal speed.
 
 Commands from the browser look like `{"type": ..., "value": <integer>}`:
 
@@ -214,6 +235,9 @@ Commands from the browser look like `{"type": ..., "value": <integer>}`:
 | `reopen` | `id` of the closure to end or cancel |
 | `splitClose` | Link of the street to close in the second future |
 | `splitLights` | Lights of the second future: 1 learned, 0 timer |
+| `splitTraining` | Ignored. The left city gets the network before its training, the right one the trained network |
+| `crash` | Car to crash |
+| `crashes` | Random crashes per hour, 0 to 60; ends the split |
 | `lights` | Lights of the whole city: 1 learned, 0 timer; ends the split |
 | `keep` | Go on with future 0 or 1 only |
 
@@ -234,15 +258,18 @@ disconnected, then reconnects by itself.
   around each point and darkens it where taller buildings close it in.
 - **Plan:** looking straight down lowers one shared number, `model.rise`, which flattens every building
   and tree in the shader, drops the light and makes buildings dark. `lettering.ts` draws the names.
-- **Two futures:** both sets of cars and lights are drawn, and the shader drops the pixels on the wrong
-  side of the line. The city itself is drawn once.
+- **Two futures** (`Side.tsx`): the screen is two halves with the same camera. What belongs to one future is hidden while the other half
+  is drawn. If a car is followed, each half follows its own copy of it.
+- **Night** (`model.night`, 1 at night): lamps light the ground through one painted map, every wall has its own lit windows, and water reflects the lamps.
+- **Light trails** (`Trails.tsx`): a texture holds the last 30 places of every car, one every 0.3 s of city time. One instanced ribbon draws them all.
+  Speed sets the colour. Standing cars glow red instead, and streaks fade close to the camera.
 - **Scenery** (`Life.tsx`): the browser moves pedestrians, boats and the Ferris wheel by itself. They
   never meet the traffic, so the server knows nothing about them, and each browser shows its own.
 - **Floors** are faint lines drawn in the shader. They fade out far away, so they don't flicker.
 - **Shadows** of buildings and trees are rendered once, because they never move. Cars get a soft
   patch underneath instead.
-- **Smooth cars:** `net/playback.ts` draws about two frames behind the newest one and glides between
-  positions, nudging its clock when frames arrive early or late.
+- **Smooth cars:** `net/playback.ts` draws about two frames behind the newest one, along curves between the positions. Its clock follows the
+  average arrival of the frames, so a steady car moves at a steady speed. The follow camera is tied to the car itself.
 - **Sharpness** drops to one pixel per point if the frame rate stays under 40.
 
 It held 60 fps with 2,000 cars at 8x speed and 2880x1800 pixels, in headless Chrome on the

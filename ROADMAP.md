@@ -16,11 +16,11 @@ Legend: `[B]` backend (Go), `[F]` frontend (React/Three.js).
   parking, and junctions that can't be blocked. 2,000 cars.
 - **A\* routing**. A share of the drivers knows where the jams are and avoids them: 30% unless changed.
 - **Visible jams**: queues of ten cars or more glow red.
-- **Architect's model**: white buildings, wooden landmarks and colourful traffic, turning into a
-  plan from above.
+- **A city at night** drawn in streaks of light, or an architect's model by day. Both turn into a plan from above.
 - **Jam tracing**: click a stuck car to see who the queue starts with, and why.
 - **Junction view**: click a traffic light to see what it sees, what it does, and why.
-- **Two futures**: change one thing and watch both outcomes side by side.
+- **Two futures**: change one thing and watch both cities side by side, with a chart of finished trips.
+- **Crashes**: a wreck blocks its lane until an ambulance or a police car has been there, on a green wave.
 - **Street control**: close a block or a street, now or on a schedule, and reopen it.
 - **Fair comparison of traffic lights**: a timer and max-pressure on the same traffic, over unseen seeds.
 - **Interface**: live numbers, speed and car count, traffic colours on the roads, car search, and
@@ -105,9 +105,8 @@ and max-pressure, and anyone can open the comparison.
 
 - [x] Ten vehicle kinds with their own size, acceleration and pace.
 - [x] Buses run fixed lines between stops. Taxis only make shorter stops so far.
-- [B] **Emergency vehicles**: highest priority — traffic lights preempt to green on their
-  approach, other cars yield/pull aside; spawned on demand ("dispatch" button).
-- [F] Siren light animation for emergency vehicles.
+- [x] [B][F] **Emergency vehicles**: ambulances and police cars with flashing lights drive to crashes, and every traffic light on their way turns green.
+- [ ] [B] Other cars pull aside for them.
 
 **Done when:** an ambulance dispatched across the city visibly outruns traffic and other
 cars yield to it.
@@ -130,9 +129,9 @@ BFS cars sit in the jam.
 
 ## Stage 8 — Extras (grab-bag, any order)
 
-- Day/night cycle with headlights mattering.
+- [x] Night, with headlights and street lamps.
 - Pedestrians that use the crosswalks (today they only walk around their block).
-- Random events: accidents, weather (speed modifier).
+- [x] Accidents. Weather (speed modifier) is open.
 - Scenario save/load and shareable replays.
 - Headless benchmark mode: run N trips per algorithm without rendering, output a comparison report.
 - Sound (engine hum, sirens).
