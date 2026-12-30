@@ -192,7 +192,10 @@ traffic runs per network. Mean of the three networks:
 | 2,000 | 227.7 s | 192.5 s | 186.5 s | **184.5 s** | 35 of 36 |
 
 Every network lost less time at every amount of traffic, 3 to 6 s per trip on average, and cars stopped less often. The learned lights are now
-ahead of max-pressure on quiet streets too. The worst wait with 2,000 cars grew from 1,104 to 1,148 s.
+ahead of max-pressure on quiet streets too.
+
+**One goal is still missed.** Success also means a worst wait no higher than the timer's. That holds from 300 to 1,500
+cars, but with 2,000 the unluckiest driver waits 1,152 s with the network in use, against 1,115 s with the timer.
 
 The lesson: the same sensor gave nothing as one more number for the network, and a clear gain as a simple rule that the
 network trains with.
@@ -234,6 +237,7 @@ Mac's default voice wasn't good. The road sensor video is the first one made wit
 
 ## Still open
 
+- Can the worst wait with 2,000 cars get below the timer's before the final test?
 - Does the result hold on the 10 locked test runs?
 - Why does longer training still get worse?
 - Where to host the public version?
