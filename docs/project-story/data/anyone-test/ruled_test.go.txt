@@ -1,0 +1,10 @@
+package sim
+import ("testing";"fmt";"sync";"backend/internal/city";"backend/internal/learn")
+type ruled struct{ n *learn.Network }
+func (h ruled) wantsSwitch(s *Sim,node int) bool { cnt:=[2]int{}; ph:=s.signals[node].phase
+ for p:=range 2{ s.approaches(node,p,func(l int){s.nearJunction(l,func(c *car){ if s.nextConnector(c)!=none {cnt[p]++}})}) }
+ if (cnt[ph]==0)!=(cnt[1-ph]==0) { return cnt[ph]==0 }
+ return (Learned{h.n}).wantsSwitch(s,node) }
+func TestRuled(t *testing.T){ w:=city.Build(); var mu sync.Mutex; var g sync.WaitGroup; lim:=make(chan int,8); type key struct{f string;c int}; res:=map[key][]Result{}
+ for _,f:=range []string{"L01-s1","L01-s2","L01-s3"}{ n,_:=learn.Load("../../runs/"+f+".json"); for _,c:=range []int{300,1000,1500,2000}{ for _,z:=range []uint64{3,4,5,6}{ g.Go(func(){lim<-1;defer func(){<-lim}(); s:=New(w,c,z); s.SetController(ruled{n}); r:=s.Measure(5,20); mu.Lock();res[key{f,c}]=append(res[key{f,c}],r);mu.Unlock()})}}}; g.Wait()
+ for _,c:=range []int{300,1000,1500,2000}{ s:=fmt.Sprintf("X %d cars:",c); t:=0.0; for _,f:=range []string{"L01-s1","L01-s2","L01-s3"}{ m:=0.0; for _,r:=range res[key{f,c}]{m+=r.AvgWait/4}; t+=m/3; s+=fmt.Sprintf(" %.1f",m)}; fmt.Printf("%s  mean %.1f\n",s,t)}}

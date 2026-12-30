@@ -120,10 +120,39 @@ learns to choose the same. Then it goes on alone. Three trainings with copying, 
 
 - **It learns the basics much faster:** max-pressure's level after 25 rounds, 15 to 25 seconds of training.
 - **It ends in the same place,** and longer training still gets worse. Not adopted.
-- **What it uncovered:** the copy agreed with max-pressure on 96% of "keep" moments, but only on about two in three "switch"
+- **What it seemed to uncover (wrong, see below):** the copy agreed with max-pressure on 96% of "keep" moments, but only on about two in three "switch"
   moments. The network is told *cars per lane*, so a single car on a three-lane street looks like almost nothing. One
   of the networks lets such a car wait 10 to 20 s with nobody on the other street. Max-pressure counts cars: one against
   zero, so it switches.
+
+**"Is anyone there?" (went ahead with Igor's yes).** Each street got a clear yes or no: is a car near? Three trainings, with the
+same starting weights as three without it. At 300 cars they waited 18.0 s with the signal and 17.3 s without; with more cars
+it was sometimes a little better and sometimes a little worse. Not adopted. The explanation behind it was
+wrong: it came from looking at one slow network, and the others already switch for a lone car almost at once.
+
+**Then measuring instead of guessing.** Max-pressure took over in one kind of situation at a time, with 300 cars and three
+networks. Average wait:
+
+| Who decides | Wait |
+|---|---|
+| Network alone | 17.3 s |
+| Max-pressure when nobody is near | 21.9 s |
+| Max-pressure when cars are only at red | 16.6 s |
+| Max-pressure when cars are only at green | 16.1 s |
+| Max-pressure when cars are on both streets | 17.0 s |
+| Max-pressure alone | 14.8 s |
+
+The loss is in the *obvious* cases. Now and then a network switches away from the only street that has cars.
+A plain rule for both obvious cases (cars on one street only: that street gets green) and the network for all the rest:
+
+| Cars | Max-pressure | Network alone | Network + rule |
+|---|---|---|---|
+| 300 | **14.8 s** | 17.3 s | 15.8 s |
+| 1,000 | 95.3 s | 79.0 s | **78.9 s** |
+| 1,500 | 144.3 s | **133.3 s** | 133.4 s |
+| 2,000 | 193.8 s | **188.6 s** | 188.7 s |
+
+The networks weren't trained with the rule yet. Whether to use it is open: it works, but it is a rule written by hand.
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it.
@@ -136,6 +165,7 @@ Mac's default voice wasn't good. The road sensor video is the first one made wit
 4. The 80 m theory: sounded convincing, and was wrong. Only the test showed it.
 5. Calling the short look ahead "the cause" after a single test.
 6. Comparing sensor networks with the sensor switched off. It made a small gain look like a loss.
+7. Explaining quiet streets from a single network. A look at three showed something else.
 
 ## Rules we work by
 
@@ -150,6 +180,7 @@ Mac's default voice wasn't good. The road sensor video is the first one made wit
 - **Videos:** [how it will learn](../learning-lights.mp4), [the first run](../first-training.mp4),
   [what went wrong](../training-progress.mp4), [road sensors](../road-sensors.mp4). Their sources are in [video-source](video-source/).
 - **Data of the copying test:** [data/copy-test](data/copy-test/).
+- **Data of the "is anyone there?" test and the plain rule:** [data/anyone-test](data/anyone-test/).
 - **Numbers:** every training curve so far is in [data/training-curves.json](data/training-curves.json). The best
   network of the first run is in [data/short-run-network.json](data/short-run-network.json), and the best one so far in
   [data/best-network.json](data/best-network.json). Everything from the sensor test is in [data/sensor-test](data/sensor-test/).
@@ -159,6 +190,6 @@ Mac's default voice wasn't good. The road sensor video is the first one made wit
 
 ## Still open
 
-- Does it help quiet streets if the network can see a single car clearly?
+- Should a plain rule handle the obvious cases, and does it help more if the network trains with it?
 - Why does longer training still get worse?
 - Where to host the public version?

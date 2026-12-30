@@ -1,0 +1,16 @@
+package sim
+import ("testing";"fmt";"sync";"backend/internal/city";"backend/internal/learn")
+type hybrid struct{ n *learn.Network; class int; mu *sync.Mutex; seen,diff,netSw *[4]int }
+func class(s *Sim,node int) int { cnt:=[2]int{}; ph:=s.signals[node].phase
+ for p:=range 2{ s.approaches(node,p,func(l int){s.nearJunction(l,func(c *car){ if s.nextConnector(c)!=none {cnt[p]++}})}) }
+ g,r:=cnt[ph],cnt[1-ph]; switch{case g==0&&r==0:return 0;case g==0:return 1;case r==0:return 2}; return 3 }
+func (h hybrid) wantsSwitch(s *Sim,node int) bool { a:=(Learned{h.n}).wantsSwitch(s,node); b:=(MaxPressure{}).wantsSwitch(s,node); k:=class(s,node)
+ h.seen[k]++; if a!=b {h.diff[k]++}; if a {h.netSw[k]++}
+ if k==h.class||h.class==9 {return b}; return a }
+func TestHybrid(t *testing.T){ w:=city.Build(); names:=map[int]string{-1:"network alone",0:"nobody anywhere",1:"cars only at red",2:"cars only at green",3:"cars on both",9:"max-pressure alone"}
+ for _,cars:=range []int{300}{ for _,f:=range []string{"L01-s1","L01-s2","L01-s3"}{ n,_:=learn.Load("../../runs/"+f+".json")
+  res:=map[int][]float64{}; var mu sync.Mutex; var g sync.WaitGroup; lim:=make(chan int,8); var S,Df,N [4]int
+  for _,k:=range []int{-1,0,1,2,3,9}{ for _,seed:=range []uint64{3,4,5,6}{ g.Go(func(){ lim<-1; defer func(){<-lim}(); var a,b,c [4]int; s:=New(w,cars,seed); s.SetController(hybrid{n,k,&mu,&a,&b,&c}); r:=s.Measure(5,20); mu.Lock(); res[k]=append(res[k],r.AvgWait); if k== -1 {for i:=range 4{S[i]+=a[i];Df[i]+=b[i];N[i]+=c[i]}}; mu.Unlock() })}}; g.Wait()
+  fmt.Printf("X %s %d cars\n",f,cars)
+  for _,k:=range []int{-1,0,1,2,3,9}{ m:=0.0; for _,v:=range res[k]{m+=v/4}; extra:=""; if k>=0&&k<4 {extra=fmt.Sprintf("  (%.0f%% of decisions, disagree %.1f%%, network switches %.1f%%)",100*float64(S[k])/float64(S[0]+S[1]+S[2]+S[3]),100*float64(Df[k])/float64(max(1,S[k])),100*float64(N[k])/float64(max(1,S[k])))}; fmt.Printf("X   %-20s %.1f s%s\n",names[k],m,extra)}
+ }}}

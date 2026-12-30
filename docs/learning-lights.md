@@ -26,7 +26,7 @@ measured, open for anyone to try, and simple enough that Igor can explain every 
 | 4a. The network, the training program and their checks | Done |
 | 4b. First short training run | Done |
 | 4c. Longer runs, and the road sensor test | Done |
-| 4d. Do better in light traffic | In progress: copying max-pressure first didn't help, but showed a likely cause |
+| 4d. Do better in light traffic | In progress: a plain rule for obvious cases closes most of the gap; to be decided |
 | 4e. The final test, once | Not started |
 | 5. Show them in the app as a "What if…" choice | Not started |
 | 6. Put it online, and write up the results | Not started; hosting is undecided |
@@ -108,9 +108,15 @@ The [data and the test code](project-story/data/sensor-test/) are kept.
 The network copied max-pressure for 40 rounds and then went on alone. It learned the basics much faster but ended
 in the same place: 18 s with 300 cars, with and without copying, against 15 s for max-pressure. So it was not adopted.
 
-It did show a likely cause. The network is told how many cars there are *per lane*, so a single car on a wide street
-is almost invisible, and it may wait 10 to 20 s at an empty junction. The next thing to try is telling the network
-clearly that somebody is there. [Data](project-story/data/copy-test/).
+[Data](project-story/data/copy-test/).
+
+## Light traffic: where the time is lost
+
+A yes/no input, "is anyone there?", didn't help either (18.0 s with it, 17.3 s without). So max-pressure took over in one
+kind of situation at a time, which showed that the networks lose time in the obvious cases, when only one street has cars.
+With a plain rule for those (that street gets green) and the same networks for the rest, 300 cars wait 15.8 s
+instead of 17.3, against 14.8 for max-pressure, and heavier traffic doesn't change. The rule isn't in the program yet. Details are in the
+[project story](project-story/README.md), and here is the [data](project-story/data/anyone-test/).
 
 ## Step 4: how the lights learn
 
@@ -195,7 +201,7 @@ take about 5 minutes with nearly every core busy. It will probably take several 
 ## To pick it up again
 
 1. Plug in the laptop.
-2. For light traffic: try an input that shows a single car clearly. The best network so far is
+2. For light traffic: decide on the plain rule, and train with it. The best network so far is
    [best-network.json](project-story/data/best-network.json).
 3. Train with `cd backend && go run ./cmd/train`, at least three times per idea, and choose on training seeds only.
 4. When it is final, test it once: `go run ./cmd/bench -lights lights.json`.
