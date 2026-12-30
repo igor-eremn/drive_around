@@ -31,6 +31,7 @@ measured, open for anyone to try, and simple enough that Igor can explain every 
 | Worst wait with 2,000 cars | Tried, still 1,148 s against 1,115 s for the timer in the 20-minute benchmark |
 | 4e. The final test, once | Done |
 | 5. Show them in the app as a "What if…" choice | Done |
+| The number of lanes for the network | Done, passed a second final test, and in the app |
 | 6. Put it online, and write up the results | Not started; hosting is undecided |
 
 [DOCUMENTATION.md](../DOCUMENTATION.md#traffic-light-controllers-signalgo) explains how steps 1 to 3 work.
@@ -70,6 +71,21 @@ On 29 December 2026, once, over the 10 test seeds:
 The goal is met except for the worst wait with 2,000 cars, 21 s above the timer. Runs differ by 40 to 50 s there. Over a whole
 hour, an extra announced beforehand, the learned lights also have the lowest worst wait at every amount of traffic.
 [All results](project-story/data/final-test/).
+
+## The second final test
+
+The first network underrated queues on wide streets, because it saw only how full a street is per lane. So it was trained again with the
+number of lanes. On 29 December 2026, once, over 10 new test seeds (201 to 210), the average wait was:
+
+| Cars | Tuned timer | Max-pressure | First network | With lanes, now in the app |
+|---|---|---|---|---|
+| 300 | 38.1 s | 14.0 s | **13.3 s** | 13.8 s |
+| 1,000 | 119.0 s | 92.1 s | 76.3 s | **76.1 s** |
+| 1,500 | 175.9 s | 146.1 s | 132.5 s | **128.5 s** |
+| 2,000 | 228.8 s | 190.7 s | 186.7 s | **173.3 s** |
+
+The worst wait stays the weak spot: 1,055 s with 1,500 cars and 1,167 s with 2,000, against 1,040 and 1,109 s for the timer.
+[All results](project-story/data/final-test-lanes/), and [why](project-story/README.md).
 
 ## First short run
 
@@ -164,6 +180,7 @@ For each of them:
 - how many of those stand still
 - how long the longest one has waited
 - how full the streets are that its cars want to enter
+- how many lanes it has
 
 It also sees how long the current green has lasted. The streets that have green always come first in
 the list, so the network doesn't have to learn the same thing twice for both directions.
@@ -177,7 +194,7 @@ but never unsafe.
 drives: nothing at full speed, a full point when it stands. On top comes
 an extra cost that grows with the longest wait, so that a side street isn't forgotten.
 
-**The network.** 21 numbers in, one hidden layer of 32, and two numbers out: how good it
+**The network.** 25 numbers in, one hidden layer of 32, and two numbers out: how good it
 expects keeping and switching to be.
 
 **The learning method.** Q-learning: the network predicts the future cost of each choice, sees what
@@ -235,4 +252,4 @@ take about 2.5 minutes with nearly every core busy. It will probably take severa
 2. The next step is step 6: put it online. The app uses a copy of
    [best-network.json](project-story/data/best-network.json), in `backend/internal/learn/trained.json`.
 3. Train with `cd backend && go run ./cmd/train`, at least three times per idea, and choose on training seeds only.
-4. The test seeds 101 to 110 are used up. A new network needs new test seeds.
+4. The test seeds 101 to 110 and 201 to 210 are used up. A new network needs new test seeds.

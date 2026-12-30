@@ -4,7 +4,7 @@ Written before the test. Seeds 201 to 210, used once. Same settings as the [firs
 and the best timer and max-pressure for each amount of traffic. An hour measured is an extra.
 
 - New: `../lanes-training/runs/N-s2.json` (SHA-256 `5ce8f20d126d47fc8a91ca10800887a0b05abc795809d05d910ea78920f16f42`)
-- Now in the app: `../best-network.json`, here as `../rule-test/runs/F-s1.json`, the same network with its unused inputs
+- In the app at that moment: `../final-test/network.json`, here as `../rule-test/runs/F-s1.json`, the same network with its unused inputs
 
 The new network passes if, over 20 minutes,
 

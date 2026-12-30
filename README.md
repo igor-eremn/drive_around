@@ -63,20 +63,20 @@ the street with the most cars that have room to go. Average wait per trip, on 10
 
 | Cars | Tuned timer | Max-pressure | Learned |
 |---|---|---|---|
-| 300 | 38 s | 14 s | **13 s** |
-| 1,000 | 117 s | 90 s | **76 s** |
-| 1,500 | 174 s | 146 s | **131 s** |
-| 2,000 | 228 s | 192 s | **188 s** |
+| 300 | 38 s | **14 s** | **14 s** |
+| 1,000 | 119 s | 92 s | **76 s** |
+| 1,500 | 176 s | 146 s | **128 s** |
+| 2,000 | 229 s | 191 s | **173 s** |
 
-In the heaviest traffic the lead over max-pressure is small, and there the unluckiest driver waits slightly longer than with
-the timer (1,148 s against 1,127 s). The city starts with a timer. To see the learned lights next to it, press
+In light traffic they tie with max-pressure. With 1,500 and 2,000 cars the unluckiest driver waits slightly longer than with
+the timer (1,167 s against 1,109 s with 2,000). The city starts with a timer. To see the learned lights next to it, press
 **What if…**, then **learned lights take over**. The averages above are the proof; one run on screen is only an example.
 
 ![The city split in two: a timer on the left, learned lights on the right, with their numbers](docs/images/learned.jpg)
 
 How it works, and how we got there:
 
-- **[Watch the whole story](docs/how-the-lights-learned.mp4)** (4 minutes, with sound)
+- **[Watch the whole story](docs/how-the-lights-learned.mp4)** (4 minutes, with sound), up to the first final test
 - [Watch the video](docs/learning-lights.mp4) (3 minutes, with sound)
 - [Watch the first training run](docs/first-training.mp4) (2 minutes, with sound)
 - [Watch what went wrong with longer training](docs/training-progress.mp4)

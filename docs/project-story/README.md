@@ -315,6 +315,9 @@ The lead over max-pressure with 2,000 cars grew from 4 to 17 seconds. Over a who
 Its worst wait over the hour was longer with 1,500 cars, 2,193 against 1,844 s, but that varies too much between cities to be sure.
 Data and rule: [data/final-test-lanes](data/final-test-lanes/).
 
+**Into the app (Igor's go).** The new network replaced the old one. The program now sees 25 numbers per light and has 898 weights. Eight runs of the
+final test, repeated with the program itself, gave exactly the same results.
+
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it. The second tells the whole
 story up to the final test, as a presentation about the project, without naming anyone (Igor).
@@ -346,8 +349,8 @@ story up to the final test, as a presentation about the project, without naming 
 - **Data of the "is anyone there?" test and the plain rule:** [data/anyone-test](data/anyone-test/),
   of training with the rule: [data/rule-test](data/rule-test/), and of the worst wait: [data/worst-wait-test](data/worst-wait-test/).
 - **Numbers:** every training curve so far is in [data/training-curves.json](data/training-curves.json). The best
-  network of the first run is in [data/short-run-network.json](data/short-run-network.json), and the best one so far in
-  [data/best-network.json](data/best-network.json). Everything from the sensor test is in [data/sensor-test](data/sensor-test/).
+  network of the first run is in [data/short-run-network.json](data/short-run-network.json), the first one in the app in
+  [data/final-test/network.json](data/final-test/network.json), and the one there now in [data/best-network.json](data/best-network.json). Everything from the sensor test is in [data/sensor-test](data/sensor-test/).
 - **How the city looked:** older pictures are in git, for example
   `git show 8fd4e95:docs/images/city.jpg > paper.jpg` for the paper city.
 - **The tile city:** no pictures were kept. Check out the main repo at `ff94de0`, with its submodules, and run it.

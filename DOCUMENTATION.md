@@ -118,7 +118,7 @@ doesn't coordinate junctions, and 30% of the drivers avoid jams in every run.
 
 - **Learned** (`learned.go`) asks a neural network for the expected cost of keeping and of switching, and
   picks the cheaper. If only one street has cars within 80 m, a plain rule gives it green instead. If nobody is that close, the street whose next car
-  arrives within 10 s gets it. The network is in `internal/learn`: 21 inputs, 32 cells, 2 outputs, 770 weights. The
+  arrives within 10 s gets it. The network is in `internal/learn`: 25 inputs, 32 cells, 2 outputs, 898 weights. The
   trained one is part of the program (`internal/learn/trained.json`), and the app offers it under *What if…*.
 
 `explain` (`junction.go`) says what a light wants right now and why, without changing anything. It must follow every
