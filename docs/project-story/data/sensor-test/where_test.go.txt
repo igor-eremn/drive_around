@@ -1,0 +1,19 @@
+package sim
+import ("testing";"fmt";"backend/internal/city";"backend/internal/learn";"sync")
+func TestWhere(t *testing.T){ w:=city.Build(); net,err:=learn.Load("../../runs/v01-s3.json"); if err!=nil{t.Fatal(err)}
+ var wg sync.WaitGroup; var mu sync.Mutex
+ for _,n:=range []int{300,2000}{ for _,cc:=range []struct{n string;c Controller}{{"pressure",MaxPressure{}},{"learned",Learned{net}}}{ wg.Go(func(){
+  s:=New(w,n,3); s.SetController(cc.c); run(s,5)
+  lost:=map[string]float64{}; total:=0.0
+  // for every car that meets red: does the other street have cars within reach too?
+  redAlone,redBusy:=0.0,0.0
+  for range 12000 { s.Advance(1); for _,c:=range s.cars { if c.state!=Driving{continue}
+    lane:=&s.city.Lanes[c.lane]; l:=Step*max(0,1-c.v/(lane.Speed*c.pace)); total+=l
+    next:=s.nextConnector(c); where:="parking, starting or no light ahead"
+    if lane.Link>=0 && next!=none { node:=s.city.Links[lane.Link].To
+      if !s.city.Nodes[node].Signal {where="junction without a light"} else { sig:=&s.signals[node]; ph:=s.city.Lanes[next].Phase
+       if sig.show(ph)==Green {where="light ahead is green"} else {where="light ahead is red or yellow"
+         other:=0; s.approaches(node,1-ph,func(q int){s.nearJunction(q,func(*car){other++})}); if other==0{redAlone+=l}else{redBusy+=l} } } } else if lane.Link<0 {where="inside a junction"}
+    lost[where]+=l }}
+  mu.Lock();defer mu.Unlock(); fmt.Printf("X %d %s total %.0f\n",n,cc.n,total); for k,v:=range lost{fmt.Printf("X    %4.1f%% %s\n",100*v/total,k)}; fmt.Printf("X    of red: nobody within 80 m on the other street %.0f%%\n",100*redAlone/(redAlone+redBusy))
+ })}}; wg.Wait()}

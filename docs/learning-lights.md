@@ -1,7 +1,7 @@
 # Learning traffic lights: the plan
 
-Status on 29 December 2026: **the first short training run worked, the long runs and the final test are
-still to come.** Training keeps every processor core busy and drains a laptop battery fast.
+Status on 29 December 2026: **the learned lights beat both opponents on training traffic, except in light
+traffic. The final test is still to come.** Training keeps every processor core busy and drains a laptop battery fast.
 Start it plugged in.
 
 This is the current plan. The [first design](superpowers/specs/2026-12-23-learning-traffic-lights-design.md)
@@ -25,7 +25,9 @@ measured, open for anyone to try, and simple enough that Igor can explain every 
 | Harder traffic: 30% of drivers avoid jams, and jams are visible | Done |
 | 4a. The network, the training program and their checks | Done |
 | 4b. First short training run | Done |
-| 4c. Longer runs, and the final test | Next |
+| 4c. Longer runs, and the road sensor test | Done |
+| 4d. Do better in light traffic | Next, to be discussed |
+| 4e. The final test, once | Not started |
 | 5. Show them in the app as a "What if…" choice | Not started |
 | 6. Put it online, and write up the results | Not started; hosting is undecided |
 
@@ -69,6 +71,38 @@ The network from round 35 was kept. On training seeds 3 to 6, which it neither p
 It also finished 7 to 9% more trips than max-pressure over seeds 1 to 6. This is promising, not final: the
 test seeds have not been used. The jump back at round 50 shows that learning is not steady yet.
 
+## Longer runs, and road sensors
+
+**Longer runs** (600 rounds) were best early and then got worse, from about 135 to 156 and 167 s. One test
+suggested that the network looked too far ahead, so a cost one second later now counts 0.90 instead of 0.98: half
+its weight after 7 seconds instead of 34. Three later trainings with only that change still got worse, by 10 to 13 s, so
+it is not the whole answer. The best network of a run is always the one kept.
+
+**Road sensors** were Igor's idea: see cars coming, and turn green before they brake.
+[Watch the test](road-sensors.mp4) (97 seconds, with sound). Two changes, tested separately, with three trainings each:
+
+1. **Sensor:** for each street, how many moving cars arrive within 10 seconds, however far away they are on it.
+2. **Slow driving costs:** a slowed car costs points too, not only a standing one.
+
+Average wait per trip on training seeds 3 to 6. Learned lights are the mean of three trainings:
+
+| Cars | Best timer | Max-pressure | No change | Sensor | **Slow driving costs** | Both |
+|---|---|---|---|---|---|---|
+| 300 | 38 s | **15 s** | 21 s | 19 s | 19 s | 19 s |
+| 1,000 | 120 s | 95 s | 81 s | 80 s | **79 s** | 79 s |
+| 1,500 | 175 s | 144 s | 134 s | 133 s | **132 s** | 132 s |
+| 2,000 | 228 s | 194 s | 188 s | 189 s | **186 s** | 186 s |
+
+- **Slow driving costs: kept.** About 2 s better at every amount of traffic, and those trainings ended steadier.
+- **Sensor: not added.** Together with the slow driving cost it first saved 1 to 3 s of lost time per trip. In a second round,
+  with practice from 300 to 2,000 cars, that changed to between -1.5 and +1.1 s. Max-pressure gained nothing
+  from the same sensor.
+- **Why:** with 2,000 cars, only 5% of the time lost at red is lost while nobody is near on the other street. With
+  300 cars it is 51%, so the idea aims at a real loss that these networks don't avoid yet. Measured in one run each.
+- **Practice with light traffic: not added.** It helped by 2 s at 300 cars and cost up to 3 s with more.
+
+The [data and the test code](project-story/data/sensor-test/) are kept.
+
 ## Step 4: how the lights learn
 
 Decided by Igor: a small neural network, trained in Go. The rest was proposed
@@ -93,7 +127,8 @@ the list, so the network doesn't have to learn the same thing twice for both dir
 enforces the shortest and longest green, yellow and all red, so a badly trained network can be slow,
 but never unsafe.
 
-**What counts as good.** Every second costs points for each car standing still at the junction, plus
+**What counts as good.** Every second costs points for each car within 80 m, by how much slower than usual it
+drives: nothing at full speed, a full point when it stands. On top comes
 an extra cost that grows with the longest wait, so that a side street isn't forgotten.
 
 **The network.** 21 numbers in, one hidden layer of 32, and two numbers out: how good it
@@ -151,6 +186,7 @@ take about 5 minutes with nearly every core busy. It will probably take several 
 ## To pick it up again
 
 1. Plug in the laptop.
-2. Do the long run: `cd backend && go run ./cmd/train`.
-3. Try to make learning steadier, and change settings only by the check on training seeds.
+2. Decide how to do better in light traffic. The best network so far is
+   [best-network.json](project-story/data/best-network.json).
+3. Train with `cd backend && go run ./cmd/train`, at least three times per idea, and choose on training seeds only.
 4. When it is final, test it once: `go run ./cmd/bench -lights lights.json`.

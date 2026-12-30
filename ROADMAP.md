@@ -71,7 +71,7 @@ Traffic lights, yielding on left turns, turn signals and brake lights all work.
 ## Stage 4.5 — Adaptive signals (in progress)
 
 Question: can lights that learn beat good conventional control, and when do they fail?
-Full plan: [learning traffic lights](docs/learning-lights.md). Training waits for Igor's go-ahead, on a
+Full plan: [learning traffic lights](docs/learning-lights.md). Training needs a
 charger.
 Comes before the algorithm picker in Stages 2 and 3.
 
@@ -84,7 +84,10 @@ Comes before the algorithm picker in Stages 2 and 3.
   tried too, but it made no measurable difference, so it was left out.
 - [x] [B] One small shared network, its learning step and a training program, in Go.
 - [x] [B] First short training run: it learns, and beats both opponents on training traffic.
-- [ ] [B] Train it longer, and test it once on the unseen seeds.
+- [x] [B] Longer runs, and a test of road sensors that see cars earlier. Counting slow driving as a cost helped a
+  little and stayed; the sensors gave no reliable gain.
+- [ ] [B] Do better in light traffic, where max-pressure still wins.
+- [ ] [B] Test the final network once on the unseen seeds.
 - [x] [B][F] Side-by-side view with live numbers (two futures).
 - [ ] [B][F] Learned lights as a "What if…" choice, then a public deployment.
 

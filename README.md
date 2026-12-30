@@ -62,12 +62,15 @@ and it already beats a well-tuned timer:
 | 2,000 | 228 s | **192 s** |
 
 Averages over 10 random seeds. The app itself still runs on a timer. The learning network
-already beat both in a first short run on training traffic. Longer runs and the final test are still to come.
+already waits less than both on training traffic with 1,000 to 2,000 cars, but max-pressure is still better with 300.
+The final test is still to come.
 
 How it will work:
 
 - [Watch the video](docs/learning-lights.mp4) (3 minutes, with sound)
 - [Watch the first training run](docs/first-training.mp4) (2 minutes, with sound)
+- [Watch what went wrong with longer training](docs/training-progress.mp4)
+- [Watch the road sensor test](docs/road-sensors.mp4) (97 seconds, with sound)
 - [Read the explanation](https://github.com/igor-eremn/drive_around_backend#learning-traffic-lights)
 - [See the full plan](docs/learning-lights.md)
 
@@ -101,6 +104,7 @@ cd frontend && npm install && npm run dev
 | [DOCUMENTATION.md](DOCUMENTATION.md) | How it all works, and the protocol between the two |
 | [ROADMAP.md](ROADMAP.md) | What is done and what comes next |
 | [docs/learning-lights.md](docs/learning-lights.md) | The plan for traffic lights that learn |
+| [docs/project-story/](docs/project-story/README.md) | Every decision so far, why, and what came of it |
 | [docs/superpowers/specs/](docs/superpowers/specs) | Earlier design notes |
 
 `backend` and `frontend` are separate repositories. This one records which versions belong together:

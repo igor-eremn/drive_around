@@ -1,0 +1,146 @@
+# Project story
+
+What we decided, why, what it led to, and what turned out to be wrong. It is the source for the final video,
+so new decisions are added here **on the day they are made**. How things work is in
+[DOCUMENTATION.md](../../DOCUMENTATION.md), and what comes next is in the [plan](../learning-lights.md).
+
+*(Igor)* marks the ideas and decisions that came from Igor directly.
+
+## In one minute
+
+A small city with traffic, begun in February 2026 as cars hopping over tiles. In December it was rebuilt with
+real lanes and 2,000 cars, and got the question that drives it now: **can traffic lights that learn beat good
+conventional ones, and when do they fail?** The answer has to be measured, open for anyone to try, and
+simple enough for Igor to explain every part.
+
+## Timeline
+
+### February to July 2026: the tile city
+
+- **13–14 Feb:** a Go server sends a grid map to a React app, and cars move tile by tile.
+- **18 Mar:** two-way roads work.
+- **6–8 Jul:** junctions, a ring highway, a river, bridges, ramps, houses and parking. Then a long break.
+
+### 23 December: start again
+
+| Decision | Why | Result |
+|---|---|---|
+| Train the learned lights in Go (Igor) | One language, no extra tools | Whole network in plain Go |
+| Improve the city before any learning (Igor) | It looked dated and cars behaved naively. The network will learn from this city, so the city has to be good first | The learning work waited five days |
+| Look: miniature city (Igor), over night city and realistic | Traffic stays readable, and it runs fast | Replaced the next day |
+| Rebuild the engine with real lanes, not add lanes to tiles (after Igor asked for real roads and more cars) | Cars on tiles hop and only turn at right angles | Curved streets, lane changes, an expressway, 60 fps |
+
+### 24 December: more life, and a look of its own
+
+| Decision | Why | Result |
+|---|---|---|
+| Ten kinds of vehicle, buses, pedestrians, boats (Igor) | The city needed detail before the AI work | Built |
+| 2,000 cars instead of 1,000 (Igor) | 1,000 showed no significant traffic | Still 60 fps |
+| Do what similar city projects don't (Igor) | They all look alike: same light, cars and buildings | Jam tracing and two futures side by side |
+| Paper city look | To stand out | **Didn't work:** Igor found the map hard to read |
+| Architect's model (Igor) | White buildings, so only traffic has strong colour | Kept |
+| Really close streets, on a schedule (Igor) | "What if" alone wasn't enough | Cars leave, others find another way |
+
+### 28 December: a fair test
+
+| Decision | Why | Result |
+|---|---|---|
+| Build the fair test before the network (started by Igor) | Without strong opponents and equal traffic, a win means nothing | Timer, max-pressure and a benchmark |
+| Every trip has its own random numbers | The same cars should want the same things under different lights | About three in four trips keep their destination |
+| Keep 10 test runs locked until the very end | Otherwise we would tune for the test without noticing | Training uses other seeds |
+| No training on battery (Igor) | It keeps every core busy | Every heavy run checks the charger first |
+
+Found on the way: a car that stopped with its tail in a junction could lock it forever. Fixed.
+
+### 29 December: harder traffic, and the network learns
+
+| Decision | Why | Result |
+|---|---|---|
+| Make the problem visible (Igor) | "I don't see too many traffic jams" | True: every driver avoided them |
+| Only 30% of drivers avoid jams (from measurements) | Real drivers don't all know the traffic | Standing cars went from 43% to 50%, big jams from 9 to 22 |
+| Big jams glow red, and are counted | You should see the problem without a menu | Built |
+| Stadium event | To send a wave of cars to one place | **Dropped:** it didn't make jams worse |
+| The longest-waiting car goes first after 60 s | Steady traffic held cars back for over 7 minutes | Waits over 2 minutes: 332 before, 5 after |
+| One small network for all 133 lights | Each learns from all the others, and it stays explainable | 21 numbers in, 32 cells, 2 answers, 770 weights |
+| Explain it in the README and in videos (Igor) | To understand what we build | Four videos so far |
+| Short run first, then long ones | To see whether it learns at all | It did, in 85 seconds |
+
+**The first run.** The average wait fell from 425 s to 132 s. On training traffic it hadn't practised on:
+
+| Cars | Timer | Max-pressure | Learned |
+|---|---|---|---|
+| 1,000 | 120 s | 95 s | 80 s |
+| 1,500 | 175 s | 144 s | 131 s |
+| 2,000 | 228 s | 194 s | 182 s |
+
+**What it found out by itself:** switch when the green street is empty and cars wait at red, but let cars that
+are still coming on green pass first.
+
+**Then longer training made it worse.** Both long runs were best early (135 and 134 s) and ended at 156 and
+167 s. Five suspects, one try each. Wait after 250 rounds, where 154 s is the unchanged version:
+
+| Suspect | Wait | Verdict |
+|---|---|---|
+| Corrections too big at the end | 167 s, after 600 rounds | Wrong |
+| Only cars within 80 m count | 166 s | Wrong, though it was the favourite |
+| The next choice is judged too kindly | 163 s | Wrong |
+| Too little randomness | 140 s, against 138 s without | Wrong |
+| **It looks too far ahead** | **138 s** with 7 s instead of 34 s | **The cause, we thought** |
+
+Likely reason, not proven: each guess is built on the next guess, so mistakes grow along a long chain.
+
+**Later that day: not confirmed.** Three trainings with the 7 s look ahead still got worse, by 10 to 13 s. It stays, but it
+isn't the whole cause.
+
+**Road sensors (Igor's idea).** Why wait until cars stand at a red light? See them coming and turn green in time.
+The lights did look 80 m ahead, but at 50 km/h they would need about 135 m: changing takes 4.5 s, and drivers
+brake early. So the sensor covers the whole street.
+
+| Decision | Why | Result |
+|---|---|---|
+| Test the sensor and a cost for slow driving separately, three trainings each | To know which one helps, and to rule out luck | 18 trainings in two rounds |
+| Throw out the first comparison | The sensor had been left switched off in it | Measured again before deciding anything |
+| A second round with light traffic | The lights had never practised with few cars, where the sensor should help most | The sensor's advantage was gone |
+| Keep the slow driving cost | Better at every amount of traffic, by about 2 s, and steadier | In the program |
+| Leave the sensor out for now | No reliable gain | Its data and code are kept |
+
+**The best insight of the day** is why: with 2,000 cars someone is nearly always coming from the other side, so seeing further
+can't avoid the stop. Only 5% of the time lost at red is lost with nobody near on the other street. With 300 cars it is
+51%. The idea is right for quiet streets, and there max-pressure still wins, 15 s against 19 s.
+
+**A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
+Mac's default voice wasn't good. The road sensor video is the first one made with it.
+
+## Mistakes worth telling
+
+1. The paper look: original, but hard to read.
+2. The stadium event: a good story that the measurements didn't support.
+3. Expecting longer training to be better.
+4. The 80 m theory: sounded convincing, and was wrong. Only the test showed it.
+5. Calling the short look ahead "the cause" after a single test.
+6. Comparing sensor networks with the sensor switched off. It made a small gain look like a loss.
+
+## Rules we work by
+
+- Measure first, then decide. Write down what didn't work too.
+- Choose on training traffic. The 10 test runs are used once, at the end.
+- One change at a time, and say so when something was tried only once.
+- One heavy task at a time, on the charger. Stop servers after use.
+- Keep it explainable.
+
+## Material for the final video
+
+- **Videos:** [how it will learn](../learning-lights.mp4), [the first run](../first-training.mp4),
+  [what went wrong](../training-progress.mp4), [road sensors](../road-sensors.mp4). Their sources are in [video-source](video-source/).
+- **Numbers:** every training curve so far is in [data/training-curves.json](data/training-curves.json). The best
+  network of the first run is in [data/short-run-network.json](data/short-run-network.json), and the best one so far in
+  [data/best-network.json](data/best-network.json). Everything from the sensor test is in [data/sensor-test](data/sensor-test/).
+- **How the city looked:** older pictures are in git, for example
+  `git show 8fd4e95:docs/images/city.jpg > paper.jpg` for the paper city.
+- **The tile city:** no pictures were kept. Check out the main repo at `ff94de0`, with its submodules, and run it.
+
+## Still open
+
+- How can the lights use what they see on quiet streets?
+- Why does longer training still get worse?
+- Where to host the public version?

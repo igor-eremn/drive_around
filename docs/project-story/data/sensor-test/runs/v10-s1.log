@@ -1,0 +1,11 @@
+start: average wait 487 s, saved to runs/v10-s1.json
+round 25 of 250, 20s: average wait 131 s, error 0.0074, random 81%, saved
+round 50 of 250, 33s: average wait 133 s, error 0.0061, random 61%
+round 75 of 250, 47s: average wait 135 s, error 0.0073, random 41%
+round 100 of 250, 1m1s: average wait 143 s, error 0.0060, random 21%
+round 125 of 250, 1m15s: average wait 146 s, error 0.0050, random 2%
+round 150 of 250, 1m29s: average wait 141 s, error 0.0048, random 2%
+round 175 of 250, 1m43s: average wait 144 s, error 0.0051, random 2%
+round 200 of 250, 1m57s: average wait 143 s, error 0.0040, random 2%
+round 225 of 250, 2m11s: average wait 144 s, error 0.0033, random 2%
+round 250 of 250, 2m24s: average wait 144 s, error 0.0029, random 2%
