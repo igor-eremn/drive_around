@@ -1,5 +1,5 @@
---- /private/tmp/claude-501/s/040001855005/scratchpad/wide/../sensor-rEv4/cmd/compare/main.go	2026-12-29 20:16:28
-+++ /private/tmp/claude-501/s/040001855005/scratchpad/wide/cmd/compare/main.go	2026-12-29 21:52:27
+--- wide/../sensor-rEv4/cmd/compare/main.go	2026-12-29 20:16:28
++++ wide/cmd/compare/main.go	2026-12-29 21:52:27
 @@ -8,6 +8,9 @@
  	var jobs []*job
  	seeds := []uint64{3,4,5,6,11,12,13,14,15,16,17,18}

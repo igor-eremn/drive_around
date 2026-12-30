@@ -1,6 +1,6 @@
-diff -ruN -x event.go -x *.txt -x *_test.go /private/tmp/claude-501/s/040001855005/scratchpad/wide/../sensor-rEv4/internal/sim/learned.go /private/tmp/claude-501/s/040001855005/scratchpad/wide/internal/sim/learned.go
---- /private/tmp/claude-501/s/040001855005/scratchpad/wide/../sensor-rEv4/internal/sim/learned.go	2026-12-29 20:16:28
-+++ /private/tmp/claude-501/s/040001855005/scratchpad/wide/internal/sim/learned.go	2026-12-29 21:32:12
+diff -ruN -x event.go -x *.txt -x *_test.go wide/../sensor-rEv4/internal/sim/learned.go wide/internal/sim/learned.go
+--- wide/../sensor-rEv4/internal/sim/learned.go	2026-12-29 20:16:28
++++ wide/internal/sim/learned.go	2026-12-29 21:32:12
 @@ -65,6 +65,9 @@
  			if UseAnyone {
  				extra = anyone
@@ -11,9 +11,9 @@ diff -ruN -x event.go -x *.txt -x *_test.go /private/tmp/claude-501/s/0400018550
  			copy(in[(i*streetsPerPhase+j)*perStreet:], []float64{
  				1, float64(near) / room, float64(standing) / room, min(1, longest/120), full / float64(max(1, near)),
  				extra,
-diff -ruN -x event.go -x *.txt -x *_test.go /private/tmp/claude-501/s/040001855005/scratchpad/wide/../sensor-rEv4/internal/sim/sensor.go /private/tmp/claude-501/s/040001855005/scratchpad/wide/internal/sim/sensor.go
---- /private/tmp/claude-501/s/040001855005/scratchpad/wide/../sensor-rEv4/internal/sim/sensor.go	2026-12-29 20:16:28
-+++ /private/tmp/claude-501/s/040001855005/scratchpad/wide/internal/sim/sensor.go	2026-12-29 21:32:12
+diff -ruN -x event.go -x *.txt -x *_test.go wide/../sensor-rEv4/internal/sim/sensor.go wide/internal/sim/sensor.go
+--- wide/../sensor-rEv4/internal/sim/sensor.go	2026-12-29 20:16:28
++++ wide/internal/sim/sensor.go	2026-12-29 21:32:12
 @@ -11,6 +11,7 @@
  	UseAnyone = os.Getenv("ANYONE") == "1"
  	UseRule   = os.Getenv("RULE") == "1"
@@ -22,8 +22,8 @@ diff -ruN -x event.go -x *.txt -x *_test.go /private/tmp/claude-501/s/0400018550
  )
  
  const soonEnough = 10.0 // seconds
---- /private/tmp/claude-501/s/040001855005/scratchpad/wide/../sensor-rEv4/cmd/compare/main.go	2026-12-29 20:16:28
-+++ /private/tmp/claude-501/s/040001855005/scratchpad/wide/cmd/compare/main.go	2026-12-29 21:32:12
+--- wide/../sensor-rEv4/cmd/compare/main.go	2026-12-29 20:16:28
++++ wide/cmd/compare/main.go	2026-12-29 21:32:12
 @@ -8,6 +8,8 @@
  	var jobs []*job
  	seeds := []uint64{3,4,5,6,11,12,13,14,15,16,17,18}
