@@ -1,0 +1,444 @@
+diff -ruN -x event.go -x *.txt backend/internal/learn/network.go b/internal/learn/network.go
+--- backend/internal/learn/network.go	2026-12-29 16:29:40
++++ b/internal/learn/network.go	2026-12-29 17:34:53
+@@ -12,7 +12,7 @@
+ )
+ 
+ const (
+-	Inputs  = 21
++	Inputs  = 25
+ 	Hidden  = 32
+ 	Choices = 2
+ 
+diff -ruN -x event.go -x *.txt backend/internal/sim/learned.go b/internal/sim/learned.go
+--- backend/internal/sim/learned.go	2026-12-29 20:11:15
++++ b/internal/sim/learned.go	2026-12-29 19:37:31
+@@ -8,7 +8,7 @@
+ 	switchGreen
+ )
+ 
+-// Learned lets a trained network decide, except where the choice is obvious.
++// Learned lets a trained network decide.
+ type Learned struct{ Net *learn.Network }
+ 
+ func (l Learned) wantsSwitch(s *Sim, node int) bool {
+@@ -19,35 +19,6 @@
+ 	return cheaper(l.Net.Costs(&seen)) == switchGreen
+ }
+ 
+-const soon = 10.0 // seconds; a light needs 4.5 to change, and drivers brake early
+-
+-// obvious is sure when only one street has cars near: that street gets green.
+-// If nobody is near, the street where a car arrives soon gets it, so the car
+-// needn't brake.
+-func (s *Sim) obvious(node int) (change, sure bool) {
+-	now := s.signals[node].phase
+-	near := func(_ *car, left float64) bool { return left <= pressureReach }
+-	here, there := s.anyone(node, now, near), s.anyone(node, 1-now, near)
+-	if !here && !there {
+-		arriving := func(c *car, left float64) bool { return left < soon*max(1, c.v) }
+-		here, there = s.anyone(node, now, arriving), s.anyone(node, 1-now, arriving)
+-	}
+-	return there, here != there
+-}
+-
+-// anyone looks for a car that will cross the junction and fits. left is how
+-// far it still has to go.
+-func (s *Sim) anyone(node, phase int, fits func(c *car, left float64) bool) bool {
+-	found := false
+-	s.approaches(node, phase, func(lane int) {
+-		length := s.city.Lanes[lane].Path.Len()
+-		for _, c := range s.onLane[lane] {
+-			found = found || (fits(c, length-c.s) && s.nextConnector(c) != none)
+-		}
+-	})
+-	return found
+-}
+-
+ func cheaper(costs [learn.Choices]float64) int {
+ 	if costs[switchGreen] < costs[keepGreen] {
+ 		return switchGreen
+@@ -57,7 +28,7 @@
+ 
+ const (
+ 	streetsPerPhase = 2
+-	perStreet       = 5
++	perStreet       = 6
+ )
+ 
+ // look describes a junction in numbers of about 0 to 1. The streets that have
+@@ -70,8 +41,12 @@
+ 				continue
+ 			}
+ 			lanes := s.city.Links[link].Lanes
+-			near, standing, longest, full := 0, 0, 0.0, 0.0
++			near, standing, longest, full, soon := 0, 0, 0.0, 0.0, 0
++			anyone := 0.0
+ 			for _, lane := range lanes {
++				if UseSensor {
++					soon += s.comingSoon(lane)
++				}
+ 				s.nearJunction(lane, func(c *car) {
+ 					near++
+ 					if c.held > 0 {
+@@ -80,13 +55,19 @@
+ 					longest = max(longest, c.held)
+ 					if next := s.nextConnector(c); next != none {
+ 						full += s.fullness(s.city.Lanes[next].To)
++						anyone = 1
+ 					}
+ 				})
+ 			}
+ 			const crowd = 10 // cars per lane that fill the 80 m
+ 			room := float64(len(lanes) * crowd)
++			extra := float64(soon) / room
++			if UseAnyone {
++				extra = anyone
++			}
+ 			copy(in[(i*streetsPerPhase+j)*perStreet:], []float64{
+ 				1, float64(near) / room, float64(standing) / room, min(1, longest/120), full / float64(max(1, near)),
++				extra,
+ 			})
+ 		}
+ 	}
+@@ -115,29 +96,31 @@
+ 
+ const (
+ 	costScale    = 0.01 // keeps the numbers the network must guess small
+-	waitCosts    = 30.0 // seconds of the longest wait that cost as much as one more standing car
+-	stillMatters = 0.90 // of a cost one second later; looking further did worse
++	waitCosts    = 30.0 // seconds of the longest wait that cost as much as one more car
++	stillMatters = 0.90 // of a cost one second later
+ )
+ 
+-// cost is how bad one second at a junction is: every car counts by how much
+-// slower than usual it drives, up to 1 when it stands. The longest wait counts
+-// extra, so nobody is forgotten.
++// cost is how bad one second at a junction is: every standing car counts, and
++// the longest wait counts extra, so nobody is forgotten.
+ func (s *Sim) cost(node int) float64 {
+-	slowed, longest := 0.0, 0.0
++	standing, longest := 0.0, 0.0
+ 	for phase := range phases {
+ 		s.approaches(node, phase, func(lane int) {
+ 			s.nearJunction(lane, func(c *car) {
+-				slowed += max(0, 1-c.v/(s.city.Lanes[lane].Speed*c.pace))
++				if UseDelay {
++					standing += max(0, 1-c.v/(s.city.Lanes[lane].Speed*c.pace))
++				} else if c.held > 0 {
++					standing++
++				}
+ 				longest = max(longest, c.held)
+ 			})
+ 		})
+ 	}
+-	return costScale * (slowed + longest/waitCosts)
++	return costScale * (standing + longest/waitCosts)
+ }
+ 
+ // Student controls the lights of one city while a network is trained. It
+-// sometimes tries something at random, and hands over what came of every choice
+-// that wasn't obvious.
++// sometimes tries something at random, and hands over what came of every choice.
+ type Student struct {
+ 	Net     *learn.Network
+ 	Explore float64 // chance of a random choice
+@@ -153,7 +136,7 @@
+ 
+ func (st *Student) wantsSwitch(s *Sim, node int) bool {
+ 	if change, sure := s.obvious(node); sure {
+-		return change // the cost keeps counting for the last real choice
++		return change // the cost keeps counting for the last choice of the network
+ 	}
+ 	seen := s.look(node)
+ 	if m := st.open[node]; m != nil {
+diff -ruN -x event.go -x *.txt backend/internal/sim/learned_test.go b/internal/sim/learned_test.go
+--- backend/internal/sim/learned_test.go	2026-12-29 20:11:59
++++ b/internal/sim/learned_test.go	2026-12-29 17:34:53
+@@ -69,15 +69,14 @@
+ 		if m.Cost > 0 {
+ 			costly++
+ 		}
+-		older := age(m.Next) - age(m.Seen)
++		switched := age(m.Next) < age(m.Seen) || seconds(m) > 5
+ 		switch {
+ 		case m.Cost < 0 || m.Later <= 0 || m.Later >= 1:
+ 			t.Fatalf("impossible moment: %+v", m)
+-		case m.Choice == switchGreen && seconds(m) < 10:
++		case m.Choice == switchGreen && seconds(m) != 10:
+ 			t.Fatalf("%d s between a switch and the next choice", seconds(m))
+-		// Obvious choices in between aren't handed over. From 10 s on, one may have been a switch.
+-		case m.Choice == keepGreen && seconds(m) < 10 && age(m.Next) < maxGreen && math.Abs(older-float64(seconds(m))) > 0.01:
+-			t.Fatalf("a kept green went from %.1f to %.1f s in %d s", age(m.Seen), age(m.Next), seconds(m))
++		case m.Choice == keepGreen && !switched && math.Abs(age(m.Next)-age(m.Seen)-1) > 0.01:
++			t.Fatalf("a kept green went from %.1f to %.1f s", age(m.Seen), age(m.Next))
+ 		}
+ 	}
+ 	t.Logf("%d kept, %d switched, %d cost something", count[0], count[1], costly)
+@@ -98,89 +97,5 @@
+ 		if a.cars[i].s != b.cars[i].s || a.cars[i].lane != b.cars[i].lane {
+ 			t.Fatalf("car %d is somewhere else", i)
+ 		}
+-	}
+-}
+-
+-// Driving slower than usual must cost something, and standing the most.
+-func TestSlowingDownCosts(t *testing.T) {
+-	t.Parallel()
+-	s := New(city.Build(), 1000, 4)
+-	run(s, 5)
+-	at := func(share float64) (total float64) {
+-		for _, c := range s.cars {
+-			c.held, c.v = 0, share*s.city.Lanes[c.lane].Speed*c.pace
+-		}
+-		for node := range s.signals {
+-			total += s.cost(node)
+-		}
+-		return total
+-	}
+-	free, half, standing := at(1), at(0.5), at(0)
+-	if free > 1e-9 || half <= 0 || math.Abs(standing-2*half) > 1e-9 {
+-		t.Errorf("driving freely costs %g, at half speed %g, standing %g", free, half, standing)
+-	}
+-}
+-
+-// When only one street has cars near, it gets green whatever the network says.
+-// If none is near, cars that arrive soon count instead.
+-func TestObviousChoicesIgnoreTheNetwork(t *testing.T) {
+-	t.Parallel()
+-	s := New(city.Build(), 300, 5)
+-	run(s, 4)
+-	always := &learn.Network{}
+-	always[learn.Size-1] = -1 // switching always looks cheaper
+-	never := &learn.Network{} // a tie keeps the green
+-	kept, switched, early := 0, 0, 0
+-	for node := range 10 * len(s.signals) { // ten moments, a minute apart
+-		if node%len(s.signals) == 0 {
+-			run(s, 1)
+-		}
+-		node %= len(s.signals)
+-		if !s.city.Nodes[node].Signal {
+-			continue
+-		}
+-		var near, soonThere [phases]int
+-		for phase := range phases {
+-			s.approaches(node, phase, func(lane int) {
+-				for _, c := range s.onLane[lane] {
+-					if s.nextConnector(c) == none {
+-						continue // parks here, or must change lanes first
+-					}
+-					left := s.city.Lanes[lane].Path.Len() - c.s
+-					if left <= pressureReach {
+-						near[phase]++
+-					}
+-					if left/max(1, c.v) < soon {
+-						soonThere[phase]++
+-					}
+-				}
+-			})
+-		}
+-		cars := near
+-		if near == [phases]int{} {
+-			cars = soonThere
+-			if (cars[0] > 0) != (cars[1] > 0) {
+-				early++
+-			}
+-		}
+-		green, red := cars[s.signals[node].phase], cars[1-s.signals[node].phase]
+-		switch {
+-		case green > 0 && red == 0:
+-			kept++
+-			if (Learned{always}).wantsSwitch(s, node) {
+-				t.Errorf("junction %d: turns red for the only street with cars", node)
+-			}
+-		case green == 0 && red > 0:
+-			switched++
+-			if !(Learned{never}).wantsSwitch(s, node) {
+-				t.Errorf("junction %d: stays green for an empty street", node)
+-			}
+-		case !(Learned{always}).wantsSwitch(s, node) || (Learned{never}).wantsSwitch(s, node):
+-			t.Errorf("junction %d: the network doesn't decide", node)
+-		}
+-	}
+-	t.Logf("%d kept, %d switched, %d for a car further away", kept, switched, early)
+-	if kept == 0 || switched == 0 || early == 0 {
+-		t.Errorf("not tested: %d kept, %d switched, %d for a car further away", kept, switched, early)
+ 	}
+ }
+diff -ruN -x event.go -x *.txt backend/internal/sim/measure.go b/internal/sim/measure.go
+--- backend/internal/sim/measure.go	2026-12-28 11:09:14
++++ b/internal/sim/measure.go	2026-12-29 17:34:53
+@@ -6,12 +6,15 @@
+ 	Trips   int     // finished
+ 	AvgWait float64 // seconds per trip
+ 	MaxWait float64 // seconds on the worst trip
+-	Stuck   int     // cars that haven't moved for two minutes
++	Stuck   int
++	Stops, Lost float64 // per trip
+ }
+ 
+ type tally struct {
+ 	trips         int
+ 	waited, worst float64
++	stops int
++	lost float64
+ }
+ 
+ func (t *tally) add(waited float64) {
+@@ -41,6 +44,7 @@
+ 			}
+ 		}
+ 	}
++	r.Stops, r.Lost = float64(all.stops)/float64(max(1, all.trips)), all.lost/float64(max(1, all.trips))
+ 	r.AvgWait, r.MaxWait = all.waited/float64(max(1, all.trips)), all.worst
+ 	return r
+ }
+diff -ruN -x event.go -x *.txt backend/internal/sim/sensor.go b/internal/sim/sensor.go
+--- backend/internal/sim/sensor.go	1969-12-31 16:00:00
++++ b/internal/sim/sensor.go	2026-12-29 19:56:46
+@@ -0,0 +1,79 @@
++package sim
++
++import "os"
++
++var (
++	UseSensor = os.Getenv("SENSOR") == "1"
++	UseDelay  = os.Getenv("DELAY") == "1"
++	UseAnyone = os.Getenv("ANYONE") == "1"
++	UseRule   = os.Getenv("RULE") == "1"
++	UseFar    = os.Getenv("FAR") == "1"
++)
++
++const soonEnough = 10.0 // seconds
++
++// comingSoon counts the moving cars on a lane that reach the junction soon.
++func (s *Sim) comingSoon(lane int) (n int) {
++	length := s.city.Lanes[lane].Path.Len()
++	for _, c := range s.onLane[lane] {
++		if c.held == 0 && len(c.route) > 1 && length-c.s < soonEnough*max(1, c.v) {
++			n++
++		}
++	}
++	return n
++}
++
++// Far is max-pressure that also counts cars arriving soon.
++type Far struct{}
++
++func (Far) wantsSwitch(s *Sim, node int) bool {
++	now := s.signals[node].phase
++	return s.farPressure(node, 1-now) > s.farPressure(node, now)
++}
++
++func (s *Sim) farPressure(node, phase int) float64 {
++	total := 0.0
++	s.approaches(node, phase, func(lane int) {
++		length := s.city.Lanes[lane].Path.Len()
++		for _, c := range s.onLane[lane] {
++			if length-c.s > max(pressureReach, soonEnough*c.v) {
++				continue
++			}
++			if next := s.nextConnector(c); next != none {
++				total += 1 - s.fullness(s.city.Lanes[next].To)
++			}
++		}
++	})
++	return total
++}
++
++// obvious decides when only one street has cars near: that street gets green.
++func (s *Sim) obvious(node int) (change, sure bool) {
++	if !UseRule {
++		return false, false
++	}
++	now := s.signals[node].phase
++	here, there := s.anyone(node, now), s.anyone(node, 1-now)
++	if UseFar && !here && !there {
++		here, there = s.soon(node, now), s.soon(node, 1-now)
++	}
++	return there, here != there
++}
++
++func (s *Sim) anyone(node, phase int) (found bool) {
++	s.approaches(node, phase, func(lane int) {
++		s.nearJunction(lane, func(c *car) { found = found || s.nextConnector(c) != none })
++	})
++	return found
++}
++
++// soon is whether a car that will cross arrives within soonEnough.
++func (s *Sim) soon(node, phase int) (found bool) {
++	s.approaches(node, phase, func(lane int) {
++		length := s.city.Lanes[lane].Path.Len()
++		for _, c := range s.onLane[lane] {
++			found = found || (length-c.s < soonEnough*max(1, c.v) && s.nextConnector(c) != none)
++		}
++	})
++	return found
++}
+diff -ruN -x event.go -x *.txt backend/internal/sim/sim.go b/internal/sim/sim.go
+--- backend/internal/sim/sim.go	2026-12-29 16:09:02
++++ b/internal/sim/sim.go	2026-12-29 17:34:53
+@@ -352,7 +352,11 @@
+ 	c.s += c.v * Step
+ 	c.braking = c.acc < -0.6 || c.v < 0.3
+ 	c.laneCooldown -= Step
++	s.tally.lost += Step * max(0, 1-c.v/(s.city.Lanes[c.lane].Speed*c.pace))
+ 	if c.v < 0.5 {
++		if c.held == 0 {
++			s.tally.stops++
++		}
+ 		c.waited += Step
+ 		c.held += Step
+ 	} else {
+diff -ruN backend/cmd/bench/main.go b/cmd/bench/main.go
+--- backend/cmd/bench/main.go	2026-12-29 19:45:44
++++ b/cmd/bench/main.go	2026-12-29 17:34:53
+@@ -24,7 +24,6 @@
+ 	// Every controller gets its best setting for each amount of traffic, as
+ 	// found with -tune on 29 December 2026.
+ 	loads = []load{
+-		{cars: 300, timer: sim.Timer{Green: 10}, pressure: sim.MaxPressure{Margin: 0}},
+ 		{cars: 1000, timer: sim.Timer{Green: 15}, pressure: sim.MaxPressure{Margin: 0}},
+ 		{cars: 1500, timer: sim.Timer{Green: 15}, pressure: sim.MaxPressure{Margin: 0}},
+ 		{cars: 2000, timer: sim.Timer{Green: 12}, pressure: sim.MaxPressure{Margin: 1}},
+diff -ruN backend/cmd/compare/main.go b/cmd/compare/main.go
+--- backend/cmd/compare/main.go	1969-12-31 16:00:00
++++ b/cmd/compare/main.go	2026-12-29 19:56:46
+@@ -0,0 +1,20 @@
++package main
++
++import ("encoding/json";"flag";"os";"strings";"sync";"backend/internal/city";"backend/internal/learn";"backend/internal/sim")
++
++func main() {
++	nets := flag.String("nets", "", ""); flag.Parse()
++	type job struct{ name string; c sim.Controller; cars int; seed uint64; r sim.Result }
++	var jobs []*job
++	seeds := []uint64{3,4,5,6,11,12,13,14,15,16,17,18}
++	add := func(n string, c sim.Controller, seeds ...uint64) { for _, cars := range []int{300,1000,1500,2000} { for _, s := range seeds { jobs = append(jobs, &job{n,c,cars,s,sim.Result{}}) } } }
++	if *nets == "" {
++		add("timer10", sim.Timer{Green:10},seeds...); add("timer12", sim.Timer{Green:12},seeds...); add("timer15", sim.Timer{Green:15},seeds...)
++		add("pressure0", sim.MaxPressure{},seeds...); add("pressure1", sim.MaxPressure{Margin:1},seeds...); add("far", sim.Far{},seeds...)
++	} else { for _, f := range strings.Split(*nets, ",") { n, err := learn.Load(f); if err != nil { panic(err) }; add(f, sim.Learned{Net:n},seeds...) } }
++	w := city.Build(); limit := make(chan struct{}, 8); var wg sync.WaitGroup
++	for _, j := range jobs { wg.Go(func(){ limit<-struct{}{}; defer func(){<-limit}(); s:=sim.New(w,j.cars,j.seed); s.SetController(j.c); j.r=s.Measure(5,20) }) }
++	wg.Wait()
++	e := json.NewEncoder(os.Stdout)
++	for _, j := range jobs { e.Encode(map[string]any{"name":j.name,"cars":j.cars,"seed":j.seed,"wait":j.r.AvgWait,"worst":j.r.MaxWait,"trips":j.r.Trips,"stuck":j.r.Stuck,"stops":j.r.Stops,"lost":j.r.Lost}) }
++}
+diff -ruN backend/cmd/train/main.go b/cmd/train/main.go
+--- backend/cmd/train/main.go	2026-12-29 19:45:44
++++ b/cmd/train/main.go	2026-12-29 18:08:09
+@@ -43,10 +43,10 @@
+ }
+ 
+ func main() {
+-	rounds := flag.Int("rounds", 250, "rounds of practice and lessons; 0 only checks and saves the starting network")
++	rounds := flag.Int("rounds", 600, "rounds of practice and lessons; 0 only checks and saves the starting network")
+ 	cities := flag.Int("cities", max(1, runtime.NumCPU()-2), "cities practising at the same time, one per processor core")
+ 	seed := flag.Uint64("seed", 1, "for the starting weights and all random choices")
+-	every := flag.Int("check", 25, "rounds between checks")
++	every := flag.Int("check", 50, "rounds between checks")
+ 	from := flag.String("from", "", "go on from this network instead of a random one")
+ 	out := flag.String("out", "lights.json", "where to save the best network")
+ 	flag.Parse()

@@ -180,6 +180,23 @@ average wait of network 1 grew by 2 s (12 fresh runs, longer in 10), network 2 g
 much (4 runs each). So it isn't in the program yet. These networks never trained with it, and training helped the first
 rule a lot.
 
+**Trained with the sensor: it goes in.** Three trainings with the sensor in the rule. What it had to do was fixed before the
+results: less time lost on quiet streets for all three networks, and no longer wait in heavy traffic. It did both, on 12
+traffic runs per network. Mean of the three networks:
+
+| Cars | Best timer | Max-pressure | 80 m rule | **With the road sensor** | Shorter wait than max-pressure |
+|---|---|---|---|---|---|
+| 300 | 37.9 s | 14.4 s | 14.7 s | **13.8 s** | 28 of 36 runs |
+| 1,000 | 117.3 s | 92.6 s | 78.2 s | **76.0 s** | 36 of 36 |
+| 1,500 | 175.1 s | 144.8 s | 132.7 s | **130.6 s** | 36 of 36 |
+| 2,000 | 227.7 s | 192.5 s | 186.5 s | **184.5 s** | 35 of 36 |
+
+Every network lost less time at every amount of traffic, 3 to 6 s per trip on average, and cars stopped less often. The learned lights are now
+ahead of max-pressure on quiet streets too. The worst wait with 2,000 cars grew from 1,104 to 1,148 s.
+
+The lesson: the same sensor gave nothing as one more number for the network, and a clear gain as a simple rule that the
+network trains with.
+
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it.
 
@@ -218,6 +235,5 @@ Mac's default voice wasn't good. The road sensor video is the first one made wit
 ## Still open
 
 - Does the result hold on the 10 locked test runs?
-- Does the road sensor keep its gain, without the loss in heavy traffic, if the network trains with it?
 - Why does longer training still get worse?
 - Where to host the public version?

@@ -117,7 +117,8 @@ training seeds: 15, 15 and 12 s for the timer. Limits: the timer gives both stre
 doesn't coordinate junctions, and 30% of the drivers avoid jams in every run.
 
 - **Learned** (`learned.go`) asks a neural network for the expected cost of keeping and of switching, and
-  picks the cheaper. If only one street has cars within 80 m, a plain rule gives it green instead. The network is in `internal/learn`: 21 inputs, 32 cells, 2 outputs, 770 weights. The
+  picks the cheaper. If only one street has cars within 80 m, a plain rule gives it green instead. If nobody is that close, the street whose next car
+  arrives within 10 s gets it. The network is in `internal/learn`: 21 inputs, 32 cells, 2 outputs, 770 weights. The
   best one so far is in `docs/project-story/data/best-network.json`. The app doesn't offer it yet.
 
 How it learns is explained in the [backend README](backend/README.md#learning-traffic-lights), and what

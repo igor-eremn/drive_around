@@ -1,7 +1,7 @@
 # Learning traffic lights: the plan
 
-Status on 29 December 2026: **on training traffic the learned lights beat both opponents with 1,000 to 2,000
-cars, and draw with max-pressure at 300. The final test is still to come.** Training keeps every processor core busy and drains a laptop battery fast.
+Status on 29 December 2026: **on training traffic the learned lights have a shorter average wait than both opponents,
+from 300 to 2,000 cars. The final test is still to come.** Training keeps every processor core busy and drains a laptop battery fast.
 Start it plugged in.
 
 This is the current plan. The [first design](superpowers/specs/2026-12-23-learning-traffic-lights-design.md)
@@ -27,8 +27,8 @@ measured, open for anyone to try, and simple enough that Igor can explain every 
 | 4b. First short training run | Done |
 | 4c. Longer runs, and the road sensor test | Done |
 | 4d. Do better in light traffic | Done, with a rule for the obvious cases |
-| The road sensor inside that rule | Helps quiet streets; needs training with it |
-| 4e. The final test, once | After that |
+| The road sensor inside that rule | Done, helps at every amount of traffic |
+| 4e. The final test, once | Next |
 | 5. Show them in the app as a "What if…" choice | Not started |
 | 6. Put it online, and write up the results | Not started; hosting is undecided |
 
@@ -124,8 +124,9 @@ instead of 17.3, against 14.8 for max-pressure, and heavier traffic doesn't chan
 [after](project-story/data/rule-test/) training with it.
 
 **The road sensor inside that rule** helps on quiet streets: when nobody is within 80 m, the street whose next car arrives within
-10 s gets green. With 300 cars, trips lose 0.9 to 3.4 s less. The network in use gets 2 s slower with 2,000 cars, though,
-so it has to train with the sensor before a decision.
+10 s gets green. With 300 cars, trips lose 0.9 to 3.4 s less. Added without training, it made one network 2 s
+slower with 2,000 cars. **Trained with it**, all three networks got better at every amount of traffic: 13.8 s with 300 cars
+(max-pressure 14.4), 76 with 1,000, 131 with 1,500 and 184 with 2,000. So it is in the program.
 
 ## Step 4: how the lights learn
 
@@ -148,7 +149,7 @@ It also sees how long the current green has lasted. The streets that have green 
 the list, so the network doesn't have to learn the same thing twice for both directions.
 
 **What it decides.** The same as every controller: once a second, keep or switch. One case is a rule written by hand: if
-only one street has cars within 80 m, it gets green. The network decides all the rest, and learns only from that. The simulation still
+only one street has cars within 80 m, it gets green. If nobody is that close, the street whose next car arrives within 10 s does. The network decides all the rest, and learns only from that. The simulation still
 enforces the shortest and longest green, yellow and all red, so a badly trained network can be slow,
 but never unsafe.
 
