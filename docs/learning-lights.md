@@ -28,6 +28,7 @@ measured, open for anyone to try, and simple enough that Igor can explain every 
 | 4c. Longer runs, and the road sensor test | Done |
 | 4d. Do better in light traffic | Done, with a rule for the obvious cases |
 | The road sensor inside that rule | Done, helps at every amount of traffic |
+| Worst wait with 2,000 cars | Tried, still 1,148 s against 1,115 s for the timer in the 20-minute benchmark |
 | 4e. The final test, once | Next |
 | 5. Show them in the app as a "What if…" choice | Not started |
 | 6. Put it online, and write up the results | Not started; hosting is undecided |

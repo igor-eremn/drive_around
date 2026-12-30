@@ -200,6 +200,31 @@ cars, but with 2,000 the unluckiest driver waits 1,152 s with the network in use
 The lesson: the same sensor gave nothing as one more number for the network, and a clear gain as a simple rule that the
 network trains with.
 
+**Trying to fix the worst wait (Igor).** First, where it comes from: the unluckiest drivers aren't forgotten at one light. They
+cross a jammed city and stop about 21 times. Only their longest single stop was clearly worse than with the timer, 102 s
+against 80 s. So a long wait was made to cost three times as much, with three trainings.
+
+| 2,000 cars, 12 runs | Average wait | Worst wait |
+|---|---|---|
+| Timer | 227.7 s | **1,115 s** |
+| Learned, as it is | **184.5 s** | 1,148 s |
+| Learned, long waits cost more | 187.3 s | 1,135 s |
+
+The two conditions, set before the results, were a worst wait no higher than the timer's, and an average no more than
+about 1 s longer. It met neither, so it wasn't adopted.
+
+**What the hour showed.** The benchmark measures for 20 minutes, and the unluckiest cars wait for most of that. So the
+timer and learned lights both run into the end of the measurement. Over a whole hour (4 runs, 2,000 cars, added after the fact):
+
+| | Average wait | Worst wait |
+|---|---|---|
+| Timer, 12 s | 270 s | 2,813 s |
+| Max-pressure | 211 s | 2,889 s |
+| Learned, the network in use | **204 s** | **2,505 s** |
+
+The original goal still counts as missed with 2,000 cars, because it was set for the 20-minute benchmark. The hour is extra
+information, not a replacement.
+
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it.
 
@@ -227,7 +252,7 @@ Mac's default voice wasn't good. The road sensor video is the first one made wit
   [what went wrong](../training-progress.mp4), [road sensors](../road-sensors.mp4). Their sources are in [video-source](video-source/).
 - **Data of the copying test:** [data/copy-test](data/copy-test/).
 - **Data of the "is anyone there?" test and the plain rule:** [data/anyone-test](data/anyone-test/),
-  and of training with the rule: [data/rule-test](data/rule-test/).
+  of training with the rule: [data/rule-test](data/rule-test/), and of the worst wait: [data/worst-wait-test](data/worst-wait-test/).
 - **Numbers:** every training curve so far is in [data/training-curves.json](data/training-curves.json). The best
   network of the first run is in [data/short-run-network.json](data/short-run-network.json), and the best one so far in
   [data/best-network.json](data/best-network.json). Everything from the sensor test is in [data/sensor-test](data/sensor-test/).
@@ -237,7 +262,6 @@ Mac's default voice wasn't good. The road sensor video is the first one made wit
 
 ## Still open
 
-- Can the worst wait with 2,000 cars get below the timer's before the final test?
 - Does the result hold on the 10 locked test runs?
 - Why does longer training still get worse?
 - Where to host the public version?

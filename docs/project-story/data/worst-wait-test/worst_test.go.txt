@@ -1,0 +1,17 @@
+package sim
+import ("testing";"fmt";"sync";"sort";"backend/internal/city";"backend/internal/learn")
+func TestWorst(t *testing.T){ w:=city.Build(); n,e:=learn.Load("../../runs/F-s1.json"); if e!=nil{t.Fatal(e)}
+ names:=[]string{"red, near the light","green, near the light","queue further than 80 m","no light ahead / inside junction"}
+ var mu sync.Mutex; var g sync.WaitGroup; lim:=make(chan int,8)
+ type acc struct{ split [4]float64; tot,maxHold,stops,lights float64; worst float64; n int }
+ out:=map[string]*acc{}
+ for name,c:=range map[string]Controller{"learned":Learned{n},"timer":Timer{12}}{ for _,seed:=range []uint64{3,4,5,6,11,12,13,14}{ g.Go(func(){ lim<-1; defer func(){<-lim}()
+  s:=New(w,2000,seed); s.SetController(c); run(s,5)
+  type tr struct{sp [4]float64; mh,st float64}; cur:=make([]tr,len(s.cars)); type fin struct{w float64; tr}; var done []fin; last:=make([]float64,len(s.cars)); fd:=make([]int,len(s.cars)); for i,c:=range s.cars{fd[i]=c.finished;last[i]=c.waited}
+  for range 1200{ s.Advance(10); for i,c:=range s.cars{ if c.finished!=fd[i]{ done=append(done,fin{last[i],cur[i]}); cur[i]=tr{}; fd[i]=c.finished; last[i]=0 }
+    if c.state!=Driving{continue}; last[i]=c.waited; if c.held<=0{continue}; if c.held<=1{cur[i].st++}; cur[i].mh=max(cur[i].mh,c.held); k:=3; ln:=&s.city.Lanes[c.lane]
+    if ln.Link>=0{ node:=s.city.Links[ln.Link].To; if s.city.Nodes[node].Signal{ if ln.Path.Len()-c.s>pressureReach{k=2}else if nx:=s.nextConnector(c); nx!=none&&s.signals[node].show(s.city.Lanes[nx].Phase)==Green{k=1}else{k=0} } }; cur[i].sp[k]++ } }
+  for i,c:=range s.cars{ if c.state==Driving{done=append(done,fin{c.waited,cur[i]})} }
+  sort.Slice(done,func(a,b int)bool{return done[a].w>done[b].w})
+  mu.Lock(); a:=out[name]; if a==nil{a=&acc{};out[name]=a}; a.worst+=done[0].w/8; for _,d:=range done[:10]{ a.n++; a.tot+=d.w; a.maxHold+=d.mh; a.stops+=d.st; for k:=range 4{a.split[k]+=d.sp[k]} }; mu.Unlock() })}}; g.Wait()
+ for name,a:=range out{ f:=float64(a.n); s:=a.split[0]+a.split[1]+a.split[2]+a.split[3]; fmt.Printf("X %s: worst %.0f; the 10 longest per run: wait %.0f s in %.0f stops, longest single stop %.0f s\n",name,a.worst,a.tot/f,a.stops/f,a.maxHold/f); for k:=range 4{fmt.Printf("X    %4.0f%% %s\n",100*a.split[k]/s,names[k])} }}
