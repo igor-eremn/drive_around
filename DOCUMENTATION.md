@@ -164,6 +164,9 @@ identically. The server changes one thing in the copy and runs both in step.
   both futures.
 - **Limits:** each future is one run. The two drift apart by chance as well, so a small difference
   proves nothing. For a real comparison, average many runs.
+- **Which streets gained:** every link counts the seconds cars stand on it. Both futures share the count up to the split, so the
+  difference between them is all from after it. `gains` in `ui/compare.ts` divides it by the time since the split and adds up each
+  street. Under 3 cars, or a tenth of the street's usual number, it counts as no clear difference. Closed links are left out.
 
 ## Protocol
 
@@ -176,7 +179,7 @@ From the server:
 | `city` | On connecting | Everything that never moves (about 500 KB) |
 | `state` | On connecting and after changes | Speed, paused, percent of drivers with navigation, whether the lights are the learned ones, car count, and `split`: what sets the second future apart, or null |
 | *binary frame* | 10 to 20 times a second | Every light and car |
-| `stats` | Every second, per future | Live numbers, how freely each link flows (-1 if closed), the longest jam, the number of jams of ten cars or more, every closure with its countdown and the cars left inside |
+| `stats` | Every second, per future | Live numbers, how freely each link flows (-1 if closed), how many seconds cars have stood on it (`stood`), the longest jam, the number of jams of ten cars or more, every closure with its countdown and the cars left inside |
 | `car` | Every second, per future, to those following a car | Destination, time left, route, the jam it stands in |
 | `junction` | Every second, per future, to those looking at a traffic light | Per street: cars within 80 m, standing, longest wait, room ahead. What the light does, why, and the network's two costs |
 | `notice` | When a street can't be closed or reopened | Text to show |

@@ -333,6 +333,16 @@ Data: [data/street-test](data/street-test/).
 | The result in one sentence, the table under Details | Two columns of numbers didn't say who wins | "Smart lights: 26% more trips finished than with the timer." |
 | No sentence before five city minutes | At first only short trips have finished, the same ones on both sides | It says "Too early to tell" |
 
+**The map of winners and losers.** Seeing more traffic in some streets with smart lights on made Igor doubt the training (Igor). The street-by-street
+measurement had the answer, but only as a table in a file. Now the app shows it: *Which streets gained?* colours the whole city.
+
+| Decision | Why | Result |
+|---|---|---|
+| Colour whole streets, by cars standing | Single blocks flicker, and standing cars are what people see | Big through roads green, many side streets red |
+| Compare totals since the split, not this second | One red light changes the picture for a moment | The colours stay calm |
+| Grey under 3 cars or a tenth | In the ten measured cities, smaller differences were mostly chance | In the first check 13 better, 10 worse, 3 the same; ten cities had given 13 and 10 |
+| The camera flies out to the whole city | The answer is about the city, not one corner | The pattern is visible at a glance |
+
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it. The second tells the whole
 story up to the final test, as a presentation about the project, without naming anyone (Igor).

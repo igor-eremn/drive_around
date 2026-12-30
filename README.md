@@ -35,6 +35,11 @@ carries on twice from the same moment, with a line you can drag between the two,
 
 ![Grand Boulevard, open left of the line and closed right of it](docs/images/futures.jpg)
 
+**See which streets gained.** After five city minutes, press *Which streets gained?* in the comparison. Streets where fewer cars stand
+turn green, streets where more do turn red, and the ones with no clear difference stay grey.
+
+![The whole city from above: with smart lights the big through roads are green and many side streets red](docs/images/gains.jpg)
+
 **Close a street.** Press Streets, choose when it closes and for how long, then click it on the map.
 When the time comes nobody may enter, the cars inside leave, and everyone else finds another way.
 Stripes, barriers and no-entry signs mark it until it reopens.
