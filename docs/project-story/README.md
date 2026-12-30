@@ -287,6 +287,20 @@ holds more cars. Every extra lane at red hides about 5 of these seconds (4.4 to 
 On wide streets its choice is worse than a coin toss. How much the city would gain from telling it the number of lanes isn't known:
 that needs new training. Data: [data/lanes-test](data/lanes-test/).
 
+**Telling the network the number of lanes (Igor's go).** Three networks were trained again, with only that number added. All three were
+compared with the three from the round before, in 24 cities, 12 of them new.
+
+| Cars | Average wait before | With lanes | Difference | Worst wait before | With lanes |
+|---|---|---|---|---|---|
+| 300 | 13.7 s | 14.1 s | +0.4 (±0.2) | 127 s | 118 s |
+| 1,000 | 75.7 s | 76.8 s | +1.0 (±0.5) | 570 s | 621 s |
+| 1,500 | 130.5 s | 128.2 s | **-2.3** (±1.0) | 964 s | 1,047 s |
+| 2,000 | 184.6 s | 175.5 s | **-9.0** (±1.0) | 1,141 s | 1,156 s |
+
+With 2,000 cars it was better in all 24 cities. But the bar, set before the training, was "worse at no amount of traffic", and it missed that by
+a little with 300 and 1,000 cars. The unluckiest drivers also wait longer with 1,000 and 1,500 cars. So it wasn't adopted on the
+spot, and the final test's new cities weren't touched. Data: [data/lanes-training](data/lanes-training/).
+
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it. The second tells the whole
 story up to the final test, as a presentation about the project, without naming anyone (Igor).
@@ -326,6 +340,6 @@ story up to the final test, as a presentation about the project, without naming 
 
 ## Still open
 
-- How much does the city gain if the network is told how wide a street is? It underrates queues on wide streets.
+- Is a shorter average wait in heavy traffic worth a longer worst wait? Knowing the number of lanes brings both.
 - Why does longer training still get worse?
 - Where to host the public version?

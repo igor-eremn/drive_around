@@ -1,0 +1,35 @@
+diff -ruN -x event.go -x *.txt -x *_test.go /private/tmp/claude-501/s/040001855005/scratchpad/wide/../sensor-rEv4/internal/sim/learned.go /private/tmp/claude-501/s/040001855005/scratchpad/wide/internal/sim/learned.go
+--- /private/tmp/claude-501/s/040001855005/scratchpad/wide/../sensor-rEv4/internal/sim/learned.go	2026-12-29 20:16:28
++++ /private/tmp/claude-501/s/040001855005/scratchpad/wide/internal/sim/learned.go	2026-12-29 21:32:12
+@@ -65,6 +65,9 @@
+ 			if UseAnyone {
+ 				extra = anyone
+ 			}
++			if UseLanes {
++				extra = float64(len(lanes)) / 3 // the widest streets have three
++			}
+ 			copy(in[(i*streetsPerPhase+j)*perStreet:], []float64{
+ 				1, float64(near) / room, float64(standing) / room, min(1, longest/120), full / float64(max(1, near)),
+ 				extra,
+diff -ruN -x event.go -x *.txt -x *_test.go /private/tmp/claude-501/s/040001855005/scratchpad/wide/../sensor-rEv4/internal/sim/sensor.go /private/tmp/claude-501/s/040001855005/scratchpad/wide/internal/sim/sensor.go
+--- /private/tmp/claude-501/s/040001855005/scratchpad/wide/../sensor-rEv4/internal/sim/sensor.go	2026-12-29 20:16:28
++++ /private/tmp/claude-501/s/040001855005/scratchpad/wide/internal/sim/sensor.go	2026-12-29 21:32:12
+@@ -11,6 +11,7 @@
+ 	UseAnyone = os.Getenv("ANYONE") == "1"
+ 	UseRule   = os.Getenv("RULE") == "1"
+ 	UseFar    = os.Getenv("FAR") == "1"
++	UseLanes  = os.Getenv("LANES") == "1"
+ )
+ 
+ const soonEnough = 10.0 // seconds
+--- /private/tmp/claude-501/s/040001855005/scratchpad/wide/../sensor-rEv4/cmd/compare/main.go	2026-12-29 20:16:28
++++ /private/tmp/claude-501/s/040001855005/scratchpad/wide/cmd/compare/main.go	2026-12-29 21:32:12
+@@ -8,6 +8,8 @@
+ 	var jobs []*job
+ 	seeds := []uint64{3,4,5,6,11,12,13,14,15,16,17,18}
+ 	loads := []int{300,1000,1500,2000}
++	if os.Getenv("FRESH") != "" { seeds = []uint64{31,32,33,34,35,36,37,38,39,40,41,42} }
++	if os.Getenv("QUICK") != "" { seeds = seeds[:2]; loads = loads[:1] }
+ 	if os.Getenv("LONG") != "" { seeds = seeds[:4]; loads = []int{2000} }
+ 	add := func(n string, c sim.Controller, seeds ...uint64) { for _, cars := range loads { for _, s := range seeds { jobs = append(jobs, &job{n,c,cars,s,sim.Result{}}) } } }
+ 	if *nets == "" {

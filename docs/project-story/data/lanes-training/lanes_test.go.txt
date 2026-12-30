@@ -1,0 +1,16 @@
+package sim
+import ("testing";"backend/internal/city";"backend/internal/learn")
+func TestLanesReachTheNetwork(t *testing.T) {
+	if !UseLanes { t.Skip() }
+	s := New(city.Build(), 500, 1); run(s, 60)
+	UseLanes = false; defer func() { UseLanes = true }()
+	seen := map[float64]int{}
+	for n := range s.signals {
+		if !s.city.Nodes[n].Signal { continue }
+		UseLanes = false; a := s.look(n); UseLanes = true; b := s.look(n)
+		for i := range learn.Inputs {
+			if i < learn.Inputs-1 && i%perStreet == 5 { seen[b[i]*3]++; if (b[i] == 0) != (b[i-5] == 0) { t.Fatal("lanes without a street") } } else if a[i] != b[i] { t.Fatalf("input %d changed", i) }
+		}
+	}
+	t.Log(seen)
+}
