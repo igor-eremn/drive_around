@@ -414,6 +414,50 @@ so knowing more seems to change little. Training again in the new traffic gave n
 with 300 cars, 15 seconds with more, the best on training cities) and max-pressure. It stays in the app if its average wait is shorter than the timer's in at least 9 of 10
 cities at every amount of traffic. The worst wait is reported either way. The test runs once.
 
+**The fourth final test: passed.** The network has a shorter average wait than the timer in 10 of 10 unseen cities at every amount of traffic.
+
+| Cars | Tuned timer | Max-pressure | Smart lights | Trips against the timer | Worst wait, timer and smart |
+|---|---|---|---|---|---|
+| 300 | 38 s | 15 s | **14 s** | +23% | 193 s, 123 s |
+| 1,000 | 122 s | 95 s | **80 s** | +22% | 804 s, 627 s |
+| 1,500 | 183 s | 145 s | **134 s** | +22% | 1,089 s, 1,112 s |
+| 2,000 | 234 s | 193 s | **182 s** | +21% | 1,183 s, 1,236 s |
+
+The weak spot stays: with 1,500 cars or more, the unluckiest driver waits a little longer than with the timer. All numbers are in
+[data/final-test-traffic](data/final-test-traffic/result.md).
+
+**Why it was hard to see (Igor).** At 8× the improvement looked small. The number on screen was the wrong one: cars standing still. A driver who arrives soon
+sets off again, so the streets stay full whichever lights run them; 953 cars stood with smart lights and 971 with the timer in one look. What differs is how
+many people arrive. The comparison now draws finished trips, where the gap keeps growing, and adds up the time saved.
+
+**What the training itself is worth (Igor).** Igor wanted to see it. On 12 cities, the same network before and after its lessons:
+
+| Cars | Timer | Before training | After 25 of 250 rounds | In the app |
+|---|---|---|---|---|
+| 300 | 38 s | 17 s | 14 s | 14 s |
+| 1,000 | 123 s | 106 s | 82 s | 80 s |
+| 1,500 | 183 s | 182 s | 136 s | 134 s |
+| 2,000 | 234 s | 237 s | 185 s | 180 s |
+
+So on quiet streets the plain rule for obvious choices does most of the work. In dense traffic, where the network has to decide, the untrained one is no better than
+the timer, and all of the gain comes from training. Most of it is learned in the first tenth. (The two middle columns are one of the new trainings, not the one in the app.)
+
+**No more slider (Igor).** Igor never liked the line that cut the city in two. Now each city has its own half of the screen and both show the same streets. A followed car is
+followed in both. There is also a new comparison, before and after training.
+
+**A look of its own (Igor).** Igor had seen other city simulations with the same cars and trees. The city is now a night photograph with the shutter left open.
+Moving cars draw streaks and waiting cars burn red, so the look also says something: good lights make long streaks. The white model stays as the day. All of it
+is on its own branch, `new-look`, so it can be dropped without losing the better driving on `better-driving`.
+
+**A guided start.** The app now opens with a small card that explains the streaks and leads straight to following a car or comparing two cities.
+
+**Is it smooth enough?** Two cities at once mean drawing 4,000 cars. It holds 60 fps, also at 8× (1600×900 points, headless Chrome).
+
+**The phone panel is dropped (Igor).**
+
+**A video of the changes (Igor).** Igor asked to be walked through everything. [new-look.mp4](../new-look.mp4) mixes recordings of the running app with drawings. The app is filmed
+by a script, `video-source/new-look/film.mjs`, so it can be filmed again after the next change.
+
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it. The second tells the whole
 story up to the final test, as a presentation about the project, without naming anyone (Igor).

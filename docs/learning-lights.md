@@ -88,6 +88,21 @@ number of lanes. On 29 December 2026, once, over 10 new test seeds (201 to 210),
 The worst wait stays the weak spot: 1,055 s with 1,500 cars and 1,167 s with 2,000, against 1,040 and 1,109 s for the timer.
 [All results](project-story/data/final-test-lanes/), and [why](project-story/README.md).
 
+## The fourth final test
+
+On 30 December 2026 the drivers got better: they no longer circle around a block after missing a lane. That is new traffic, so everything was measured again,
+on cities 401 to 410. The network stayed the same, because three new trainings gave nothing better.
+
+| Cars | Tuned timer | Max-pressure | Learned |
+|---|---|---|---|
+| 300 | 38 s | 15 s | **14 s** |
+| 1,000 | 122 s | 95 s | **80 s** |
+| 1,500 | 183 s | 145 s | **134 s** |
+| 2,000 | 234 s | 193 s | **182 s** |
+
+Three more trainings gave every light eight extra numbers: how many cars the lights around it are sending its way, and how many they hold back. The waits
+were 0.7 to 7.5% longer, so [that idea](project-story/data/neighbours-test/) stayed out.
+
 ## The third final test
 
 That network left many cars standing on side streets. So it was trained again, with every car counting more the longer it stands. On 30 December

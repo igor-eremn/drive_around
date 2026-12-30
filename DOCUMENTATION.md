@@ -72,7 +72,7 @@ Every trip of every car has its own random numbers (`random.go`), so a car's ten
 same things however the lights behave. Two runs still differ a little: a parking place can be free
 in one and taken in the other. About three in four trips keep the same destination.
 
-Trips finished in 30 simulated minutes, one run each, measured on 29 December 2026:
+Trips finished in 30 simulated minutes, one run each, measured on 29 December 2026, before drivers let each other merge:
 
 | Cars | Everyone avoids jams | 30% do | Nobody does |
 |---|---|---|---|
@@ -102,19 +102,20 @@ forced change after 60 s if someone waits on the other street.
   street it wants to enter. The street with the higher total gets green.
 
 `go run ./cmd/bench` compares them on the same traffic: 10 seeds, 20 simulated minutes each after 5
-to settle, mean ± standard deviation. Measured on 29 December 2026:
+to settle, mean ± standard deviation. Measured on 30 December 2026, without random crashes:
 
-| Cars | Tuned timer: average wait | Max-pressure: average wait | Trips finished, timer | Trips finished, max-pressure |
-|---|---|---|---|---|
-| 1,000 | 117 ± 5 s | **90 ± 3 s** | 3,144 ± 77 | 3,523 ± 67 |
-| 1,500 | 174 ± 4 s | **146 ± 3 s** | 3,681 ± 64 | 4,027 ± 58 |
-| 2,000 | 228 ± 4 s | **192 ± 4 s** | 3,914 ± 67 | 4,408 ± 73 |
+| Cars | Tuned timer: average wait | Max-pressure | Learned | Trips finished, timer | Max-pressure | Learned |
+|---|---|---|---|---|---|---|
+| 300 | 38 ± 1 s | 15 ± 1 s | **14 ± 0 s** | 1,431 ± 11 | 1,754 ± 13 | 1,760 ± 10 |
+| 1,000 | 122 ± 4 s | 95 ± 3 s | **80 ± 2 s** | 3,167 ± 61 | 3,539 ± 58 | 3,874 ± 53 |
+| 1,500 | 183 ± 5 s | 145 ± 4 s | **134 ± 4 s** | 3,651 ± 62 | 4,118 ± 70 | 4,471 ± 61 |
+| 2,000 | 234 ± 5 s | 193 ± 3 s | **182 ± 5 s** | 3,998 ± 78 | 4,518 ± 63 | 4,835 ± 80 |
 
-Max-pressure had the shorter average wait on every seed. The worst single wait was about the same (13 to 19
-minutes on average for both, too noisy to call). Trips still going at the end count towards both waits.
+Max-pressure and the learned lights had a shorter average wait than the timer on every seed. The worst single wait of the learned lights was
+shorter with up to 1,000 cars and slightly longer with more: 1,236 s against the timer's 1,183 s with 2,000 cars. Trips still going at the end count towards both waits.
 
 Each controller uses its best setting for each amount of traffic, found with `-tune` on six separate
-training seeds: 15, 15 and 12 s for the timer. Limits: the timer gives both streets equal green and
+training seeds: 10 s with 300 cars and 15 s with more for the timer. Limits: the timer gives both streets equal green and
 doesn't coordinate junctions, and 30% of the drivers avoid jams in every run.
 
 - **Learned** (`learned.go`) asks a neural network for the expected cost of keeping and of switching, and
@@ -272,8 +273,8 @@ disconnected, then reconnects by itself.
   average arrival of the frames, so a steady car moves at a steady speed. The follow camera is tied to the car itself.
 - **Sharpness** drops to one pixel per point if the frame rate stays under 40.
 
-It held 60 fps with 2,000 cars at 8x speed and 2880x1800 pixels, in headless Chrome on the
-development Mac.
+With 2,000 cars it held 60 fps with one city and with two side by side, also at 8x speed (30 December 2026, 1600x900
+points, headless Chrome on the development Mac).
 
 ## Adding things
 

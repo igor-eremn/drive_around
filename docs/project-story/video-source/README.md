@@ -11,3 +11,10 @@ swiftc -O encode.swift -o encode && ./encode
 
 It needs a Mac, Node and Chrome. The `road-sensors` and `how-the-lights-learned` videos were made with the
 `explainer-video` skill on Igor's Mac instead: `render.sh story.py all`.
+
+`new-look` also uses the skill, with recordings of the running app. Start both servers, then:
+
+```bash
+for scene in city ride rescue compare; do node film.mjs /tmp/film $scene; done
+FILM=/tmp/film bash SKILL/scripts/render.sh story.py all
+```

@@ -45,7 +45,7 @@ export const scenes = {
     for (; car < 400; car += 7) {
       await app.follow(car);
       await app.wait(1300);
-      if (await app.js(`const t=document.querySelector(".sign")?.textContent ?? ""; return /Arrives in [2-9] min/.test(t) && !/ [0-9] km.h/.test(t) && !/Bus|Truck|Motor/.test(t)`)) break;
+      if (await app.js(`const t=document.querySelector(".sign")?.textContent ?? ""; return /Arrives in [2-9] min/.test(t) && /[34][0-9] km.h/.test(t) && !/Bus|Truck|Motor|Van/.test(t)`)) break;
     }
     await app.press(/^Chase/);
     await app.wait(4000);
@@ -72,5 +72,21 @@ export const scenes = {
     await app.press(/Traffic settings/);
     await app.wait(300);
     await app.slide(/Crashes/, 8);
+  },
+  /** A picture only: which streets gained. */
+  photos: async (app) => {
+    await app.press(/^Keep smart lights/).catch(() => {}); // a comparison may still be running
+    await app.wait(800);
+    await app.press(/^Smart lights$/);
+    await app.press(/^8×/);
+    await app.press(/^Compare$/);
+    await app.wait(300);
+    await app.press(/Smart lights and the timer/);
+    await app.wait(48_000);
+    await app.press(/Which streets gained/);
+    await app.wait(4500);
+    await app.zoom(1600);
+    await app.wait(3000);
+    await app.photo("gains");
   },
 };

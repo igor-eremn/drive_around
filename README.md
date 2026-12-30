@@ -88,20 +88,26 @@ the street with the most cars that have room to go. Average wait per trip, on 10
 
 | Cars | Tuned timer | Max-pressure | Learned |
 |---|---|---|---|
-| 300 | 38 s | **14 s** | **14 s** |
-| 1,000 | 117 s | 92 s | **75 s** |
-| 1,500 | 175 s | 144 s | **127 s** |
-| 2,000 | 227 s | 191 s | **176 s** |
+| 300 | 38 s | 15 s | **14 s** |
+| 1,000 | 122 s | 95 s | **80 s** |
+| 1,500 | 183 s | 145 s | **134 s** |
+| 2,000 | 234 s | 193 s | **182 s** |
 
-In light traffic they tie with max-pressure. With 2,000 cars the unluckiest driver waits slightly longer than with
-the timer (1,133 s against 1,122 s). The city starts with a timer; the app calls the learned lights
-**Smart lights**. To see both side by side, press **Compare**. Not every street gains: the lights take green from side streets to free the
-big ones, so with 2,000 cars [14 of 25 streets improve and 8 get worse](docs/project-story/data/street-test/). The averages above are the proof; one run on screen is only an example.
+They also let 21 to 23% more trips finish than the timer. In light traffic they are about as good as max-pressure. With 1,500 cars or more the unluckiest
+driver waits slightly longer than with the timer (1,236 s against 1,183 s with 2,000). Not every street gains: the lights take green from side streets to free
+the big ones. In an [earlier test](docs/project-story/data/street-test/) 14 of 25 streets improved and 8 got worse. The averages above are the proof; one run on screen is only an example.
 
-![The city split in two: the timer on the left, smart lights on the right, with their numbers](docs/images/learned.jpg)
+Is that the training, or just the plain rule? Both. On quiet streets the rule does most of the work. With 2,000 cars the network waits as long as the timer *before* its
+training (237 s against 234 s), and about 180 s after it. *Compare* → *before and after training* shows it live.
+
+![A junction with waiting cars, the 25 numbers the light sees, the network, and the cheaper of two choices](docs/images/drawing-light.svg)
+
+**Why the city still looks busy with smart lights:** a driver who arrives soon sets off again, so the streets stay full either way. What changes is how many
+people arrive. That is what the chart in *Compare* shows.
 
 How it works, and how we got there:
 
+- **[Watch what is new](docs/new-look.mp4)** (with sound): the night, the driving, crashes, and the lights' final test
 - **[Watch the whole story](docs/how-the-lights-learned.mp4)** (4 minutes, with sound), up to the first final test
 - [Watch the video](docs/learning-lights.mp4) (3 minutes, with sound)
 - [Watch the first training run](docs/first-training.mp4) (2 minutes, with sound)
