@@ -470,6 +470,13 @@ ones it is 2 to 28% faster than Go. Eight cores instead of one, or one better fo
 **What is it for? (Igor)** Igor wondered whether a project that will never make money has a purpose, and suggested posts and more languages. The answer so far: it is a portfolio piece and a source of
 posts. Facts and drafts are in [posts.md](posts.md). More languages would use the small simulation, not a whole backend each. Not decided yet.
 
+**Languages as drivers (Igor).** Igor expected a language picker inside the app, with every backend as a submodule. That would mean porting 5,100 lines per language and building every later feature
+several times. Then Igor had a better idea: one huge city whose cars are driven by different languages. Only the driving formula has to exist in each. Same formula means same driving, so the difference
+must show another way: how many cars each language can carry in the same time.
+
+**A new plan (Igor asked for it).** All open ideas went into one plan, in the [roadmap](../../ROADMAP.md). Running the simulation inside the page comes first: it makes a public link possible
+without a server, which also answers the open question of where to host it, and the language city needs the same groundwork. Proposed, not confirmed yet.
+
 **Its own repository? (Igor)** Igor suggested one for a Blood backend. Not yet: the two versions have to change together, and there is no Blood backend so far. If there is one, it gets its own.
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
