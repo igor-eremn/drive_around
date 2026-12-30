@@ -1,0 +1,176 @@
+package sim
+
+import (
+	"fmt"
+	"os"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+
+	"backend/internal/city"
+	"backend/internal/learn"
+)
+
+// Does the network treat queues on wide streets worse than on narrow ones?
+// It listens in on the learned lights. For a sample of the choices that the
+// network makes, it runs both choices in copies of the city and counts.
+
+type choice struct {
+	node  int
+	costs [learn.Choices]float64
+}
+
+// listener decides like Learned and notes what the network was asked.
+type listener struct {
+	Learned
+	asked []choice
+}
+
+func (l *listener) wantsSwitch(s *Sim, node int) bool {
+	if change, sure := s.obvious(node); sure {
+		return change
+	}
+	seen := s.look(node)
+	costs := l.Net.Costs(&seen)
+	l.asked = append(l.asked, choice{node, costs})
+	return cheaper(costs) == switchGreen
+}
+
+// forced makes one choice at one junction and moment, and is Learned otherwise.
+type forced struct {
+	Learned
+	node, step int
+	change     bool
+}
+
+func (f forced) wantsSwitch(s *Sim, node int) bool {
+	if node == f.node && s.steps == f.step {
+		return f.change
+	}
+	return f.Learned.wantsSwitch(s, node)
+}
+
+func env(name string, or int) int {
+	if v, err := strconv.Atoi(os.Getenv(name)); err == nil {
+		return v
+	}
+	return or
+}
+
+func TestLanes(t *testing.T) {
+	world := city.Build()
+	learned := Learned{learn.Trained()}
+	seeds, minutes, samples := env("SEEDS", 6), env("MINUTES", 10), env("SAMPLES", 2)
+	all, _ := os.Create(os.Getenv("OUT") + "-choices.csv")
+	tried, _ := os.Create(os.Getenv("OUT") + "-tried.csv")
+	defer all.Close()
+	defer tried.Close()
+	const about = "cars,seed,second,node,green_lanes,red_lanes,green_near,green_standing,green_longest,red_near,red_standing,red_longest,since,switch,cost_keep,cost_switch"
+	fmt.Fprintln(all, about)
+	fmt.Fprintln(tried, about+",soon_keep,soon_switch,local_keep,local_switch,city_keep,city_switch")
+
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	room := make(chan bool, 9)
+	for _, cars := range []int{1000, 1500, 2000} {
+		for seed := 21; seed < 21+seeds; seed++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				room <- true
+				defer func() { <-room }()
+				s := New(world, cars, uint64(seed))
+				s.control = learned
+				run(s, 600)
+				random := source{uint64(seed)}
+				var lines, results strings.Builder
+				for second := range minutes * 60 {
+					for (s.steps+1)%int(decideEvery/Step) != 0 {
+						s.step()
+					}
+					trying := second%10 == 0
+					var before *Sim
+					if trying {
+						before = s.Clone()
+					}
+					ear := &listener{Learned: learned}
+					looks := map[int]string{}
+					for node := range s.signals {
+						if s.city.Nodes[node].Signal && s.signals[node].light == Green {
+							looks[node] = s.widths(node)
+						}
+					}
+					s.control = ear
+					s.step()
+					s.control = learned
+					write := func(c choice) string {
+						return fmt.Sprintf("%d,%d,%d,%d,%s,%d,%.2f,%.2f", cars, seed, second, c.node, looks[c.node], cheaper(c.costs), c.costs[0]/costScale, c.costs[1]/costScale)
+					}
+					if second%5 == 0 {
+						for _, c := range ear.asked {
+							fmt.Fprintln(&lines, write(c))
+						}
+					}
+					if !trying {
+						continue
+					}
+					// Only where a queue waits at red. The junction moves on
+					// with the step, so ask the copy from before it.
+					ear.asked = slices.DeleteFunc(ear.asked, func(c choice) bool {
+						return before.crowd(c.node, 1-before.signals[c.node].phase).Standing < 3
+					})
+					for range min(samples, len(ear.asked)) {
+						i := int(random.float() * float64(len(ear.asked)))
+						c := ear.asked[i]
+						ear.asked = append(ear.asked[:i], ear.asked[i+1:]...)
+						var soonCost, local, town [2]float64
+						for k := range 2 {
+							f := before.Clone()
+							f.control = forced{learned, c.node, before.steps + 1, k == switchGreen}
+							later := 1.0
+							f.step()
+							for range 40 {
+								for range steps(1) {
+									f.step()
+								}
+								cost := f.cost(c.node) / costScale
+								soonCost[k] += later * cost
+								later *= stillMatters
+								for p := range phases {
+									local[k] += float64(f.crowd(c.node, p).Standing)
+								}
+								for _, car := range f.cars {
+									if car.state == Driving && car.held > 0 {
+										town[k]++
+									}
+								}
+							}
+						}
+						fmt.Fprintf(&results, "%s,%.1f,%.1f,%.0f,%.0f,%.0f,%.0f\n", write(c), soonCost[0], soonCost[1], local[0], local[1], town[0], town[1])
+					}
+				}
+				mu.Lock()
+				defer mu.Unlock()
+				all.WriteString(lines.String())
+				tried.WriteString(results.String())
+			}()
+		}
+	}
+	wg.Wait()
+}
+
+func (s *Sim) widths(node int) string {
+	sig := &s.signals[node]
+	lanes := func(phase int) (n int) {
+		for _, link := range s.streets(node, phase) {
+			if link != none {
+				n += len(s.city.Links[link].Lanes)
+			}
+		}
+		return n
+	}
+	g, r := s.crowd(node, sig.phase), s.crowd(node, 1-sig.phase)
+	return fmt.Sprintf("%d,%d,%d,%d,%.0f,%d,%d,%.0f,%.1f", lanes(sig.phase), lanes(1-sig.phase), g.Near, g.Standing, g.Longest, r.Near, r.Standing, r.Longest, sig.since)
+}

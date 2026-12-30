@@ -270,8 +270,22 @@ think. Now a click on a junction shows what the light sees, what it does and why
 | A percentage instead of two bars for the network's costs | The costs were 320 and 329, so the bars looked the same | "The network expects 3% less waiting if it stays" |
 
 The first look already raised a question. At Grand Boulevard and Quay Street, the network kept green for 6 moving
-cars while 25 stood on the boulevard, the longest for 67 s, and it expected only 3% less waiting that way. One possible reason, not tested: the
+cars while 25 stood on the boulevard, the longest for 67 s, and it expected only 3% less waiting that way. One possible reason: the
 network sees how full a street is per lane, not how many lanes it has, so a queue on a wide street looks smaller.
+
+**Wide streets, checked (Igor's go).** For 1,080 choices with a queue at red, two copies of the city tried both choices for 40 seconds.
+The numbers are the gain from changing, in seconds a car stands, sooner counting more. Below 0, staying is better.
+
+| The street waiting at red is | Network expected | Really | Its choice was right |
+|---|---|---|---|
+| wider than the green one | -12.4 | **+2.1** | 44% |
+| as wide | -10.7 | -6.7 | 64% |
+| narrower | -16.4 | -22.9 | 79% |
+
+The network expects about the same everywhere, because it only sees how full a street is per lane. In truth a full wide street
+holds more cars. Every extra lane at red hides about 5 of these seconds (4.4 to 5.8), with everything the network does see held equal.
+On wide streets its choice is worse than a coin toss. How much the city would gain from telling it the number of lanes isn't known:
+that needs new training. Data: [data/lanes-test](data/lanes-test/).
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it. The second tells the whole
@@ -312,6 +326,6 @@ story up to the final test, as a presentation about the project, without naming 
 
 ## Still open
 
-- Does the network underrate queues on wide streets, because it isn't told the number of lanes?
+- How much does the city gain if the network is told how wide a street is? It underrates queues on wide streets.
 - Why does longer training still get worse?
 - Where to host the public version?

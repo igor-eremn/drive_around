@@ -1,0 +1,47 @@
+choices 113000 tried 1080
+red queue at least 2x green cars, 6+ standing
+  red wider     n= 2872 keeps red %   86.80 ± 1.90  longest wait   45.25 ± 3.11
+  same          n=  284 keeps red %   50.00 ± 6.37  longest wait   28.42 ± 3.25
+  red narrower  n=  744 keeps red %   87.10 ± 2.85  longest wait   25.27 ± 1.95
+all (gain of changing; + means changing is better)
+  red wider     n= 371 expected  -12.36 ± 1.97 real    2.13 ± 0.95 missed   14.48 ± 2.38 right%   44.47 ± 4.37 regret    5.27 ± 0.81 local40   41.35 ±13.28
+  same          n= 285 expected  -10.68 ± 2.43 real   -6.71 ± 1.34 missed    3.96 ± 2.04 right%   63.51 ± 5.94 regret    2.24 ± 0.42 local40  -11.17 ± 7.63
+  red narrower  n= 424 expected  -16.43 ± 1.69 real  -22.88 ± 3.63 missed   -6.45 ± 2.97 right%   79.25 ± 4.62 regret    1.19 ± 0.38 local40  -81.95 ±18.79
+kept (gain of changing; + means changing is better)
+  red wider     n= 331 expected  -14.17 ± 2.28 real    2.20 ± 1.09 missed   16.37 ± 2.78 right%   41.09 ± 4.61 regret    5.77 ± 0.89 local40   46.05 ±15.30
+  same          n= 249 expected  -12.53 ± 2.35 real   -7.35 ± 1.36 missed    5.18 ± 2.12 right%   65.86 ± 5.85 regret    2.06 ± 0.52 local40  -10.97 ± 8.55
+  red narrower  n= 396 expected  -17.76 ± 1.66 real  -24.46 ± 3.89 missed   -6.70 ± 3.13 right%   81.31 ± 4.45 regret    1.12 ± 0.41 local40  -87.55 ±20.57
+changed (gain of changing; + means changing is better)
+  red wider     n=  40 expected    2.65 ± 0.93 real    1.48 ± 1.07 missed   -1.17 ± 1.51 right%   72.50 ±10.65 regret    1.15 ± 0.71 local40    2.45 ± 5.09
+  same          n=  36 expected    2.14 ± 0.63 real   -2.32 ± 1.92 missed   -4.47 ± 1.79 right%   47.22 ±15.29 regret    3.52 ± 1.74 local40  -12.53 ±10.29
+  red narrower  n=  28 expected    2.39 ± 1.60 real   -0.54 ± 2.49 missed   -2.93 ± 2.88 right%   50.00 ±23.98 regret    2.16 ± 1.60 local40   -2.71 ±12.88
+long red queue (gain of changing; + means changing is better)
+  red wider     n=  96 expected   -9.11 ± 2.82 real    6.56 ± 2.55 missed   15.67 ± 4.51 right%   36.46 ±10.48 regret    8.32 ± 2.13 local40   70.40 ±36.91
+  same          n=  11 expected   -2.49 ± 4.30 real    1.46 ± 3.77 missed    3.95 ± 6.19 right%   45.45 ±28.06 regret    3.41 ± 3.28 local40   19.09 ±17.40
+  red narrower  n=  22 expected   -4.58 ± 2.12 real   -0.61 ± 2.21 missed    3.97 ± 3.07 right%   50.00 ±18.55 regret    3.18 ± 1.98 local40   19.23 ±33.60
+1000 cars (gain of changing; + means changing is better)
+  red wider     n= 132 expected   -9.78 ± 2.06 real    2.23 ± 1.78 missed   12.01 ± 1.16 right%   46.97 ±10.10 regret    4.99 ± 1.46 local40   17.60 ± 7.50
+  same          n=  92 expected   -5.67 ± 1.89 real   -6.31 ± 2.73 missed   -0.65 ± 1.33 right%   54.35 ± 7.96 regret    2.08 ± 0.75 local40  -15.60 ± 3.65
+  red narrower  n= 136 expected  -15.43 ± 3.79 real  -24.55 ± 7.15 missed   -9.12 ± 5.73 right%   83.09 ± 7.54 regret    0.94 ± 0.38 local40  -62.63 ±36.15
+1500 cars (gain of changing; + means changing is better)
+  red wider     n= 139 expected  -12.86 ± 3.39 real    1.29 ± 1.33 missed   14.16 ± 4.48 right%   45.32 ± 4.92 regret    5.62 ± 1.45 local40   47.11 ±16.92
+  same          n=  94 expected  -12.38 ± 3.71 real   -7.64 ± 1.67 missed    4.74 ± 2.89 right%   70.21 ± 8.59 regret    1.77 ± 0.69 local40  -13.48 ±15.59
+  red narrower  n= 127 expected  -17.98 ± 2.36 real  -27.49 ± 5.50 missed   -9.50 ± 5.11 right%   78.74 ± 6.53 regret    0.89 ± 0.41 local40 -101.99 ±44.12
+2000 cars (gain of changing; + means changing is better)
+  red wider     n= 100 expected  -15.05 ± 3.85 real    3.14 ± 1.75 missed   18.19 ± 5.13 right%   40.00 ± 7.13 regret    5.16 ± 1.55 local40   64.69 ±29.21
+  same          n=  99 expected  -13.72 ± 3.66 real   -6.21 ± 2.62 missed    7.51 ± 2.34 right%   65.66 ± 9.86 regret    2.84 ± 0.67 local40   -4.86 ±16.32
+  red narrower  n= 161 expected  -16.05 ± 2.58 real  -17.84 ± 4.02 missed   -1.79 ± 2.26 right%   76.40 ± 9.50 regret    1.64 ± 0.85 local40  -82.46 ±13.40
+
+equally full per lane: cars standing at red, per lane; missed gain
+  0-1 red wider     n=  79 expected   -5.61 ± 1.19 real    0.65 ± 1.52 missed    6.26 ± 1.62
+  0-1 same          n=  49 expected   -5.01 ± 1.15 real   -3.71 ± 2.73 missed    1.30 ± 2.05
+  1-2 red wider     n= 126 expected   -8.30 ± 2.15 real    0.64 ± 1.57 missed    8.94 ± 2.66
+  1-2 same          n= 100 expected   -7.83 ± 1.97 real   -6.09 ± 2.68 missed    1.74 ± 2.58
+  1-2 red narrower  n=  67 expected  -11.19 ± 4.80 real  -19.66 ± 7.02 missed   -8.47 ± 5.38
+  2-4 red wider     n=  80 expected  -15.77 ± 4.80 real    1.39 ± 2.53 missed   17.16 ± 6.02
+  2-4 same          n=  94 expected  -12.96 ± 3.99 real  -10.07 ± 2.96 missed    2.90 ± 2.95
+  2-4 red narrower  n= 155 expected  -17.13 ± 2.78 real  -20.30 ± 3.86 missed   -3.17 ± 3.66
+  4-99 red wider     n=  86 expected  -21.32 ± 4.33 real    6.34 ± 2.73 missed   27.66 ± 5.34
+  4-99 same          n=  42 expected  -18.98 ± 4.54 real   -4.22 ± 3.57 missed   14.76 ± 5.68
+  4-99 red narrower  n= 199 expected  -17.48 ± 2.27 real  -25.57 ± 5.57 missed   -8.08 ± 4.13
+missed gain per extra lane at red, all else equal: 5.14 (95%: 4.40 to 5.79), n=1080
