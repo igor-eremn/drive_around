@@ -1,0 +1,26 @@
+== 20 minutes, 10 cities
+  300 wait  timer    38.1 pressure    14.0 now    13.3 new    13.8  new-now   +0.5 (95% -0.1 to +1.1) lower in 3/10; vs pressure 6/10 timer 10/10
+  300 worst timer   183.1 pressure   133.4 now   116.7 new   125.1  new-now   +8.4 (95% -18.7 to +35.5) lower in 5/10; vs pressure 6/10 timer 10/10
+  300 trips timer  1373.3 pressure  1695.5 now  1710.7 new  1701.4  new-now   -9.3 (95% -22.1 to +3.5) lower in 5/10; vs pressure 3/10 timer 0/10
+ 1000 wait  timer   119.0 pressure    92.1 now    76.3 new    76.1  new-now   -0.3 (95% -1.6 to +1.0) lower in 7/10; vs pressure 10/10 timer 10/10
+ 1000 worst timer   738.8 pressure   897.3 now   605.3 new   618.5  new-now  +13.2 (95% -57.9 to +84.3) lower in 5/10; vs pressure 10/10 timer 8/10
+ 1000 trips timer  3105.6 pressure  3486.6 now  3850.0 new  3833.9  new-now  -16.1 (95% -47.5 to +15.3) lower in 5/10; vs pressure 0/10 timer 0/10
+ 1500 wait  timer   175.9 pressure   146.1 now   132.5 new   128.5  new-now   -4.0 (95% -6.5 to -1.5) lower in 9/10; vs pressure 10/10 timer 10/10
+ 1500 worst timer  1040.2 pressure  1073.6 now   998.9 new  1054.5  new-now  +55.6 (95% -16.3 to +127.5) lower in 2/10; vs pressure 7/10 timer 3/10
+ 1500 trips timer  3660.3 pressure  4016.3 now  4418.1 new  4439.3  new-now  +21.2 (95% -37.2 to +79.6) lower in 4/10; vs pressure 0/10 timer 0/10
+ 2000 wait  timer   228.8 pressure   190.7 now   186.7 new   173.3  new-now  -13.4 (95% -17.6 to -9.3) lower in 10/10; vs pressure 10/10 timer 10/10
+ 2000 worst timer  1108.7 pressure  1147.4 now  1156.1 new  1166.6  new-now  +10.5 (95% -33.7 to +54.8) lower in 5/10; vs pressure 4/10 timer 2/10
+ 2000 trips timer  3886.1 pressure  4438.6 now  4683.9 new  4838.3  new-now +154.4 (95% +69.1 to +239.7) lower in 1/10; vs pressure 0/10 timer 0/10
+== 60 minutes, 10 cities
+  300 wait  timer    39.1 pressure    14.3 now    13.6 new    14.2  new-now   +0.5 (95% +0.3 to +0.8) lower in 2/10; vs pressure 5/10 timer 10/10
+  300 worst timer   188.0 pressure   150.8 now   127.8 new   141.7  new-now  +13.9 (95% -7.8 to +35.5) lower in 3/10; vs pressure 8/10 timer 10/10
+  300 trips timer  4135.6 pressure  5081.1 now  5120.0 new  5104.5  new-now  -15.5 (95% -37.1 to +6.1) lower in 8/10; vs pressure 1/10 timer 0/10
+ 1000 wait  timer   128.3 pressure    95.6 now    76.8 new    77.2  new-now   +0.5 (95% -0.5 to +1.4) lower in 3/10; vs pressure 10/10 timer 10/10
+ 1000 worst timer  1631.1 pressure  1746.7 now   750.1 new   740.4  new-now   -9.8 (95% -153.7 to +134.1) lower in 4/10; vs pressure 10/10 timer 10/10
+ 1000 trips timer  9211.2 pressure 10520.6 now 11653.5 new 11575.3  new-now  -78.2 (95% -143.5 to -12.9) lower in 8/10; vs pressure 0/10 timer 0/10
+ 1500 wait  timer   200.2 pressure   156.6 now   140.6 new   134.9  new-now   -5.7 (95% -8.8 to -2.6) lower in 10/10; vs pressure 10/10 timer 10/10
+ 1500 worst timer  2410.0 pressure  2689.6 now  1844.3 new  2193.4  new-now +349.1 (95% -41.5 to +739.8) lower in 2/10; vs pressure 8/10 timer 8/10
+ 1500 trips timer 10679.0 pressure 12045.8 now 13271.1 new 13365.4  new-now  +94.3 (95% -68.6 to +257.2) lower in 4/10; vs pressure 0/10 timer 0/10
+ 2000 wait  timer   269.8 pressure   211.5 now   209.0 new   185.4  new-now  -23.6 (95% -27.8 to -19.4) lower in 10/10; vs pressure 10/10 timer 10/10
+ 2000 worst timer  2862.8 pressure  2884.6 now  2653.0 new  2696.8  new-now  +43.8 (95% -233.4 to +320.9) lower in 5/10; vs pressure 7/10 timer 7/10
+ 2000 trips timer 11361.5 pressure 13247.8 now 13888.6 new 14564.3  new-now +675.7 (95% +507.2 to +844.2) lower in 0/10; vs pressure 0/10 timer 0/10

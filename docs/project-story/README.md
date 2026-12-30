@@ -301,6 +301,20 @@ With 2,000 cars it was better in all 24 cities. But the bar, set before the trai
 a little with 300 and 1,000 cars. The unluckiest drivers also wait longer with 1,000 and 1,500 cars. So it wasn't adopted on the
 spot, and the final test's new cities weren't touched. Data: [data/lanes-training](data/lanes-training/).
 
+**A second final test (Igor's go).** The longer worst wait was accepted and the rule for passing written down before the test. Then the second of the
+three networks drove once in 10 cities that nothing had used. It passed.
+
+| Cars | Timer | Max-pressure | Network in the app | With lanes | Worst wait, app | With lanes |
+|---|---|---|---|---|---|---|
+| 300 | 38.1 s | 14.0 s | **13.3 s** | 13.8 s | 117 s | 125 s |
+| 1,000 | 119.0 s | 92.1 s | 76.3 s | **76.1 s** | 605 s | 619 s |
+| 1,500 | 175.9 s | 146.1 s | 132.5 s | **128.5 s** | 999 s | 1,055 s |
+| 2,000 | 228.8 s | 190.7 s | 186.7 s | **173.3 s** | 1,156 s | 1,167 s |
+
+The lead over max-pressure with 2,000 cars grew from 4 to 17 seconds. Over a whole hour the new network waited 24 s less than the old one with 2,000 cars.
+Its worst wait over the hour was longer with 1,500 cars, 2,193 against 1,844 s, but that varies too much between cities to be sure.
+Data and rule: [data/final-test-lanes](data/final-test-lanes/).
+
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it. The second tells the whole
 story up to the final test, as a presentation about the project, without naming anyone (Igor).
@@ -340,6 +354,6 @@ story up to the final test, as a presentation about the project, without naming 
 
 ## Still open
 
-- Is a shorter average wait in heavy traffic worth a longer worst wait? Knowing the number of lanes brings both.
+- Can the worst wait get shorter without losing the average?
 - Why does longer training still get worse?
 - Where to host the public version?

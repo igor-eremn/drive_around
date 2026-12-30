@@ -13,3 +13,13 @@ The new network passes if, over 20 minutes,
 3. its average wait is shorter than both the timer's and max-pressure's at every amount of traffic.
 
 The worst wait is reported but doesn't decide: that it may get longer was accepted before this test.
+
+## Result: passed
+
+The rule above is in git as it was before the test (`93b4182`). [tresult.txt](tresult.txt) is the output of `python3 tsum.py`; ranges are 95%, over cities.
+
+1. 1,500 cars: -4.0 s (-6.5 to -1.5). 2,000 cars: -13.4 s (-17.6 to -9.3). Passed.
+2. 300 cars: +0.5 s. 1,000 cars: -0.3 s. Passed.
+3. Shorter than both at every amount of traffic. Passed, though only just against max-pressure with 300 cars: 13.8 against 14.0 s.
+
+Seeds 201 to 210 are used up now. `final.sh` ran the test; `compare.patch` holds the changes to the comparison tool.

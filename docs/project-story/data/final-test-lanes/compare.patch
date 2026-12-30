@@ -1,0 +1,12 @@
+--- /private/tmp/claude-501/s/040001855005/scratchpad/wide/../sensor-rEv4/cmd/compare/main.go	2026-12-29 20:16:28
++++ /private/tmp/claude-501/s/040001855005/scratchpad/wide/cmd/compare/main.go	2026-12-29 21:52:27
+@@ -8,6 +8,9 @@
+ 	var jobs []*job
+ 	seeds := []uint64{3,4,5,6,11,12,13,14,15,16,17,18}
+ 	loads := []int{300,1000,1500,2000}
++	if os.Getenv("FRESH") != "" { seeds = []uint64{31,32,33,34,35,36,37,38,39,40,41,42} }
++	if os.Getenv("FINAL") != "" { seeds = []uint64{201,202,203,204,205,206,207,208,209,210} }
++	if os.Getenv("QUICK") != "" { seeds = seeds[:2]; loads = loads[:1] }
+ 	if os.Getenv("LONG") != "" { seeds = seeds[:4]; loads = []int{2000} }
+ 	add := func(n string, c sim.Controller, seeds ...uint64) { for _, cars := range loads { for _, s := range seeds { jobs = append(jobs, &job{n,c,cars,s,sim.Result{}}) } } }
+ 	if *nets == "" {
