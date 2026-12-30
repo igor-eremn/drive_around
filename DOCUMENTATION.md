@@ -119,7 +119,7 @@ doesn't coordinate junctions, and 30% of the drivers avoid jams in every run.
 - **Learned** (`learned.go`) asks a neural network for the expected cost of keeping and of switching, and
   picks the cheaper. If only one street has cars within 80 m, a plain rule gives it green instead. If nobody is that close, the street whose next car
   arrives within 10 s gets it. The network is in `internal/learn`: 25 inputs, 32 cells, 2 outputs, 898 weights. The
-  trained one is part of the program (`internal/learn/trained.json`), and the app offers it under *What if…*.
+  trained one is part of the program (`internal/learn/trained.json`), and the app switches it on with *Smart lights*.
 
 `explain` (`junction.go`) says what a light wants right now and why, without changing anything. It must follow every
 new controller and rule; a test compares what it says with what the lights then do.
@@ -210,8 +210,8 @@ Commands from the browser look like `{"type": ..., "value": <integer>}`:
 | `close` | Link of the street to close. Also takes `whole` (every block), `after` and `lasting` (seconds; 0 lasts until reopened) |
 | `reopen` | `id` of the closure to end or cancel |
 | `splitClose` | Link of the street to close in the second future |
-| `splitNavigation` | Percent of drivers who avoid jams in the second future |
 | `splitLights` | Lights of the second future: 1 learned, 0 timer |
+| `lights` | Lights of the whole city: 1 learned, 0 timer; ends the split |
 | `keep` | Go on with future 0 or 1 only |
 
 Speed, pause, car count, restart and the futures affect everyone connected. Changing the car count or
@@ -254,4 +254,4 @@ development Mac.
 - **A street:** edit the tables in `city/plan.go`. The city tests catch dead ends, unreachable
   streets, and buildings on roads.
 - **Something to compare:** add a case to `split` in `server/server.go` and a choice in
-  `ui/Futures.tsx`.
+  `ui/Futures.tsx`, and its words in `ui/compare.ts`.

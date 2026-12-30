@@ -30,7 +30,7 @@ measured, open for anyone to try, and simple enough that Igor can explain every 
 | The road sensor inside that rule | Done, helps at every amount of traffic |
 | Worst wait with 2,000 cars | Tried, still 1,148 s against 1,115 s for the timer in the 20-minute benchmark |
 | 4e. The final test, once | Done |
-| 5. Show them in the app as a "What if…" choice | Done |
+| 5. Show them in the app | Done: a Smart lights switch, and Compare |
 | The number of lanes for the network | Done, passed a second final test, and in the app |
 | 6. Put it online, and write up the results | Not started; hosting is undecided |
 
@@ -229,8 +229,7 @@ take about 2.5 minutes with nearly every core busy. It will probably take severa
 
 ## Steps 5 and 6: showing it
 
-- Done: "What if… learned lights take over" starts a second future with learned lights. After keeping them, the same
-  menu offers the timer.
+- Done: the *Smart lights* button switches them on for the whole city. *Compare* shows them next to the timer, with the result in one sentence.
 - One run is not proof, so the averages from the final test appear below its numbers.
 - Worth trying: close a street and see which lights cope best. Closures are not part of the training, so it
   is a fair surprise.

@@ -26,13 +26,14 @@ the one where the jam starts, and the card says what holds that one.
 **Ask a traffic light why.** Click a junction with lights. The card shows what the light sees on each street, what it
 does now, and why: the timer, a plain rule, or the neural network. The road it watches turns blue.
 
-![A traffic light's card next to the split city: cars and waits on both streets, and the network's reason](docs/images/junction.jpg)
+![A traffic light's card: cars and waits on both streets, and the network's reason](docs/images/junction.jpg)
 
-**Split the future.** Press What if…, then close a street, change how drivers behave, or let the learned
-lights take over. The city
-carries on twice from the same moment, with a line you can drag between the two.
+**Switch on the smart lights.** One button hands every traffic light to a neural network that learned its job in this city.
 
-![The boulevard bridge, open left of the line and closed right of it](docs/images/futures.jpg)
+**Compare two futures.** Press Compare, then choose the smart lights against the timer, or a street open and closed. The city
+carries on twice from the same moment, with a line you can drag between the two, and one sentence says which does better.
+
+![Grand Boulevard, open left of the line and closed right of it](docs/images/futures.jpg)
 
 **Close a street.** Press Streets, choose when it closes and for how long, then click it on the map.
 When the time comes nobody may enter, the cars inside leave, and everyone else finds another way.
@@ -69,10 +70,11 @@ the street with the most cars that have room to go. Average wait per trip, on 10
 | 2,000 | 229 s | 191 s | **173 s** |
 
 In light traffic they tie with max-pressure. With 1,500 and 2,000 cars the unluckiest driver waits slightly longer than with
-the timer (1,167 s against 1,109 s with 2,000). The city starts with a timer. To see the learned lights next to it, press
-**What if…**, then **learned lights take over**. The averages above are the proof; one run on screen is only an example.
+the timer (1,167 s against 1,109 s with 2,000). The city starts with a timer; the app calls the learned lights
+**Smart lights**. To see both side by side, press **Compare**. Not every street gains: the lights take green from side streets to free the
+big ones, so with 2,000 cars [13 of 25 streets improve and 10 get worse](docs/project-story/data/street-test/). The averages above are the proof; one run on screen is only an example.
 
-![The city split in two: a timer on the left, learned lights on the right, with their numbers](docs/images/learned.jpg)
+![The city split in two: the timer on the left, smart lights on the right, with their numbers](docs/images/learned.jpg)
 
 How it works, and how we got there:
 

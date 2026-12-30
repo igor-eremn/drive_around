@@ -324,6 +324,15 @@ measured in 10 cities, with the timer and with the learned lights. With 2,000 ca
 Foundry Street, a side street, from 24 to 52. The lights take green from small streets to free the big one. The app shows that badly.
 Data: [data/street-test](data/street-test/).
 
+**A switch instead of a "What if…" (Igor).** Igor found the What if menu confusing: to use the smart lights, the city had to be split and one half kept.
+
+| Decision | Why | Result |
+|---|---|---|
+| A *Smart lights* button (Igor) | Using them and comparing them are two different wishes | One click, no split |
+| What if… became *Compare*, with two choices | "Everyone or nobody avoids jams" was already a slider in the settings | A shorter menu |
+| The result in one sentence, the table under Details | Two columns of numbers didn't say who wins | "Smart lights: 26% more trips finished than with the timer." |
+| No sentence before five city minutes | At first only short trips have finished, the same ones on both sides | It says "Too early to tell" |
+
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it. The second tells the whole
 story up to the final test, as a presentation about the project, without naming anyone (Igor).
