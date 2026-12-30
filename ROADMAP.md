@@ -88,7 +88,8 @@ Comes before the algorithm picker in Stages 2 and 3.
   little and stayed; as an input for the network, the sensors gave no reliable gain.
 - [x] [B] Do better in light traffic: a rule for the obvious cases, with a road sensor that sees
   cars coming, and the network for the rest.
-- [ ] [B] Test the final network once on the unseen seeds.
+- [x] [B] Final test on the unseen seeds: a shorter average wait than both opponents at every amount of traffic. The worst
+  wait is slightly higher than the timer's with 2,000 cars.
 - [x] [B][F] Side-by-side view with live numbers (two futures).
 - [ ] [B][F] Learned lights as a "What if…" choice, then a public deployment.
 

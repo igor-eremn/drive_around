@@ -51,21 +51,21 @@ Stripes, barriers and no-entry signs mark it until it reopens.
 
 ## Can the lights learn?
 
-That is the next step: traffic lights that teach themselves, measured against good conventional ones.
-The opponents are ready. *Max-pressure* gives green to the street with the most cars that have room to go,
-and it already beats a well-tuned timer:
+Yes. A small neural network, trained in this simulation, decides when the lights switch. A simple rule handles the
+obvious cases, when only one street has cars. The opponents are a well-tuned timer and *max-pressure*, which gives green to
+the street with the most cars that have room to go. Average wait per trip, on 10 traffic runs that were never used for training:
 
-| Cars | Tuned timer, average wait per trip | Max-pressure |
-|---|---|---|
-| 1,000 | 117 s | **90 s** |
-| 1,500 | 174 s | **146 s** |
-| 2,000 | 228 s | **192 s** |
+| Cars | Tuned timer | Max-pressure | Learned |
+|---|---|---|---|
+| 300 | 38 s | 14 s | **13 s** |
+| 1,000 | 117 s | 90 s | **76 s** |
+| 1,500 | 174 s | 146 s | **131 s** |
+| 2,000 | 228 s | 192 s | **188 s** |
 
-Averages over 10 random seeds. The app itself still runs on a timer. The learning network
-already waits less than both on training traffic, from 300 to 2,000 cars.
-The final test is still to come.
+In the heaviest traffic the lead over max-pressure is small, and there the unluckiest driver waits slightly longer than with
+the timer (1,148 s against 1,127 s). The app itself still runs on a timer; the learned lights come next.
 
-How it will work:
+How it works, and how we got there:
 
 - [Watch the video](docs/learning-lights.mp4) (3 minutes, with sound)
 - [Watch the first training run](docs/first-training.mp4) (2 minutes, with sound)

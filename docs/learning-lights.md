@@ -1,7 +1,7 @@
 # Learning traffic lights: the plan
 
-Status on 29 December 2026: **on training traffic the learned lights have a shorter average wait than both opponents,
-from 300 to 2,000 cars. The final test is still to come.** Training keeps every processor core busy and drains a laptop battery fast.
+Status on 29 December 2026: **the final test is done. The learned lights have a shorter average wait than both opponents,
+from 300 to 2,000 cars. The worst wait goal is missed with 2,000 cars.** Training keeps every processor core busy and drains a laptop battery fast.
 Start it plugged in.
 
 This is the current plan. The [first design](superpowers/specs/2026-12-23-learning-traffic-lights-design.md)
@@ -29,8 +29,8 @@ measured, open for anyone to try, and simple enough that Igor can explain every 
 | 4d. Do better in light traffic | Done, with a rule for the obvious cases |
 | The road sensor inside that rule | Done, helps at every amount of traffic |
 | Worst wait with 2,000 cars | Tried, still 1,148 s against 1,115 s for the timer in the 20-minute benchmark |
-| 4e. The final test, once | Next |
-| 5. Show them in the app as a "What if…" choice | Not started |
+| 4e. The final test, once | Done |
+| 5. Show them in the app as a "What if…" choice | Next |
 | 6. Put it online, and write up the results | Not started; hosting is undecided |
 
 [DOCUMENTATION.md](../DOCUMENTATION.md#traffic-light-controllers-signalgo) explains how steps 1 to 3 work.
@@ -51,6 +51,25 @@ These are higher than on 28 December, because only 30% of the drivers now avoid 
   that is no higher on average.
 - **Stretch:** the same against max-pressure. That is a hard opponent, so losing to it is a real
   possibility. If that happens, the result gets published with an explanation.
+
+## The final test
+
+On 29 December 2026, once, over the 10 test seeds:
+
+| Cars | | Tuned timer | Max-pressure | Learned |
+|---|---|---|---|---|
+| 300 | Average wait | 38 s | 14 s | **13 s** |
+| | Worst wait | 172 s | 145 s | **120 s** |
+| 1,000 | Average wait | 117 s | 90 s | **76 s** |
+| | Worst wait | 751 s | 810 s | **615 s** |
+| 1,500 | Average wait | 174 s | 146 s | **131 s** |
+| | Worst wait | 1,041 s | 1,075 s | **968 s** |
+| 2,000 | Average wait | 228 s | 192 s | **188 s** |
+| | Worst wait | **1,127 s** | 1,141 s | 1,148 s |
+
+The goal is met except for the worst wait with 2,000 cars, 21 s above the timer. Runs differ by 40 to 50 s there. Over a whole
+hour, an extra announced beforehand, the learned lights also have the lowest worst wait at every amount of traffic.
+[All results](project-story/data/final-test/).
 
 ## First short run
 
@@ -213,7 +232,7 @@ take about 2.5 minutes with nearly every core busy. It will probably take severa
 ## To pick it up again
 
 1. Plug in the laptop.
-2. Run the final test, once: `go run ./cmd/bench -lights ../docs/project-story/data/best-network.json`. The best network so far is
+2. The next step is step 5: the learned lights in the app, with
    [best-network.json](project-story/data/best-network.json).
 3. Train with `cd backend && go run ./cmd/train`, at least three times per idea, and choose on training seeds only.
-4. After the final test, nothing may be tuned on those seeds any more.
+4. The test seeds 101 to 110 are used up. A new network needs new test seeds.
