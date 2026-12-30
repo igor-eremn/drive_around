@@ -2,5 +2,5 @@ Package {
     name: "traffic"
     version: "0.1.0"
     entry: "traffic.main"
-    ffi: Ffi { symbols: ["simulate"] }
+    ffi: Ffi { symbols: ["simulate", "think", "city_*"] }
 }

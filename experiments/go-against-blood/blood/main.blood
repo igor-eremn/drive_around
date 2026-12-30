@@ -29,6 +29,7 @@ const SHARES: [u64; 10] = [22, 18, 10, 7, 16, 9, 5, 7, 4, 2]
 /// Speed through a junction: straight on, left, right.
 const TURN_SPEED: [f64; 3] = [13.9, 7.0, 5.0]
 
+@repr(C)
 @derive(Copy)
 pub struct Car {
     s: f64 // metres along the lane
@@ -42,6 +43,7 @@ pub struct Car {
     moves: u32 // junctions crossed
 }
 
+@repr(C)
 @derive(Copy)
 pub struct Lane { first: u32, last: u32 }
 
@@ -237,6 +239,73 @@ pub fn simulate(count: u32, steps: u32) -> u64 {
     let acc = Vec.filled<f64>(count.to_u64(), 0.0)
     advance_alone(mut cars, mut lanes, mut acc, width, 0, steps.to_u64())
     checksum(cars).0
+}
+
+/// Decides for some of the cars in a city that other languages share. The same as think in ../go/web.go.
+@export("think")
+pub fn think(cars: [Car], lanes: [Lane], mut acc: [f64], from: u32, count: u32, step: u32) {
+    for id in from.to_u64()..from.to_u64() + count.to_u64() { acc[id] = acceleration(cars, lanes, id, step.to_u64()) }
+}
+
+// The shared city itself. This work is not counted for any language.
+
+@export("city_clear")
+pub fn city_clear(mut lanes: [Lane]) {
+    for on in 0..lanes.len() { lanes[on] = Lane { first: NONE, last: NONE } }
+}
+
+/// Puts a new car at the back of a lane. Says no if there is no room.
+@export("city_add")
+pub fn city_add(mut cars: [Car], mut lanes: [Lane], id: u32, on: u32, width: u32) -> bool {
+    let s: f64 = 60.0
+    let last = lanes[on.to_u64()].last
+    if last != NONE {
+        let other = cars[last.to_u64()]
+        s = smaller(s, other.s - KINDS[other.kind.to_u64()].length - 8.0)
+    }
+    if s < 0.0 { return false }
+    let c = Car { s: s, v: 0.0, kind: kind_for(id.to_u64()), turn: 0, lane: on, next: 0, ahead: NONE, after: NONE, moves: 0 }
+    choose(mut c, id.to_u64(), width.to_u64())
+    cars[id.to_u64()] = c
+    join(mut cars, mut lanes, id, on)
+    true
+}
+
+@export("city_drive")
+pub fn city_drive(mut part: [Car], acc: [f64]) { drive(mut part, acc, 0) }
+
+@export("city_cross")
+pub fn city_cross(mut cars: [Car], mut lanes: [Lane], width: u32) { cross(mut cars, mut lanes, width.to_u64()) }
+
+/// Where to draw some cars, in metres: x and y after each other.
+@export("city_dots")
+pub fn city_dots(part: [Car], width: u32, mut out: [f32]) {
+    for i in 0..part.len() {
+        let c = part[i]
+        let node = c.lane.to_u64() / 4
+        let heading = c.lane.to_u64() % 4
+        let x = (node % width.to_u64()).to_f64() * LANE_LENGTH
+        let y = (node / width.to_u64()).to_f64() * LANE_LENGTH
+        let back = LANE_LENGTH - c.s
+        if heading == 0 { 
+            x -= back
+            y -= 3.0
+        }
+        if heading == 1 { 
+            y -= back
+            x += 3.0
+        }
+        if heading == 2 { 
+            x += back
+            y += 3.0
+        }
+        if heading == 3 { 
+            y += back
+            x -= 3.0
+        }
+        out[i * 2] = x.to_f32()
+        out[i * 2 + 1] = y.to_f32()
+    }
 }
 
 /// Takes the number of cars, steps and cores, and prints the time per step in

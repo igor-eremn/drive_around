@@ -15,7 +15,8 @@ Drafts and checked facts. Nothing here has been posted. Change the wording so it
 >
 > What I take from it: "which language is faster?" depends on where it runs.
 
-**Picture:** the table of the [race page](../../experiments/go-against-blood/web/index.html). **Source:** [experiments/go-against-blood](../../experiments/go-against-blood/).
+**Picture:** the city that both languages share, with [red Blood cars and blue Go cars](../images/language-city-test-close.jpg). In the same thinking time Blood carries 4.3 to 4.7 times as many.
+A nicer version is planned. **Source:** [experiments/go-against-blood](../../experiments/go-against-blood/).
 
 **Expect these questions:** Why not Rust or C? (Not tested yet.) Is the browser result just Go being bad at WebAssembly? (Largely, yes: Go gets about 7 times slower there, Blood doesn't.)
 Is it the real simulation? (No, a simplified one.)

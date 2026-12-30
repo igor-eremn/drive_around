@@ -475,7 +475,15 @@ several times. Then Igor had a better idea: one huge city whose cars are driven 
 must show another way: how many cars each language can carry in the same time.
 
 **A new plan (Igor asked for it).** All open ideas went into one plan, in the [roadmap](../../ROADMAP.md). Running the simulation inside the page comes first: it makes a public link possible
-without a server, which also answers the open question of where to host it, and the language city needs the same groundwork. Proposed, not confirmed yet.
+without a server.
+
+**Public code, no hosting (Igor).** Igor made the repositories public and decided against hosting. That removes the reason for running the whole 3D city inside the page, so the step is gone. The language
+city comes next, and the README and videos are the showcase.
+
+**The first language city.** Go and Blood drive in the same streets, blue and red, each with 2 ms of thinking time per step. Blood carries 4.3 to 4.7 times as many cars, about 100,000 against 20,000. That is less than the
+7 to 9 times of the race, where moving the cars counted too. It is clearly visible, so the beautiful version is worth building.
+
+**A faster step.** Multiplying instead of `math.Pow` cuts a step of the real city from about 0.43 to 0.28 ms. In the trial the number of finished trips stayed the same. It is on the branch `faster-driving` of the backend.
 
 **Its own repository? (Igor)** Igor suggested one for a Blood backend. Not yet: the two versions have to change together, and there is no Blood backend so far. If there is one, it gets its own.
 
@@ -520,4 +528,3 @@ story up to the final test, as a presentation about the project, without naming 
 
 - Can the worst wait get shorter without losing the average? (Shorter, yes, but in the third final test still 12 s above the timer with 2,000 cars.)
 - Why does longer training still get worse?
-- Where to host the public version?

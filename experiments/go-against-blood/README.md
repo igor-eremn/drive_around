@@ -66,6 +66,19 @@ sh web/build.sh
 node web/node.mjs       # or: python3 -m http.server 8099 -d web, then open localhost:8099
 ```
 
+## One city, two languages
+
+`web/city.html` is a city that both languages share. The city moves the cars; each language only decides how hard its own cars brake or accelerate. Both may think for 2 ms per step
+and get more cars until that time is used up.
+
+![Go cars in blue, Blood cars in red, in the same streets](../../docs/images/language-city-test-close.jpg)
+
+- **Blood carries 4.3 to 4.7 times as many cars** in the same time: about 19,000 to 25,000 for Go and 90,000 to 111,000 for Blood, in three runs in Node and one in the browser.
+- The page draws about 110,000 cars at 60 fps.
+- Handing the city to both languages takes about 0.2 ms per step. It isn't counted for either.
+- `node web/mixed.test.mjs` first checks that both decide exactly the same for the same cars.
+- The numbers move with whatever else the computer is doing. The comparison moves less, because both run on the same core and take turns.
+
 ## Not tested
 
 The full simulation, other languages (Rust or C would show how much is Blood itself), TinyGo, and other browsers or computers.

@@ -8,26 +8,20 @@ Legend: `[B]` backend (Go), `[F]` frontend (React/Three.js).
 
 ---
 
-## What comes next (proposed 30 December 2026)
+## What comes next (30 December 2026)
 
-One website that anyone can open, with three things to see. The stages below stay as the record and the list of leftovers.
-
-1. **The city that learned**: today's 3D city.
-2. **Which language fills the city?** Cars driven by Go, Blood and JavaScript in one huge city.
-3. **Watch a car think**: the route search spreads through the streets like light.
+The project is public as code. It is not hosted anywhere, and that is not planned. So the showcase is the README, its pictures and videos, and an easy start on your own computer.
 
 | Step | What | Done when |
 |---|---|---|
-| 1. No server | [B] Replace the slow power function. [B][F] Run the Go simulation inside the page. | The whole app works without a server and holds 60 fps; the traffic is the same as before |
-| 2. Languages, plain test | One city, cars of Go and Blood mixed. Each language gets the same thinking time and adds cars until it is used up. | We know whether the difference is still clearly visible when cars and city exchange data. **If not, stop here** |
-| 3. Languages, for real | A huge city from above, one colour per language, JavaScript added, then Rust. A second mode for fun: a slow language reacts late. | A screenshot explains the result without text |
+| 1. Faster driving (done, on the branch `faster-driving`) | [B] Replace the slow power function. | A step takes clearly less time and all tests pass |
+| 2. Languages, plain test (done: 4.3 to 4.7 times as many cars for Blood) | One huge city, cars driven by Go and Blood mixed. Each language gets the same thinking time and adds cars until it is used up. | We know whether the difference is clearly visible. **If not, stop here** |
+| 3. Languages, for real | A beautiful version with one colour per language, JavaScript added, then Rust. A second mode for fun: a slow language reacts late. | A screenshot explains the result without text |
 | 4. More life | [B] Cars pull aside for ambulances. [B][F] Rain: longer braking, wet reflections. [B][F] Rush hour. [B][F] The visible route search, A\* against Dijkstra. | Each one can be seen within 10 seconds |
-| 5. Show it | Start page with the three things, a 30-second tour, a public link, a short video, posts. | A stranger understands it without help |
+| 5. Show it | New README pictures and moving clips, one command to start everything, a short video, posts. | A stranger understands it from the README alone |
 
-Steps 1 and 2 can swap places. Step 5 can also come right after step 1 or 3: every step leaves something worth showing.
-
-**Not planned:** the full simulation in other languages, because every feature would have to be built once per language. **Parked:** city editor, scenario files,
-one-way streets and roundabouts, zoning, pedestrians on crosswalks, sound, and more training of the lights.
+**Not planned:** hosting; the 3D city without a server, which only made sense for a public link; the full simulation in other languages, because every feature would have to be built once per language.
+**Parked:** city editor, scenario files, one-way streets and roundabouts, zoning, pedestrians on crosswalks, sound, and more training of the lights.
 
 ---
 
@@ -120,10 +114,10 @@ Comes before the algorithm picker in Stages 2 and 3.
 - [x] [B] Tested: telling lights what their neighbours send. No gain in six trainings, so it stays out. A fourth final test, in the new traffic, passed.
 - [x] [B][F] Learned lights in the app: a Smart lights switch, and Compare to see them next to the timer.
 - [x] [B][F] A map of which streets gained and lost in a comparison.
-- [ ] [B][F] A public deployment.
+- A public deployment: not planned, the code is public instead.
 
 **Done when:** on unseen seeds, learned lights are measured against a tuned timer
-and max-pressure, and anyone can open the comparison.
+and max-pressure, and anyone can run the comparison.
 
 ## Stage 5 — Heterogeneous vehicles
 
