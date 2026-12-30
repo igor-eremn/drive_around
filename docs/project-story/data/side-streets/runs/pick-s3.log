@@ -1,0 +1,11 @@
+start: average wait 132 s, saved to runs/pick-s3.json
+round 25 of 250, 20s: average wait 120 s, error 0.0034, random 81%, saved
+round 50 of 250, 33s: average wait 121 s, error 0.0020, random 61%
+round 75 of 250, 46s: average wait 119 s, error 0.0021, random 41%, saved
+round 100 of 250, 59s: average wait 117 s, error 0.0022, random 21%, saved
+round 125 of 250, 1m13s: average wait 120 s, error 0.0016, random 2%
+round 150 of 250, 1m26s: average wait 123 s, error 0.0014, random 2%
+round 175 of 250, 1m39s: average wait 124 s, error 0.0016, random 2%
+round 200 of 250, 1m53s: average wait 127 s, error 0.0016, random 2%
+round 225 of 250, 2m6s: average wait 125 s, error 0.0015, random 2%
+round 250 of 250, 2m19s: average wait 125 s, error 0.0017, random 2%

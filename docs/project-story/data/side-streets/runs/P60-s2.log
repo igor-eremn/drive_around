@@ -1,0 +1,11 @@
+start: average wait 155 s, saved to runs/P60-s2.json
+round 25 of 250, 20s: average wait 116 s, error 0.0064, random 81%, saved
+round 50 of 250, 34s: average wait 119 s, error 0.0048, random 61%
+round 75 of 250, 48s: average wait 114 s, error 0.0057, random 41%, saved
+round 100 of 250, 1m1s: average wait 115 s, error 0.0042, random 21%
+round 125 of 250, 1m15s: average wait 116 s, error 0.0033, random 2%
+round 150 of 250, 1m29s: average wait 117 s, error 0.0020, random 2%
+round 175 of 250, 1m43s: average wait 123 s, error 0.0024, random 2%
+round 200 of 250, 1m57s: average wait 121 s, error 0.0031, random 2%
+round 225 of 250, 2m11s: average wait 121 s, error 0.0030, random 2%
+round 250 of 250, 2m24s: average wait 123 s, error 0.0022, random 2%

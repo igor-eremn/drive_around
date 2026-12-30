@@ -343,6 +343,21 @@ measurement had the answer, but only as a table in a file. Now the app shows it:
 | Grey under 3 cars or a tenth | In the ten measured cities, smaller differences were mostly chance | In the first check 13 better, 10 worse, 3 the same; ten cities had given 13 and 10 |
 | The camera flies out to the whole city | The answer is about the city, not one corner | The pattern is visible at a glance |
 
+**Training for the side streets (Igor's go).** The map showed ten streets losing with 2,000 cars. Making the single longest wait more expensive had
+already failed, so two other ideas were tried: pick the best network by the side streets too, and let every car count more the longer it stands.
+The rule was written down before the training: a quarter fewer extra cars on those streets, at most 2% more average wait, no longer worst wait.
+
+| 2,000 cars, 12 new cities, three trainings each | Extra cars on the ten streets | Average wait | Worst wait | Passed |
+|---|---|---|---|---|
+| As it is | 123 | 175.6 s | 1,152 s | |
+| Only picked differently | 113 | 176.3 s | 1,154 s | No |
+| A car counts double after 60 s | **85** | **175.2 s** | **1,119 s** | **Yes** |
+| A car counts double after 20 s | 73 | 180.5 s | 1,102 s | No, 2.8% more average wait |
+
+The lesson: counting only the unluckiest car hardly changes anything, counting the patience of every car does. The waiting doesn't disappear, though. It is
+shared more fairly: 37 fewer cars stand on the ten streets, 35 more elsewhere. For the first time the worst wait with 2,000 cars is also below the
+timer's (1,133 s) in these cities. It isn't in the app: that needs a final test on new cities. Data: [data/side-streets](data/side-streets/).
+
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it. The second tells the whole
 story up to the final test, as a presentation about the project, without naming anyone (Igor).
@@ -382,6 +397,6 @@ story up to the final test, as a presentation about the project, without naming 
 
 ## Still open
 
-- Can the worst wait get shorter without losing the average?
+- Can the worst wait get shorter without losing the average? (Yes in the side streets training; a final test is still to come.)
 - Why does longer training still get worse?
 - Where to host the public version?

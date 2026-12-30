@@ -1,0 +1,11 @@
+start: average wait 155 s, saved to runs/P20-s2.json
+round 25 of 250, 20s: average wait 117 s, error 0.0185, random 81%, saved
+round 50 of 250, 34s: average wait 115 s, error 0.0153, random 61%, saved
+round 75 of 250, 47s: average wait 114 s, error 0.0176, random 41%, saved
+round 100 of 250, 1m1s: average wait 114 s, error 0.0112, random 21%, saved
+round 125 of 250, 1m14s: average wait 127 s, error 0.0081, random 2%
+round 150 of 250, 1m28s: average wait 127 s, error 0.0049, random 2%
+round 175 of 250, 1m42s: average wait 130 s, error 0.0060, random 2%
+round 200 of 250, 1m56s: average wait 130 s, error 0.0084, random 2%
+round 225 of 250, 2m10s: average wait 130 s, error 0.0075, random 2%
+round 250 of 250, 2m23s: average wait 128 s, error 0.0056, random 2%

@@ -1,0 +1,138 @@
+diff -ruN -x train-side -x compare-side -x runs -x *.json -x *.py -x *.sh -x *.txt base/cmd/side/main.go side/cmd/side/main.go
+--- base/cmd/side/main.go	1969-12-31 16:00:00
++++ side/cmd/side/main.go	2026-12-29 23:53:44
+@@ -0,0 +1,52 @@
++// Command side compares networks on the side streets. One JSON line per run.
++package main
++
++import (
++	"encoding/json"
++	"log"
++	"os"
++	"sync"
++
++	"backend/internal/city"
++	"backend/internal/learn"
++	"backend/internal/sim"
++)
++
++func main() {
++	world := city.Build()
++	greens := map[int]float64{300: 10, 1000: 15, 1500: 15, 2000: 12}
++	out := json.NewEncoder(os.Stdout)
++	var mu sync.Mutex
++	var wg sync.WaitGroup
++	room := make(chan struct{}, 8)
++	for _, path := range append([]string{"timer"}, os.Args[1:]...) {
++		var net *learn.Network
++		if path != "timer" {
++			var err error
++			if net, err = learn.Load(path); err != nil {
++				log.Fatal(err)
++			}
++		}
++		for cars, green := range greens {
++			for seed := uint64(51); seed <= 62; seed++ {
++				wg.Go(func() {
++					room <- struct{}{}
++					defer func() { <-room }()
++					s := sim.New(world, cars, seed)
++					if net == nil {
++						s.SetController(sim.Timer{Green: green})
++					} else {
++						s.SetController(sim.Learned{Net: net})
++					}
++					r, side, rest := s.MeasureSide()
++					mu.Lock()
++					defer mu.Unlock()
++					if err := out.Encode(map[string]any{"who": path, "cars": cars, "seed": seed, "wait": r.AvgWait, "worst": r.MaxWait, "trips": r.Trips, "side": side, "rest": rest}); err != nil {
++						log.Fatal(err)
++					}
++				})
++			}
++		}
++	}
++	wg.Wait()
++}
+diff -ruN -x train-side -x compare-side -x runs -x *.json -x *.py -x *.sh -x *.txt base/cmd/train/main.go side/cmd/train/main.go
+--- base/cmd/train/main.go	2026-12-29 23:51:07
++++ side/cmd/train/main.go	2026-12-29 23:53:44
+@@ -8,6 +8,7 @@
+ 	"fmt"
+ 	"log"
+ 	"math/rand/v2"
++	"os"
+ 	"runtime"
+ 	"sync"
+ 	"time"
+@@ -133,7 +134,11 @@
+ 			defer func() { <-limit }()
+ 			s := sim.New(world, checkCars[i%len(checkCars)], checkSeeds[i/len(checkCars)])
+ 			s.SetController(sim.Learned{Net: net})
+-			waits[i] = s.Measure(5, 20).AvgWait
++			r, side, _ := s.MeasureSide()
++			waits[i] = r.AvgWait
++			if os.Getenv("SIDE") != "" {
++				waits[i] += side / 10 // the exchange rate of the rule: 32 cars for 3.5 s
++			}
+ 		})
+ 	}
+ 	wg.Wait()
+diff -ruN -x train-side -x compare-side -x runs -x *.json -x *.py -x *.sh -x *.txt base/internal/sim/learned.go side/internal/sim/learned.go
+--- base/internal/sim/learned.go	2026-12-29 23:51:07
++++ side/internal/sim/learned.go	2026-12-29 23:53:54
+@@ -1,7 +1,15 @@
+ package sim
+ 
+-import "backend/internal/learn"
++import (
++	"os"
++	"strconv"
+ 
++	"backend/internal/learn"
++)
++
++// PATIENCE: seconds of standing that make a car count double. Unset: every car counts once.
++var sideWeight, _ = strconv.ParseFloat(os.Getenv("PATIENCE"), 64)
++
+ // The two choices of a light, as the network numbers them.
+ const (
+ 	keepGreen = iota
+@@ -130,7 +138,11 @@
+ 	for phase := range phases {
+ 		s.approaches(node, phase, func(lane int) {
+ 			s.nearJunction(lane, func(c *car) {
+-				slowed += max(0, 1-c.v/(s.city.Lanes[lane].Speed*c.pace))
++				weight := 1.0
++				if sideWeight > 0 {
++					weight += c.held / sideWeight
++				}
++				slowed += weight * max(0, 1-c.v/(s.city.Lanes[lane].Speed*c.pace))
+ 				longest = max(longest, c.held)
+ 			})
+ 		})
+diff -ruN -x train-side -x compare-side -x runs -x *.json -x *.py -x *.sh -x *.txt base/internal/sim/side.go side/internal/sim/side.go
+--- base/internal/sim/side.go	1969-12-31 16:00:00
++++ side/internal/sim/side.go	2026-12-29 23:53:44
+@@ -0,0 +1,21 @@
++package sim
++
++// SideStreets are the ten that got clearly worse with 2,000 cars in the street check.
++var SideStreets = map[string]bool{"Park Avenue": true, "Poplar Street": true, "Union Avenue": true, "Expressway exit": true, "Quay Street": true,
++	"Riverline Expressway": true, "Linden Street": true, "Museum Street": true, "Orchard Street": true, "Foundry Street": true}
++
++// MeasureSide is Measure(5, 20), and the cars standing on average on the side streets and on the others.
++func (s *Sim) MeasureSide() (r Result, side, rest float64) {
++	s.Advance(steps(300))
++	before := s.Stats().Stood
++	r = s.Measure(0, 20)
++	for i, stood := range s.Stats().Stood {
++		cars := float64(stood-before[i]) / 1200
++		if SideStreets[s.city.Roads[s.city.Links[i].Road].Name] {
++			side += cars
++		} else {
++			rest += cars
++		}
++	}
++	return r, side, rest
++}

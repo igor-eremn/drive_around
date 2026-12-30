@@ -32,6 +32,7 @@ measured, open for anyone to try, and simple enough that Igor can explain every 
 | 4e. The final test, once | Done |
 | 5. Show them in the app | Done: a Smart lights switch, and Compare |
 | The number of lanes for the network | Done, passed a second final test, and in the app |
+| Fewer cars waiting on side streets | [Trained, passed its rule](project-story/data/side-streets/); needs a final test before it goes in the app |
 | 6. Put it online, and write up the results | Not started; hosting is undecided |
 
 [DOCUMENTATION.md](../DOCUMENTATION.md#traffic-light-controllers-signalgo) explains how steps 1 to 3 work.
