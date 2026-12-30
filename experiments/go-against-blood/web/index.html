@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Go against Blood in your browser</title>
+<style>
+  body { font: 18px/1.5 system-ui; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; background: #141720; color: #f2f4f8 }
+  button { font: inherit; padding: .5rem 1rem; cursor: pointer }
+  table { width: 100%; margin-top: 1.5rem; border-collapse: collapse; font-variant-numeric: tabular-nums }
+  th, td { text-align: right; padding: .5rem 0; border-bottom: 1px solid #3a4256 }
+</style>
+<h1>Go against Blood</h1>
+<p>The same traffic simulation in two languages, running in this page. Both must end with exactly the same traffic.</p>
+<button id="start">Start the race</button>
+<p id="status" role="status"></p>
+<table>
+  <thead><tr><th>Cars<th>Go, per step<th>Blood, per step<th>Blood is</thead>
+  <tbody id="rows"></tbody>
+</table>
+<script src="wasm_exec.js"></script>
+<script type="module">
+  import { load, race, SIZES } from "./race.js";
+  const start = document.getElementById("start"), status = document.getElementById("status"), rows = document.getElementById("rows");
+  const get = async (name) => {
+    const answer = await fetch(`${name}.wasm`);
+    if (!answer.ok) throw new Error(`${name}.wasm is missing, run build.sh first`);
+    return load(name, await answer.arrayBuffer());
+  };
+  start.onclick = async () => {
+    start.disabled = true;
+    rows.replaceChildren();
+    try {
+      const versions = { go: await get("go"), blood: await get("blood") };
+      for (const cars of SIZES) {
+        status.textContent = `Racing with ${cars.toLocaleString("en")} cars. The page may stutter.`;
+        await new Promise((done) => setTimeout(done, 50));
+        const { go, blood } = await race(versions, cars);
+        const row = rows.insertRow();
+        for (const text of [cars.toLocaleString("en"), `${go.toFixed(3)} ms`, `${blood.toFixed(3)} ms`, `${(go / blood).toFixed(1)}× as fast`]) row.insertCell().textContent = text;
+      }
+      status.textContent = "Done. The traffic was identical every time.";
+    } catch (error) {
+      status.textContent = `The race stopped: ${error.message}`;
+    }
+    start.disabled = false;
+  };
+</script>
+</html>

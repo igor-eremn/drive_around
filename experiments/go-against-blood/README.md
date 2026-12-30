@@ -17,7 +17,7 @@ Cars average 14 to 15 km/h, like in the app with 2,000 cars.
 
 **Both programs must end with exactly the same traffic**, down to the last bit of every position and speed. The script stops if they don't.
 
-## Result
+## Result as normal programs
 
 30 December 2026, Go 1.25.4 and Blood 0.0.28, Apple M1 Max, on the charger. Time for one step of 0.1 seconds, median of 5 runs, taking turns:
 
@@ -36,9 +36,36 @@ Cars average 14 to 15 km/h, like in the app with 2,000 cars.
 | 500,000 | 8 | 1.750 ms | 1.561 ms | 12% faster | 35 MB | 30 MB |
 | 1,000,000 | 8 | 3.613 ms | 3.418 ms | 6% faster | 63 MB | 58 MB |
 
-- **Blood is a little faster**, not many times faster. Differences of 2 to 4% may be noise.
+- **Blood is a little faster** here, not many times faster. With 2,000 cars it is practically a tie. Single runs vary by 10% and more, so use at least 5.
 - **The first Blood version was 1.7 times slower than Go.** Its `std.f64.min` and `max` use branches, which the processor guessed wrong. Two one-line functions fixed that.
 - **Go rounds here like Blood does**, which costs it about 1%.
 - **More cores matter far more than the language:** with a million cars, 8 cores are over 4 times faster in both.
 - **So does one slow function:** in the real app, `x*x*x*x` instead of `math.Pow(x, 4)` cut a step from 0.44 to 0.28 ms in a trial.
-- **Not tested:** the full simulation, building time, and WebAssembly.
+- **After a small edit**, checking takes Blood 40 ms and Go 90 ms. Building takes Blood 420 ms and Go 140 ms.
+- **The program file** is 0.4 MB in Blood and 2.4 MB in Go.
+
+## Result in the browser
+
+The same two programs compiled to WebAssembly, the format web pages run. One core, same computer and day, in a Chromium browser, median of 5 runs taking turns:
+
+| Cars | Go | Blood | Blood is |
+|---|---|---|---|
+| 2,000 | 0.139 ms | 0.016 ms | 8.6 times as fast |
+| 10,000 | 0.700 ms | 0.097 ms | 7.2 times as fast |
+| 50,000 | 3.597 ms | 0.499 ms | 7.2 times as fast |
+| 100,000 | 7.276 ms | 0.981 ms | 7.4 times as fast |
+
+- **Blood loses nothing in the browser; Go becomes about 7 times slower.** So this says as much about Go's WebAssembly as about Blood.
+- **The file to download** is 13 KB in Blood (6 KB compressed) and 1.7 MB in Go (0.5 MB compressed).
+- Node gives the same picture: 7.1 to 8.4 times as fast.
+- Blood may use the processor's vector instructions here, as it does by default.
+
+```bash
+brew install lld        # the linker Blood needs for this; brings LLVM, 1.6 GB
+sh web/build.sh
+node web/node.mjs       # or: python3 -m http.server 8099 -d web, then open localhost:8099
+```
+
+## Not tested
+
+The full simulation, other languages (Rust or C would show how much is Blood itself), TinyGo, and other browsers or computers.

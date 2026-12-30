@@ -464,6 +464,12 @@ Then the same small simulation was written in both languages. The traffic is ide
 ones it is 2 to 28% faster than Go. Eight cores instead of one, or one better formula in Go, bring more than the language. Everything is in
 [experiments/go-against-blood](../../experiments/go-against-blood/), on the branch `blood-race`.
 
+**Was it all hype? (Igor)** Igor asked whether something else would show Blood's efficiency better. The answer was the browser: compiled to WebAssembly, Blood is 7 to 9 times as fast as Go, with a file of
+13 KB instead of 1.7 MB and the same traffic. Go becomes about 7 times slower in that format, Blood doesn't. This would let the whole city run in a visitor's browser, without a server.
+
+**What is it for? (Igor)** Igor wondered whether a project that will never make money has a purpose, and suggested posts and more languages. The answer so far: it is a portfolio piece and a source of
+posts. Facts and drafts are in [posts.md](posts.md). More languages would use the small simulation, not a whole backend each. Not decided yet.
+
 **Its own repository? (Igor)** Igor suggested one for a Blood backend. Not yet: the two versions have to change together, and there is no Blood backend so far. If there is one, it gets its own.
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the

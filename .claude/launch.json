@@ -2,6 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     { "name": "backend", "runtimeExecutable": "sh", "runtimeArgs": ["-c", "cd backend && exec go run ."], "port": 8080 },
-    { "name": "frontend", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "frontend", "run", "dev"], "port": 5173 }
+    { "name": "frontend", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "frontend", "run", "dev"], "port": 5173 },
+    { "name": "blood-race", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "8099", "--bind", "127.0.0.1", "-d", "experiments/go-against-blood/web"], "port": 8099 }
   ]
 }

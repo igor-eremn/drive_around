@@ -208,6 +208,37 @@ fn advance_together(mut cars: [Car], mut lanes: [Lane], mut acc: [f64], width: u
     }
 }
 
+/// Also returns the junctions crossed and the sum of all speeds.
+fn checksum(cars: [Car]) -> (u64, u64, f64) {
+    let sum: u64 = 0
+    let moves: u64 = 0
+    let speed: f64 = 0.0
+    for c in cars {
+        sum = hash(sum ^ c.s.to_bits())
+        sum = hash(sum ^ c.v.to_bits() ^ c.lane.to_u64())
+        moves += c.moves.to_u64()
+        speed += c.v
+    }
+    (sum, moves, speed)
+}
+
+/// How many junctions wide the city is, for about 4 cars per lane.
+fn width_for(count: u64) -> u64 {
+    let width: u64 = 3
+    while width * width * 16 < count { width += 1 }
+    width
+}
+
+/// What a web page calls. Returns the checksum of the traffic.
+@export("simulate")
+pub fn simulate(count: u32, steps: u32) -> u64 {
+    let width = width_for(count.to_u64())
+    let (cars, lanes) = build(count.to_u64(), width)
+    let acc = Vec.filled<f64>(count.to_u64(), 0.0)
+    advance_alone(mut cars, mut lanes, mut acc, width, 0, steps.to_u64())
+    checksum(cars).0
+}
+
 /// Takes the number of cars, steps and cores, and prints the time per step in
 /// nanoseconds, the average speed, the junctions crossed and a checksum of all
 /// the traffic. BLOOD_THREADS must be the same number of cores.
@@ -217,8 +248,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
         let count = std.num.parse_u64(args[0])?
         let steps = std.num.parse_u64(args[1])?
         let workers = std.num.parse_u64(args[2])?
-        let width: u64 = 3
-        while width * width * 16 < count { width += 1 }
+        let width = width_for(count)
         let (cars, lanes) = build(count, width)
         let acc = Vec.filled<f64>(count, 0.0)
         let start: u64 = 0
@@ -234,15 +264,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
             advance_together(mut cars, mut lanes, mut acc, width, SETTLE, steps, workers)
             took = std.perf.now_ns() - start
         }
-        let sum: u64 = 0
-        let moves: u64 = 0
-        let speed: f64 = 0.0
-        for c in cars {
-            sum = hash(sum ^ c.s.to_bits())
-            sum = hash(sum ^ c.v.to_bits() ^ c.lane.to_u64())
-            moves += c.moves.to_u64()
-            speed += c.v
-        }
+        let (sum, moves, speed) = checksum(cars)
         let average = (speed / count.to_f64() * 3.6).to_u64()
         std.sys.Stdio.write_out("${took / steps} $average $moves $sum\n")?
     }
