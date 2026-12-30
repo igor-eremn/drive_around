@@ -358,6 +358,17 @@ The lesson: counting only the unluckiest car hardly changes anything, counting t
 shared more fairly: 37 fewer cars stand on the ten streets, 35 more elsewhere. For the first time the worst wait with 2,000 cars is also below the
 timer's (1,133 s) in these cities. It isn't in the app: that needs a final test on new cities. Data: [data/side-streets](data/side-streets/).
 
+**The third final test (Igor's go), 30 December.** The same three conditions, written down and pushed before the test, then ten new cities, once.
+
+| 2,000 cars | Timer | In the app | Patient network | Condition |
+|---|---|---|---|---|
+| Extra cars on the ten side streets | | 132 | **83** | A quarter fewer: passed, 37% |
+| Average wait | 227.3 s | 173.7 s | 175.6 s | At most 2% longer: passed, 1.1% |
+| Worst wait | 1,122 s | 1,169 s | **1,133 s** | Not longer: passed |
+
+With 1,000 and 1,500 cars the average wait was even slightly shorter, within chance. The worst wait stays above the timer's by 12 s, so that
+old goal is still just missed. Data: [data/final-test-side](data/final-test-side/).
+
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it. The second tells the whole
 story up to the final test, as a presentation about the project, without naming anyone (Igor).
@@ -397,6 +408,6 @@ story up to the final test, as a presentation about the project, without naming 
 
 ## Still open
 
-- Can the worst wait get shorter without losing the average? (Yes in the side streets training; a final test is still to come.)
+- Can the worst wait get shorter without losing the average? (Shorter, yes, but in the third final test still 12 s above the timer with 2,000 cars.)
 - Why does longer training still get worse?
 - Where to host the public version?

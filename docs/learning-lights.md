@@ -32,7 +32,7 @@ measured, open for anyone to try, and simple enough that Igor can explain every 
 | 4e. The final test, once | Done |
 | 5. Show them in the app | Done: a Smart lights switch, and Compare |
 | The number of lanes for the network | Done, passed a second final test, and in the app |
-| Fewer cars waiting on side streets | [Trained, passed its rule](project-story/data/side-streets/); needs a final test before it goes in the app |
+| Fewer cars waiting on side streets | [Trained](project-story/data/side-streets/), and [passed a third final test](project-story/data/final-test-side/); not in the app yet |
 | 6. Put it online, and write up the results | Not started; hosting is undecided |
 
 [DOCUMENTATION.md](../DOCUMENTATION.md#traffic-light-controllers-signalgo) explains how steps 1 to 3 work.
@@ -252,4 +252,4 @@ take about 2.5 minutes with nearly every core busy. It will probably take severa
 2. The next step is step 6: put it online. The app uses a copy of
    [best-network.json](project-story/data/best-network.json), in `backend/internal/learn/trained.json`.
 3. Train with `cd backend && go run ./cmd/train`, at least three times per idea, and choose on training seeds only.
-4. The test seeds 101 to 110 and 201 to 210 are used up. A new network needs new test seeds.
+4. The test seeds 101 to 110, 201 to 210 and 301 to 310 are used up. A new network needs new test seeds.

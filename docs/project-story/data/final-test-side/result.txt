@@ -1,0 +1,29 @@
+160 runs
+== wait
+    300 timer    37.67  pressure    14.07  in-the-app    13.65  network    13.66  new-app +0.02 ±0.21 (+0.12%), lower in 5/10
+   1000 timer   117.29  pressure    91.68  in-the-app    76.34  network    74.97  new-app -1.37 ±1.86 (-1.80%), lower in 6/10
+   1500 timer   174.51  pressure   143.98  in-the-app   127.79  network   126.69  new-app -1.11 ±1.84 (-0.87%), lower in 5/10
+   2000 timer   227.29  pressure   191.32  in-the-app   173.66  network   175.64  new-app +1.98 ±2.34 (+1.14%), lower in 3/10
+== worst
+    300 timer   183.54  pressure   143.85  in-the-app   120.18  network   122.87  new-app +2.69 ±18.56 (+2.24%), lower in 4/10
+   1000 timer   790.03  pressure   831.15  in-the-app   586.52  network   615.51  new-app +28.99 ±78.62 (+4.94%), lower in 4/10
+   1500 timer  1023.35  pressure  1095.10  in-the-app  1043.69  network   958.43  new-app -85.26 ±60.74 (-8.17%), lower in 7/10
+   2000 timer  1121.54  pressure  1130.62  in-the-app  1168.69  network  1133.07  new-app -35.62 ±37.81 (-3.05%), lower in 8/10
+== trips
+    300 timer  1389.50  pressure  1690.50  in-the-app  1699.70  network  1703.60  new-app +3.90 ±8.24 (+0.23%), lower in 3/10
+   1000 timer  3135.20  pressure  3487.50  in-the-app  3838.50  network  3884.20  new-app +45.70 ±47.03 (+1.19%), lower in 3/10
+   1500 timer  3657.50  pressure  4035.90  in-the-app  4446.10  network  4509.10  new-app +63.00 ±36.11 (+1.42%), lower in 1/10
+   2000 timer  3907.40  pressure  4426.90  in-the-app  4820.70  network  4842.50  new-app +21.80 ±52.89 (+0.45%), lower in 4/10
+== side
+    300 timer    12.96  pressure     6.61  in-the-app     7.66  network     6.71  new-app -0.95 ±0.28 (-12.37%), lower in 10/10
+   1000 timer    71.72  pressure    94.51  in-the-app    91.05  network    77.97  new-app -13.07 ±1.99 (-14.36%), lower in 10/10
+   1500 timer   157.41  pressure   217.84  in-the-app   225.47  network   192.50  new-app -32.97 ±7.23 (-14.62%), lower in 10/10
+   2000 timer   254.59  pressure   368.73  in-the-app   386.34  network   337.67  new-app -48.67 ±9.47 (-12.60%), lower in 10/10
+== rest
+    300 timer    30.98  pressure    13.54  in-the-app    12.10  network    13.16  new-app +1.06 ±0.28 (+8.72%), lower in 0/10
+   1000 timer   258.66  pressure   191.03  in-the-app   163.04  network   173.25  new-app +10.21 ±4.70 (+6.26%), lower in 1/10
+   1500 timer   456.03  pressure   328.20  in-the-app   294.67  network   328.55  new-app +33.88 ±7.11 (+11.50%), lower in 0/10
+   2000 timer   665.28  pressure   467.43  in-the-app   416.13  network   482.11  new-app +65.98 ±12.93 (+15.86%), lower in 0/10
+1. extra cars 131.7 -> 83.1 (-36.9%): True
+2. average wait at most 2% longer: {300: True, 1000: True, 1500: True, 2000: True}
+3. worst wait not longer: True
