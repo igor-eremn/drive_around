@@ -372,6 +372,32 @@ old goal is still just missed. Data: [data/final-test-side](data/final-test-side
 It went into the app the same day (Igor). Measured again in the ten cities of the street check, with 2,000 cars, 14 of 25 streets clearly gain and 8 lose; it was
 13 and 10. With 1,000 cars it is 17 and 2, and it was 14 and 5. Foundry Street has 14 extra cars, not 28.
 
+**"Outrageous routes" (Igor), 30 December.** With *Drivers who avoid jams* at 0%, Igor saw drivers circle around a block. That made the whole simulation
+doubtful (Igor), so it came first. Measured with 2,000 cars: 4.2% of the trips drove a block twice, the worst one 32 times. Navigation had little to do with it:
+drivers missed the lane for their turn, took the exit they stood at, and tried again.
+
+| Tried | Trips that repeat a block, 0% navigation | |
+|---|---|---|
+| As it was | 4.2% | |
+| Take the exit that is best for the goal, and let others in | 3.0% | Kept |
+| Also wait 5 seconds to be let in | 1.0% | Kept |
+| Also don't plan to come back to the street just given up | **0.3%** | Kept |
+
+One step went wrong first. Drivers in a standing queue also made room, and with that whole lanes stood still for up to eight minutes. An old test caught it.
+Now only drivers who still roll make room.
+
+**The shaking car (Igor).** Three causes, each small: the clock of the playback sped up and slowed down by 7% with every message, cars moved in straight pieces on a
+4 cm grid, and the camera followed with its own delay. Now the clock is averaged, cars move along curves, positions are exact, and the camera is tied to the car.
+
+**Crashes and rescuers (Igor).** Now and then a driver hits the car in front, and the wreck blocks its lane until an ambulance or a police car has been there.
+Every light on its way turns green for it. In a test hour, help came after 82 seconds on average. While two cities are compared there are no random crashes, so
+luck can't decide which lights look better.
+
+**New traffic, new measurement.** Better drivers make other traffic, so the old results no longer count. On six training cities with 2,000 cars the network in the
+app still beats the timer, 181 to 232 seconds, but its worst wait is longer. It is trained again, in two versions, three trainings each. *Neighbours* also tells
+each light how many cars the lights around it are sending its way, and how many they hold back. The rule, written before the runs, on cities 81 to 92: neighbours
+only go into the app if the average wait is at least 2% shorter with 1,500 and with 2,000 cars, and the worst wait is not longer.
+
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it. The second tells the whole
 story up to the final test, as a presentation about the project, without naming anyone (Igor).
