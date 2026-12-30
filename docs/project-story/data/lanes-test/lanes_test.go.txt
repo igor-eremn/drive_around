@@ -83,7 +83,7 @@ func TestLanes(t *testing.T) {
 				defer func() { <-room }()
 				s := New(world, cars, uint64(seed))
 				s.control = learned
-				run(s, 600)
+				run(s, 10)
 				random := source{uint64(seed)}
 				var lines, results strings.Builder
 				for second := range minutes * 60 {

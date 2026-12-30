@@ -7,5 +7,7 @@ after 10 to settle. Nothing was trained, and the final test's seeds weren't used
 - `full-tried.csv`: 1,080 of its choices with at least 3 cars standing at red. Each was made both ways in copies of the city. `soon_*` is the
   cost over the next 40 s the way the network learned it, `local_*` the seconds cars stood at the junction, `city_*` in the whole city.
 - `lanes_test.go.txt`: the test. Copy it to `internal/sim/lanes_test.go`, then
-  `SEEDS=6 MINUTES=10 SAMPLES=1 OUT=$PWD/full go test ./internal/sim -run TestLanes -timeout 60m` (about 12 minutes on 9 cores).
+  `SEEDS=6 MINUTES=10 SAMPLES=1 OUT=$PWD/full go test ./internal/sim -run TestLanes -timeout 60m` (under a minute on 9 cores).
+- Corrected the same evening: the first version warmed the cities up for 10 hours instead of 10 minutes, because a helper counts in minutes.
+  These files are the repeat. The answer stayed the same; the first files are in git at `24d3855`.
 - `result.txt`: the output of `gunzip -k full-choices.csv.gz && python3 lanes.py full`. ± is the 95% range, with the 18 runs as units.

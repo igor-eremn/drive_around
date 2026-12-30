@@ -278,13 +278,13 @@ The numbers are the gain from changing, in seconds a car stands, sooner counting
 
 | The street waiting at red is | Network expected | Really | Its choice was right |
 |---|---|---|---|
-| wider than the green one | -12.4 | **+2.1** | 44% |
-| as wide | -10.7 | -6.7 | 64% |
-| narrower | -16.4 | -22.9 | 79% |
+| wider than the green one | -14.2 | **+0.7** | 45% |
+| as wide | -9.9 | -6.4 | 69% |
+| narrower | -14.3 | -19.4 | 78% |
 
 The network expects about the same everywhere, because it only sees how full a street is per lane. In truth a full wide street
-holds more cars. Every extra lane at red hides about 5 of these seconds (4.4 to 5.8), with everything the network does see held equal.
-On wide streets its choice is worse than a coin toss. How much the city would gain from telling it the number of lanes isn't known:
+holds more cars. Every extra lane at red hides about 5 of these seconds (4.7 to 5.8), with everything the network does see held equal.
+On wide streets its choice is no better than a coin toss. (The first run of this check warmed the cities up for hours instead of minutes. It was repeated; the answer stayed.) How much the city would gain from telling it the number of lanes isn't known:
 that needs new training. Data: [data/lanes-test](data/lanes-test/).
 
 **Telling the network the number of lanes (Igor's go).** Three networks were trained again, with only that number added. All three were
@@ -317,6 +317,12 @@ Data and rule: [data/final-test-lanes](data/final-test-lanes/).
 
 **Into the app (Igor's go).** The new network replaced the old one. The program now sees 25 numbers per light and has 898 weights. Eight runs of the
 final test, repeated with the program itself, gave exactly the same results.
+
+**"Some places have more traffic" (Igor).** Igor saw it in the app and doubted the whole day's work. Both are worth an answer, so every street was
+measured in 10 cities, with the timer and with the learned lights. With 2,000 cars, 13 of 25 streets clearly got better and 10 clearly got worse. In total
+926 cars stood with the timer and 808 with the learned lights, and 24% more trips finished. Grand Boulevard alone went from 253 standing cars to 134;
+Foundry Street, a side street, from 24 to 52. The lights take green from small streets to free the big one. The app shows that badly.
+Data: [data/street-test](data/street-test/).
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it. The second tells the whole

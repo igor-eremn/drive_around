@@ -1,0 +1,36 @@
+package sim
+import ("fmt";"math";"sort";"sync";"testing";"backend/internal/city";"backend/internal/learn")
+// Standing cars per street (road name), averaged over 20 minutes, timer against learned, 10 paired cities.
+func TestStreets(t *testing.T) {
+	w := city.Build()
+	for _, cars := range []int{1000, 2000} {
+		timer := Timer{Green: 15}; if cars == 2000 { timer = DefaultTimer }
+		const n = 10
+		var stand [2][n]map[string]float64
+		var trips, driving [2][n]float64
+		var spots [2][n]int
+		var wg sync.WaitGroup
+		room := make(chan bool, 8)
+		for k, c := range []Controller{timer, Learned{learn.Trained()}} { for i := range n { wg.Go(func() {
+			room <- true; defer func() { <-room }()
+			s := New(w, cars, uint64(31+i)); s.control = c; run(s, 5); before := s.trips
+			m := map[string]float64{}
+			for range 120 { run(s, 1.0/6); for _, x := range s.cars { if x.state == Driving { driving[k][i] += 1.0/120; if x.held > 0 && s.city.Lanes[x.lane].Link >= 0 { m[s.streetName(x.lane)] += 1.0/120 } } } }
+			stand[k][i] = m; trips[k][i] = float64(s.trips-before); _ = spots
+		}) } }
+		wg.Wait()
+		names := map[string]bool{}
+		for k := range 2 { for i := range n { for x := range stand[k][i] { names[x] = true } } }
+		type row struct{ name string; a, b, d, h float64; worse int }
+		var rows []row; var A, B float64
+		for x := range names { r := row{name: x}; var ds []float64
+			for i := range n { a, b := stand[0][i][x], stand[1][i][x]; r.a += a/n; r.b += b/n; ds = append(ds, b-a); if b > a { r.worse++ } }
+			r.d = r.b-r.a; v := 0.0; for _, d := range ds { v += (d-r.d)*(d-r.d) }; r.h = 2.262*math.Sqrt(v/(n-1)/n); rows = append(rows, r); A += r.a; B += r.b }
+		sort.Slice(rows, func(i, j int) bool { return rows[i].d < rows[j].d })
+		better, worse := 0, 0
+		for _, r := range rows { if r.d+r.h < 0 { better++ } else if r.d-r.h > 0 { worse++ } }
+		avg := func(x [n]float64) (m float64) { for _, v := range x { m += v/n }; return }
+		fmt.Printf("== %d cars: standing %.0f -> %.0f, driving %.0f -> %.0f, trips %.0f -> %.0f; streets %d: clearly better %d, clearly worse %d\n", cars, A, B, avg(driving[0]), avg(driving[1]), avg(trips[0]), avg(trips[1]), len(rows), better, worse)
+		for _, r := range rows { fmt.Printf("  %-22s %6.1f -> %6.1f  %+6.1f ±%.1f  worse in %d/10\n", r.name, r.a, r.b, r.d, r.h, r.worse) }
+	}
+}
