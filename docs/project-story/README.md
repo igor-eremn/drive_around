@@ -152,7 +152,18 @@ A plain rule for both obvious cases (cars on one street only: that street gets g
 | 1,500 | 144.3 s | **133.3 s** | 133.4 s |
 | 2,000 | 193.8 s | **188.6 s** | 188.7 s |
 
-The networks weren't trained with the rule yet. Whether to use it is open: it works, but it is a rule written by hand.
+**The rule goes in (Igor).** The lights no longer discover *everything* themselves, and we say so openly. In return, the
+network learns only from the hard choices, when both streets have cars or neither has. Three trainings with the rule built in:
+
+| Cars | Best timer | Max-pressure | Learned, with the rule | Shorter wait than max-pressure |
+|---|---|---|---|---|
+| 300 | 38 s | 14.8 s | 14.8 s | 8 of 12 runs |
+| 1,000 | 120 s | 95 s | **79 s** | 12 of 12 |
+| 1,500 | 175 s | 144 s | **132 s** | 12 of 12 |
+| 2,000 | 228 s | 194 s | **187 s** | 10 of 12 |
+
+Quiet streets went from the lights' weak spot to a draw with max-pressure, with nothing lost in heavy traffic. The three
+networks differ at 300 cars: 13.7, 16.6 and 14.1 s. The first was best on the check that picks the winner.
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it.
@@ -180,7 +191,8 @@ Mac's default voice wasn't good. The road sensor video is the first one made wit
 - **Videos:** [how it will learn](../learning-lights.mp4), [the first run](../first-training.mp4),
   [what went wrong](../training-progress.mp4), [road sensors](../road-sensors.mp4). Their sources are in [video-source](video-source/).
 - **Data of the copying test:** [data/copy-test](data/copy-test/).
-- **Data of the "is anyone there?" test and the plain rule:** [data/anyone-test](data/anyone-test/).
+- **Data of the "is anyone there?" test and the plain rule:** [data/anyone-test](data/anyone-test/),
+  and of training with the rule: [data/rule-test](data/rule-test/).
 - **Numbers:** every training curve so far is in [data/training-curves.json](data/training-curves.json). The best
   network of the first run is in [data/short-run-network.json](data/short-run-network.json), and the best one so far in
   [data/best-network.json](data/best-network.json). Everything from the sensor test is in [data/sensor-test](data/sensor-test/).
@@ -190,6 +202,7 @@ Mac's default voice wasn't good. The road sensor video is the first one made wit
 
 ## Still open
 
-- Should a plain rule handle the obvious cases, and does it help more if the network trains with it?
+- Does the result hold on the 10 locked test runs?
+- Is the road sensor worth a second try now?
 - Why does longer training still get worse?
 - Where to host the public version?

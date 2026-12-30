@@ -86,7 +86,7 @@ Comes before the algorithm picker in Stages 2 and 3.
 - [x] [B] First short training run: it learns, and beats both opponents on training traffic.
 - [x] [B] Longer runs, and a test of road sensors that see cars earlier. Counting slow driving as a cost helped a
   little and stayed; the sensors gave no reliable gain.
-- [ ] [B] Do better in light traffic, where max-pressure still wins.
+- [x] [B] Do better in light traffic: a rule for the obvious cases, and the network for the rest.
 - [ ] [B] Test the final network once on the unseen seeds.
 - [x] [B][F] Side-by-side view with live numbers (two futures).
 - [ ] [B][F] Learned lights as a "What if…" choice, then a public deployment.

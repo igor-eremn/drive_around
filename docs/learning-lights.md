@@ -1,7 +1,7 @@
 # Learning traffic lights: the plan
 
-Status on 29 December 2026: **the learned lights beat both opponents on training traffic, except in light
-traffic. The final test is still to come.** Training keeps every processor core busy and drains a laptop battery fast.
+Status on 29 December 2026: **on training traffic the learned lights beat both opponents with 1,000 to 2,000
+cars, and draw with max-pressure at 300. The final test is still to come.** Training keeps every processor core busy and drains a laptop battery fast.
 Start it plugged in.
 
 This is the current plan. The [first design](superpowers/specs/2026-12-23-learning-traffic-lights-design.md)
@@ -26,8 +26,8 @@ measured, open for anyone to try, and simple enough that Igor can explain every 
 | 4a. The network, the training program and their checks | Done |
 | 4b. First short training run | Done |
 | 4c. Longer runs, and the road sensor test | Done |
-| 4d. Do better in light traffic | In progress: a plain rule for obvious cases closes most of the gap; to be decided |
-| 4e. The final test, once | Not started |
+| 4d. Do better in light traffic | Done, with a rule for the obvious cases |
+| 4e. The final test, once | Next |
 | 5. Show them in the app as a "What if…" choice | Not started |
 | 6. Put it online, and write up the results | Not started; hosting is undecided |
 
@@ -115,8 +115,12 @@ in the same place: 18 s with 300 cars, with and without copying, against 15 s fo
 A yes/no input, "is anyone there?", didn't help either (18.0 s with it, 17.3 s without). So max-pressure took over in one
 kind of situation at a time, which showed that the networks lose time in the obvious cases, when only one street has cars.
 With a plain rule for those (that street gets green) and the same networks for the rest, 300 cars wait 15.8 s
-instead of 17.3, against 14.8 for max-pressure, and heavier traffic doesn't change. The rule isn't in the program yet. Details are in the
-[project story](project-story/README.md), and here is the [data](project-story/data/anyone-test/).
+instead of 17.3, against 14.8 for max-pressure, and heavier traffic doesn't change.
+
+**Trained with the rule built in**, the lights wait 14.8 s with 300 cars, 79 with 1,000, 132 with 1,500 and 187 with
+2,000 (mean of three trainings, training seeds 3 to 6). That is now in the program. Details are in the
+[project story](project-story/README.md), and here is the data [before](project-story/data/anyone-test/) and
+[after](project-story/data/rule-test/) training with it.
 
 ## Step 4: how the lights learn
 
@@ -138,7 +142,8 @@ For each of them:
 It also sees how long the current green has lasted. The streets that have green always come first in
 the list, so the network doesn't have to learn the same thing twice for both directions.
 
-**What it decides.** The same as every controller: once a second, keep or switch. The simulation still
+**What it decides.** The same as every controller: once a second, keep or switch. One case is a rule written by hand: if
+only one street has cars within 80 m, it gets green. The network decides all the rest, and learns only from that. The simulation still
 enforces the shortest and longest green, yellow and all red, so a badly trained network can be slow,
 but never unsafe.
 
@@ -152,10 +157,10 @@ expects keeping and switching to be.
 **The learning method.** Q-learning: the network predicts the future cost of each choice, sees what
 really happened, and corrects itself. Two standard additions keep it stable: it learns from a random
 mix of past moments, and compares itself with a copy that changes slowly. After a switch the next
-choice comes 10 seconds later, and the costs in between are added up.
+choice comes at least 10 seconds later, and the costs in between are added up.
 
 **Training.** A separate command, `cmd/train`. It practises on seeds from 1,000 up and is checked on seeds 1 and 2,
-never on the test seeds. Cities get 800 to 2,000 cars at random, so the network doesn't learn a single amount of traffic. It
+never on the test seeds. Cities get 300 to 2,000 cars at random, so the network doesn't learn a single amount of traffic. It
 saves the best network to a JSON file, which step 5 will build into the server. The server itself never trains.
 
 **In the code:**
@@ -176,8 +181,8 @@ saves the best network to a JSON file, which step 5 will build into the server. 
 
 The first three pass and run with the other tests.
 
-**Power and time.** The short run took about 0.3 s per round plus 6 to 7 s per check, so 600 rounds should
-take about 5 minutes with nearly every core busy. It will probably take several attempts with different settings.
+**Power and time.** The short run took about 0.3 s per round plus 6 to 7 s per check, so 250 rounds with 10 checks
+take about 2.5 minutes with nearly every core busy. It will probably take several attempts with different settings.
 
 ## Steps 5 and 6: showing it
 
@@ -201,7 +206,7 @@ take about 5 minutes with nearly every core busy. It will probably take several 
 ## To pick it up again
 
 1. Plug in the laptop.
-2. For light traffic: decide on the plain rule, and train with it. The best network so far is
+2. Run the final test, once: `go run ./cmd/bench -lights ../docs/project-story/data/best-network.json`. The best network so far is
    [best-network.json](project-story/data/best-network.json).
 3. Train with `cd backend && go run ./cmd/train`, at least three times per idea, and choose on training seeds only.
-4. When it is final, test it once: `go run ./cmd/bench -lights lights.json`.
+4. After the final test, nothing may be tuned on those seeds any more.

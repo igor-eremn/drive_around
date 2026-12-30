@@ -62,7 +62,7 @@ and it already beats a well-tuned timer:
 | 2,000 | 228 s | **192 s** |
 
 Averages over 10 random seeds. The app itself still runs on a timer. The learning network
-already waits less than both on training traffic with 1,000 to 2,000 cars, but max-pressure is still better with 300.
+already waits less than both on training traffic with 1,000 to 2,000 cars, and as little as max-pressure with 300.
 The final test is still to come.
 
 How it will work:
