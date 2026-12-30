@@ -108,6 +108,23 @@ brake early. So the sensor covers the whole street.
 can't avoid the stop. Only 5% of the time lost at red is lost with nobody near on the other street. With 300 cars it is
 51%. The idea is right for quiet streets, and there max-pressure still wins, 15 s against 19 s.
 
+**Copy max-pressure first (Igor's choice of three strategies).** For 40 rounds max-pressure drives and the network
+learns to choose the same. Then it goes on alone. Three trainings with copying, three without:
+
+| Cars | Max-pressure | Without copying | Copying first |
+|---|---|---|---|
+| 300 | **15 s** | 18 s | 18 s |
+| 1,000 | 95 s | **79 s** | 81 s |
+| 1,500 | 144 s | **133 s** | 133 s |
+| 2,000 | 194 s | 188 s | **187 s** |
+
+- **It learns the basics much faster:** max-pressure's level after 25 rounds, 15 to 25 seconds of training.
+- **It ends in the same place,** and longer training still gets worse. Not adopted.
+- **What it uncovered:** the copy agreed with max-pressure on 96% of "keep" moments, but only on about two in three "switch"
+  moments. The network is told *cars per lane*, so a single car on a three-lane street looks like almost nothing. One
+  of the networks lets such a car wait 10 to 20 s with nobody on the other street. Max-pressure counts cars: one against
+  zero, so it switches.
+
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it.
 
@@ -132,6 +149,7 @@ Mac's default voice wasn't good. The road sensor video is the first one made wit
 
 - **Videos:** [how it will learn](../learning-lights.mp4), [the first run](../first-training.mp4),
   [what went wrong](../training-progress.mp4), [road sensors](../road-sensors.mp4). Their sources are in [video-source](video-source/).
+- **Data of the copying test:** [data/copy-test](data/copy-test/).
 - **Numbers:** every training curve so far is in [data/training-curves.json](data/training-curves.json). The best
   network of the first run is in [data/short-run-network.json](data/short-run-network.json), and the best one so far in
   [data/best-network.json](data/best-network.json). Everything from the sensor test is in [data/sensor-test](data/sensor-test/).
@@ -141,6 +159,6 @@ Mac's default voice wasn't good. The road sensor video is the first one made wit
 
 ## Still open
 
-- How can the lights use what they see on quiet streets?
+- Does it help quiet streets if the network can see a single car clearly?
 - Why does longer training still get worse?
 - Where to host the public version?

@@ -1,0 +1,11 @@
+start: average wait 204 s, saved to runs/c40-s3.json
+round 25 of 250, 21s: average wait 112 s, error 0.0043, random 20%, same keep 97% switch 61%, saved
+round 50 of 250, 35s: average wait 103 s, error 0.0023, random 9%, same keep 98% switch 51%, saved
+round 75 of 250, 48s: average wait 108 s, error 0.0029, random 7%, same keep 98% switch 34%
+round 100 of 250, 1m3s: average wait 108 s, error 0.0045, random 4%, same keep 97% switch 64%
+round 125 of 250, 1m17s: average wait 103 s, error 0.0026, random 2%, same keep 98% switch 42%
+round 150 of 250, 1m31s: average wait 103 s, error 0.0026, random 2%, same keep 98% switch 32%, saved
+round 175 of 250, 1m45s: average wait 119 s, error 0.0033, random 2%, same keep 98% switch 42%
+round 200 of 250, 1m59s: average wait 117 s, error 0.0032, random 2%, same keep 97% switch 36%
+round 225 of 250, 2m12s: average wait 108 s, error 0.0033, random 2%, same keep 99% switch 19%
+round 250 of 250, 2m26s: average wait 112 s, error 0.0037, random 2%, same keep 94% switch 49%

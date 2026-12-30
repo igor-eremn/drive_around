@@ -1,0 +1,11 @@
+start: average wait 214 s, saved to runs/c0-s2.json
+round 25 of 250, 20s: average wait 108 s, error 0.0101, random 81%, same keep 100% switch 29%, saved
+round 50 of 250, 33s: average wait 106 s, error 0.0087, random 61%, same keep 100% switch 30%, saved
+round 75 of 250, 47s: average wait 106 s, error 0.0093, random 41%, same keep 99% switch 24%
+round 100 of 250, 1m0s: average wait 110 s, error 0.0066, random 21%, same keep 95% switch 34%
+round 125 of 250, 1m14s: average wait 107 s, error 0.0036, random 2%, same keep 97% switch 21%
+round 150 of 250, 1m28s: average wait 107 s, error 0.0024, random 2%, same keep 92% switch 53%
+round 175 of 250, 1m42s: average wait 105 s, error 0.0027, random 2%, same keep 98% switch 27%, saved
+round 200 of 250, 1m56s: average wait 105 s, error 0.0038, random 2%, same keep 95% switch 49%, saved
+round 225 of 250, 2m10s: average wait 110 s, error 0.0036, random 2%, same keep 95% switch 38%
+round 250 of 250, 2m23s: average wait 107 s, error 0.0020, random 2%, same keep 97% switch 44%

@@ -1,0 +1,270 @@
+diff -ruN -x event.go a/internal/learn/learner.go internal/learn/learner.go
+--- a/internal/learn/learner.go	2026-12-29 16:44:36
++++ internal/learn/learner.go	2026-12-29 19:06:41
+@@ -7,11 +7,12 @@
+ 
+ // Moment is one choice and what came of it.
+ type Moment struct {
+-	Seen   Input
+-	Choice int
+-	Cost   float64 // until the next choice
+-	Next   Input   // seen at the next choice
+-	Later  float64 // how much the cost after that still counts, 0 to 1
++	Seen                 Input
++	Choice               int
++	Cost                 float64 // until the next choice
++	Next                 Input   // seen at the next choice
++	Later                float64 // how much the cost after that still counts, 0 to 1
++	Teacher, NextTeacher int     // what max-pressure would choose, now and next
+ }
+ 
+ const (
+@@ -19,14 +20,37 @@
+ 	guidePace = 0.005 // how fast the guide follows the network
+ )
+ 
++// Lead is how much cheaper the teacher's choice must look.
++var Lead = 0.02
++
++// addPush adds a fixed push on one output.
++func (n *Network) addPush(in *Input, choice int, d float64, slope *Network) {
++	cells, _ := n.run(in)
++	at := Hidden*perCell + choice*perChoice
++	for j, v := range cells {
++		if v == 0 {
++			continue
++		}
++		slope[at+j] += d * v
++		back := d * n[at+j]
++		for i, x := range in {
++			slope[j*perCell+i] += back * x
++		}
++		slope[j*perCell+Inputs] += back
++	}
++	slope[at+Hidden] += d
++}
++
+ // Pace is how far one lesson moves the weights at first.
+ const Pace = 5e-4
+ 
+ // Learner improves a network with Q-learning: a choice costs what happened
+ // until the next one, plus what the best next choice is expected to cost.
+ type Learner struct {
+-	Net  *Network
+-	Pace float64 // lower it towards the end, so the network settles
++	Net   *Network
++	Pace  float64 // lower it towards the end, so the network settles
++	Copy  float64 // how strongly the teacher's choice must look cheaper; 0 is off
++	Judge bool    // judge the teacher's next choice, not the best one
+ 
+ 	// guide is a slow copy that judges the next choice. If the network judged
+ 	// itself, every lesson would move its own target.
+@@ -66,8 +90,19 @@
+ 	for range batch {
+ 		m := &l.memory[l.random.IntN(len(l.memory))]
+ 		after := l.guide.Costs(&m.Next)
+-		target := m.Cost + m.Later*min(after[0], after[1])
++		later := min(after[0], after[1])
++		if l.Judge {
++			later = after[m.NextTeacher]
++		}
++		target := m.Cost + m.Later*later
+ 		total += l.Net.addSlope(&m.Seen, m.Choice, target, &slope)
++		if l.Copy > 0 {
++			now := l.Net.Costs(&m.Seen)
++			if short := now[m.Teacher] + Lead - now[1-m.Teacher]; short > 0 {
++				l.Net.addPush(&m.Seen, m.Teacher, l.Copy, &slope)
++				l.Net.addPush(&m.Seen, 1-m.Teacher, -l.Copy, &slope)
++			}
++		}
+ 	}
+ 
+ 	const keepMean, keepSquare = 0.9, 0.999
+diff -ruN -x event.go a/internal/sim/learned.go internal/sim/learned.go
+--- a/internal/sim/learned.go	2026-12-29 18:55:03
++++ internal/sim/learned.go	2026-12-29 19:06:41
+@@ -109,6 +109,7 @@
+ 	Net     *learn.Network
+ 	Explore float64 // chance of a random choice
+ 	Save    func(learn.Moment)
++	Follow  bool // max-pressure drives, the network only watches
+ 
+ 	random source
+ 	open   map[int]*learn.Moment // choices whose cost is still counting, by junction
+@@ -120,15 +121,22 @@
+ 
+ func (st *Student) wantsSwitch(s *Sim, node int) bool {
+ 	seen := s.look(node)
++	teacher := keepGreen
++	if (MaxPressure{}).wantsSwitch(s, node) {
++		teacher = switchGreen
++	}
+ 	if m := st.open[node]; m != nil {
+-		m.Next = seen
++		m.Next, m.NextTeacher = seen, teacher
+ 		st.Save(*m)
+ 	}
+ 	choice := cheaper(st.Net.Costs(&seen))
++	if st.Follow {
++		choice = teacher
++	}
+ 	if st.random.float() < st.Explore {
+ 		choice = st.random.pick([]int{keepGreen, switchGreen})
+ 	}
+-	st.open[node] = &learn.Moment{Seen: seen, Choice: choice, Later: 1}
++	st.open[node] = &learn.Moment{Seen: seen, Choice: choice, Later: 1, Teacher: teacher}
+ 	return choice == switchGreen
+ }
+ 
+diff -ruN a/cmd/compare/main.go cmd/compare/main.go
+--- a/cmd/compare/main.go	1969-12-31 16:00:00
++++ cmd/compare/main.go	2026-12-29 19:06:41
+@@ -0,0 +1,64 @@
++package main
++
++import (
++	"backend/internal/city"
++	"backend/internal/learn"
++	"backend/internal/sim"
++	"encoding/json"
++	"flag"
++	"os"
++	"strings"
++	"sync"
++)
++
++func main() {
++	nets := flag.String("nets", "", "")
++	flag.Parse()
++	type job struct {
++		name string
++		c    sim.Controller
++		cars int
++		seed uint64
++		r    sim.Result
++	}
++	var jobs []*job
++	add := func(n string, c sim.Controller, seeds ...uint64) {
++		for _, cars := range []int{300, 1000, 1500, 2000} {
++			for _, s := range seeds {
++				jobs = append(jobs, &job{n, c, cars, s, sim.Result{}})
++			}
++		}
++	}
++	if *nets == "" {
++		add("timer10", sim.Timer{Green: 10}, 3, 4, 5, 6)
++		add("timer12", sim.Timer{Green: 12}, 3, 4, 5, 6)
++		add("timer15", sim.Timer{Green: 15}, 3, 4, 5, 6)
++		add("pressure0", sim.MaxPressure{}, 3, 4, 5, 6)
++		add("pressure1", sim.MaxPressure{Margin: 1}, 3, 4, 5, 6)
++	} else {
++		for _, f := range strings.Split(*nets, ",") {
++			n, err := learn.Load(f)
++			if err != nil {
++				panic(err)
++			}
++			add(f, sim.Learned{Net: n}, 3, 4, 5, 6)
++		}
++	}
++	w := city.Build()
++	limit := make(chan struct{}, 8)
++	var wg sync.WaitGroup
++	for _, j := range jobs {
++		wg.Go(func() {
++			limit <- struct{}{}
++			defer func() { <-limit }()
++			s := sim.New(w, j.cars, j.seed)
++			s.SetController(j.c)
++			j.r = s.Measure(5, 20)
++		})
++	}
++	wg.Wait()
++	e := json.NewEncoder(os.Stdout)
++	for _, j := range jobs {
++		e.Encode(map[string]any{"name": j.name, "cars": j.cars, "seed": j.seed, "wait": j.r.AvgWait, "worst": j.r.MaxWait, "trips": j.r.Trips, "stuck": j.r.Stuck})
++	}
++}
+diff -ruN a/cmd/train/main.go cmd/train/main.go
+--- a/cmd/train/main.go	2026-12-29 16:44:36
++++ cmd/train/main.go	2026-12-29 19:06:41
+@@ -31,7 +31,7 @@
+ // 110 in cmd/bench, must not appear here.
+ var (
+ 	checkSeeds = []uint64{1, 2}
+-	checkCars  = []int{1000, 1500, 2000}
++	checkCars  = []int{300, 1000, 1500, 2000}
+ )
+ 
+ // place is one practice city.
+@@ -49,6 +49,9 @@
+ 	every := flag.Int("check", 50, "rounds between checks")
+ 	from := flag.String("from", "", "go on from this network instead of a random one")
+ 	out := flag.String("out", "lights.json", "where to save the best network")
++	copying := flag.Int("copy", 0, "rounds of copying max-pressure first")
++	hold := flag.Float64("hold", 0.1, "how strongly to copy")
++	flag.Float64Var(&learn.Lead, "lead", 0.02, "")
+ 	flag.Parse()
+ 	if *rounds < 0 || *cities < 1 || *every < 1 {
+ 		log.Fatal("-rounds can't be negative, and -cities and -check must be at least 1")
+@@ -75,23 +78,35 @@
+ 	for round := 1; round <= *rounds; round++ {
+ 		// Explore less and less over the first half.
+ 		explore := max(leastRandom, mostRandom*(1-2*float64(round-1)/float64(*rounds)))
++		follow := round <= *copying
++		if *copying > 0 {
++			explore = 0.2
++			if !follow { // a good start needs few random tries
++				explore = max(leastRandom, 0.1*(1-2*float64(round-*copying)/float64(*rounds-*copying)))
++			}
++		}
+ 		var wg sync.WaitGroup
+ 		for i, p := range places {
+ 			if p == nil || p.left <= 0 {
+-				p = newPlace(world, net, born, 800+random.IntN(1201))
++				p = newPlace(world, net, born, 300+random.IntN(1701))
+ 				if places[i] == nil {
+ 					p.left = lifetime * (i + 1) / *cities // so they don't all start over together
+ 				}
+ 				places[i] = p
+ 				born++
+ 			}
+-			p.student.Explore = explore
++			p.student.Explore, p.student.Follow = explore, follow
+ 			wg.Go(func() { p.sim.Practice(p.student, practice) })
+ 		}
+ 		wg.Wait() // the network must not change while cities use it
+ 
++		seen, same := [2]int{}, [2]int{}
+ 		for _, p := range places {
+ 			for _, m := range p.moments {
++				seen[m.Teacher]++
++				if c := net.Costs(&m.Seen); (c[1] < c[0]) == (m.Teacher == 1) {
++					same[m.Teacher]++
++				}
+ 				learner.Remember(m)
+ 			}
+ 			p.moments = p.moments[:0]
+@@ -99,6 +114,12 @@
+ 		}
+ 		// Big steps first, small ones at the end, so the network settles.
+ 		learner.Pace = learn.Pace * (1 - 0.95*float64(round)/float64(*rounds))
++		learner.Judge, learner.Copy = follow, 0
++		if follow {
++			learner.Copy = *hold
++		} else if *copying > 0 { // let go over the first half
++			learner.Copy = max(0, *hold*(1-2*float64(round-*copying)/float64(*rounds-*copying)))
++		}
+ 		off := 0.0
+ 		for range lessons {
+ 			off += learner.Learn() / lessons
+@@ -110,8 +131,8 @@
+ 				best, note = wait, ", saved"
+ 				save(net, *out)
+ 			}
+-			fmt.Printf("round %d of %d, %s: average wait %.0f s, error %.4f, random %.0f%%%s\n",
+-				round, *rounds, time.Since(started).Round(time.Second), wait, off, 100*explore, note)
++			fmt.Printf("round %d of %d, %s: average wait %.0f s, error %.4f, random %.0f%%, same keep %.0f%% switch %.0f%%%s\n",
++				round, *rounds, time.Since(started).Round(time.Second), wait, off, 100*explore, 100*float64(same[0])/float64(max(1, seen[0])), 100*float64(same[1])/float64(max(1, seen[1])), note)
+ 		}
+ 	}
+ }
