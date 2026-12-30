@@ -260,6 +260,19 @@ learned lights on the other.
 
 In one run with 2,000 cars, after about 3,100 and 3,700 trips: 203 s with the timer, 183 s with the learned lights.
 
+**Asking a light why (Igor chose it from a list of ideas).** The learned lights worked, but nobody could see what they
+think. Now a click on a junction shows what the light sees, what it does and why.
+
+| Decision | Why | Result |
+|---|---|---|
+| The reason comes from the same code that decides | An explanation that can drift from the truth is worse than none | A test compares both, every second, with the timer and the learned lights |
+| Explaining only reads | The first version asked the light a second time, and a network in training would have counted that as a choice | An existing test caught it before it was used |
+| A percentage instead of two bars for the network's costs | The costs were 320 and 329, so the bars looked the same | "The network expects 3% less waiting if it stays" |
+
+The first look already raised a question. At Grand Boulevard and Quay Street, the network kept green for 6 moving
+cars while 25 stood on the boulevard, the longest for 67 s, and it expected only 3% less waiting that way. One possible reason, not tested: the
+network sees how full a street is per lane, not how many lanes it has, so a queue on a wide street looks smaller.
+
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it. The second tells the whole
 story up to the final test, as a presentation about the project, without naming anyone (Igor).
@@ -299,5 +312,6 @@ story up to the final test, as a presentation about the project, without naming 
 
 ## Still open
 
+- Does the network underrate queues on wide streets, because it isn't told the number of lanes?
 - Why does longer training still get worse?
 - Where to host the public version?

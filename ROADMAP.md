@@ -19,6 +19,7 @@ Legend: `[B]` backend (Go), `[F]` frontend (React/Three.js).
 - **Architect's model**: white buildings, wooden landmarks and colourful traffic, turning into a
   plan from above.
 - **Jam tracing**: click a stuck car to see who the queue starts with, and why.
+- **Junction view**: click a traffic light to see what it sees, what it does, and why.
 - **Two futures**: change one thing and watch both outcomes side by side.
 - **Street control**: close a block or a street, now or on a schedule, and reopen it.
 - **Fair comparison of traffic lights**: a timer and max-pressure on the same traffic, over unseen seeds.

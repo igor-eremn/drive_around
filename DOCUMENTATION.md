@@ -121,6 +121,9 @@ doesn't coordinate junctions, and 30% of the drivers avoid jams in every run.
   arrives within 10 s gets it. The network is in `internal/learn`: 21 inputs, 32 cells, 2 outputs, 770 weights. The
   trained one is part of the program (`internal/learn/trained.json`), and the app offers it under *What if…*.
 
+`explain` (`junction.go`) says what a light wants right now and why, without changing anything. It must follow every
+new controller and rule; a test compares what it says with what the lights then do.
+
 How it learns is explained in the [backend README](backend/README.md#learning-traffic-lights), and what
 comes next in [the plan](docs/learning-lights.md).
 
@@ -175,9 +178,10 @@ From the server:
 | *binary frame* | 10 to 20 times a second | Every light and car |
 | `stats` | Every second, per future | Live numbers, how freely each link flows (-1 if closed), the longest jam, the number of jams of ten cars or more, every closure with its countdown and the cars left inside |
 | `car` | Every second, per future, to those following a car | Destination, time left, route, the jam it stands in |
+| `junction` | Every second, per future, to those looking at a traffic light | Per street: cars within 80 m, standing, longest wait, room ahead. What the light does, why, and the network's two costs |
 | `notice` | When a street can't be closed or reopened | Text to show |
 
-`stats` and `car` hold `{"future": 0 or 1, "about": ...}`. Future 0 is the city as it is.
+`stats`, `car` and `junction` hold `{"future": 0 or 1, "about": ...}`. Future 0 is the city as it is.
 
 Binary frame, little-endian:
 
@@ -197,6 +201,7 @@ Commands from the browser look like `{"type": ..., "value": <integer>}`:
 | Type | Value |
 |---|---|
 | `watch` | Car to follow, or -1 |
+| `watchLight` | Junction to look at, or -1 |
 | `speed` | 1, 2, 4 or 8 |
 | `paused` | 0 or 1 |
 | `navigation` | Percent of drivers who avoid jams, 0 to 100 |

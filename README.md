@@ -23,6 +23,11 @@ the one where the jam starts, and the card says what holds that one.
 
 ![A red thread along a queue of cars, pinned at the front](docs/images/jam.jpg)
 
+**Ask a traffic light why.** Click a junction with lights. The card shows what the light sees on each street, what it
+does now, and why: the timer, a plain rule, or the neural network. The road it watches turns blue.
+
+![A traffic light's card next to the split city: cars and waits on both streets, and the network's reason](docs/images/junction.jpg)
+
 **Split the future.** Press What if…, then close a street, change how drivers behave, or let the learned
 lights take over. The city
 carries on twice from the same moment, with a line you can drag between the two.
