@@ -67,6 +67,7 @@ the timer (1,148 s against 1,127 s). The app itself still runs on a timer; the l
 
 How it works, and how we got there:
 
+- **[Watch the whole story](docs/how-the-lights-learned.mp4)** (4 minutes, with sound)
 - [Watch the video](docs/learning-lights.mp4) (3 minutes, with sound)
 - [Watch the first training run](docs/first-training.mp4) (2 minutes, with sound)
 - [Watch what went wrong with longer training](docs/training-progress.mp4)

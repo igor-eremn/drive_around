@@ -249,7 +249,8 @@ So the answer to the question: **yes, lights that learn beat good conventional o
 obvious cases. Their lead over max-pressure shrinks as the city jams up.** All [results](data/final-test/) are kept.
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
-Mac's default voice wasn't good. The road sensor video is the first one made with it.
+Mac's default voice wasn't good. The road sensor video is the first one made with it. The second tells the whole
+story up to the final test, as a presentation about the project, without naming anyone (Igor).
 
 ## Mistakes worth telling
 
@@ -272,7 +273,8 @@ Mac's default voice wasn't good. The road sensor video is the first one made wit
 ## Material for the final video
 
 - **Videos:** [how it will learn](../learning-lights.mp4), [the first run](../first-training.mp4),
-  [what went wrong](../training-progress.mp4), [road sensors](../road-sensors.mp4). Their sources are in [video-source](video-source/).
+  [what went wrong](../training-progress.mp4), [road sensors](../road-sensors.mp4), and
+  [the whole story up to the final test](../how-the-lights-learned.mp4). Their sources are in [video-source](video-source/).
 - **Data of the copying test:** [data/copy-test](data/copy-test/).
 - **Data of the "is anyone there?" test and the plain rule:** [data/anyone-test](data/anyone-test/),
   of training with the rule: [data/rule-test](data/rule-test/), and of the worst wait: [data/worst-wait-test](data/worst-wait-test/).

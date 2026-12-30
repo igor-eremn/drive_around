@@ -9,5 +9,5 @@ node record.mjs
 swiftc -O encode.swift -o encode && ./encode
 ```
 
-It needs a Mac, Node and Chrome. The `road-sensors` video was made with the `explainer-video` skill on Igor's
-Mac instead: `render.sh story.py all`.
+It needs a Mac, Node and Chrome. The `road-sensors` and `how-the-lights-learned` videos were made with the
+`explainer-video` skill on Igor's Mac instead: `render.sh story.py all`.
