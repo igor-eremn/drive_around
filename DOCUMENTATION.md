@@ -96,7 +96,7 @@ A controller answers one question per junction, once a second: switch or not? Th
 the safety rules for all of them: at least 5 s of green, yellow and all red on every change, and a
 forced change after 60 s if someone waits on the other street.
 
-- **Timer** gives both streets the same green, whatever the traffic. The live city uses 18 s.
+- **Timer** gives both streets the same green, whatever the traffic. The live city uses 12 s, the best one for 2,000 cars.
 - **Max-pressure** counts the cars within 80 m of the junction. A car counts for less the fuller the
   street it wants to enter. The street with the higher total gets green.
 
@@ -119,7 +119,7 @@ doesn't coordinate junctions, and 30% of the drivers avoid jams in every run.
 - **Learned** (`learned.go`) asks a neural network for the expected cost of keeping and of switching, and
   picks the cheaper. If only one street has cars within 80 m, a plain rule gives it green instead. If nobody is that close, the street whose next car
   arrives within 10 s gets it. The network is in `internal/learn`: 21 inputs, 32 cells, 2 outputs, 770 weights. The
-  best one so far is in `docs/project-story/data/best-network.json`. The app doesn't offer it yet.
+  trained one is part of the program (`internal/learn/trained.json`), and the app offers it under *What if…*.
 
 How it learns is explained in the [backend README](backend/README.md#learning-traffic-lights), and what
 comes next in [the plan](docs/learning-lights.md).
@@ -171,7 +171,7 @@ From the server:
 | Message | When | Content |
 |---|---|---|
 | `city` | On connecting | Everything that never moves (about 500 KB) |
-| `state` | On connecting and after changes | Speed, paused, percent of drivers with navigation, car count, and `split`: what sets the second future apart, or null |
+| `state` | On connecting and after changes | Speed, paused, percent of drivers with navigation, whether the lights are the learned ones, car count, and `split`: what sets the second future apart, or null |
 | *binary frame* | 10 to 20 times a second | Every light and car |
 | `stats` | Every second, per future | Live numbers, how freely each link flows (-1 if closed), the longest jam, the number of jams of ten cars or more, every closure with its countdown and the cars left inside |
 | `car` | Every second, per future, to those following a car | Destination, time left, route, the jam it stands in |
@@ -206,6 +206,7 @@ Commands from the browser look like `{"type": ..., "value": <integer>}`:
 | `reopen` | `id` of the closure to end or cancel |
 | `splitClose` | Link of the street to close in the second future |
 | `splitNavigation` | Percent of drivers who avoid jams in the second future |
+| `splitLights` | Lights of the second future: 1 learned, 0 timer |
 | `keep` | Go on with future 0 or 1 only |
 
 Speed, pause, car count, restart and the futures affect everyone connected. Changing the car count or

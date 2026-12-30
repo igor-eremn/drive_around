@@ -30,7 +30,7 @@ measured, open for anyone to try, and simple enough that Igor can explain every 
 | The road sensor inside that rule | Done, helps at every amount of traffic |
 | Worst wait with 2,000 cars | Tried, still 1,148 s against 1,115 s for the timer in the 20-minute benchmark |
 | 4e. The final test, once | Done |
-| 5. Show them in the app as a "What if…" choice | Next |
+| 5. Show them in the app as a "What if…" choice | Done |
 | 6. Put it online, and write up the results | Not started; hosting is undecided |
 
 [DOCUMENTATION.md](../DOCUMENTATION.md#traffic-light-controllers-signalgo) explains how steps 1 to 3 work.
@@ -212,9 +212,9 @@ take about 2.5 minutes with nearly every core busy. It will probably take severa
 
 ## Steps 5 and 6: showing it
 
-- "What if… the lights learn" starts a second future with learned lights. The side-by-side view and
-  its numbers already exist.
-- One run is not proof, so the averages from the benchmark appear next to it.
+- Done: "What if… learned lights take over" starts a second future with learned lights. After keeping them, the same
+  menu offers the timer.
+- One run is not proof, so the averages from the final test appear below its numbers.
 - Worth trying: close a street and see which lights cope best. Closures are not part of the training, so it
   is a fair surprise.
 - A public version is shared by all its visitors, so its controls need to be read-only.
@@ -232,7 +232,7 @@ take about 2.5 minutes with nearly every core busy. It will probably take severa
 ## To pick it up again
 
 1. Plug in the laptop.
-2. The next step is step 5: the learned lights in the app, with
-   [best-network.json](project-story/data/best-network.json).
+2. The next step is step 6: put it online. The app uses a copy of
+   [best-network.json](project-story/data/best-network.json), in `backend/internal/learn/trained.json`.
 3. Train with `cd backend && go run ./cmd/train`, at least three times per idea, and choose on training seeds only.
 4. The test seeds 101 to 110 are used up. A new network needs new test seeds.

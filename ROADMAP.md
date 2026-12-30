@@ -91,7 +91,8 @@ Comes before the algorithm picker in Stages 2 and 3.
 - [x] [B] Final test on the unseen seeds: a shorter average wait than both opponents at every amount of traffic. The worst
   wait is slightly higher than the timer's with 2,000 cars.
 - [x] [B][F] Side-by-side view with live numbers (two futures).
-- [ ] [B][F] Learned lights as a "What if…" choice, then a public deployment.
+- [x] [B][F] Learned lights as a "What if…" choice.
+- [ ] [B][F] A public deployment.
 
 **Done when:** on unseen seeds, learned lights are measured against a tuned timer
 and max-pressure, and anyone can open the comparison.

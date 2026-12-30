@@ -23,7 +23,8 @@ the one where the jam starts, and the card says what holds that one.
 
 ![A red thread along a queue of cars, pinned at the front](docs/images/jam.jpg)
 
-**Split the future.** Press What if…, then close a street or change how drivers behave. The city
+**Split the future.** Press What if…, then close a street, change how drivers behave, or let the learned
+lights take over. The city
 carries on twice from the same moment, with a line you can drag between the two.
 
 ![The boulevard bridge, open left of the line and closed right of it](docs/images/futures.jpg)
@@ -63,7 +64,10 @@ the street with the most cars that have room to go. Average wait per trip, on 10
 | 2,000 | 228 s | 192 s | **188 s** |
 
 In the heaviest traffic the lead over max-pressure is small, and there the unluckiest driver waits slightly longer than with
-the timer (1,148 s against 1,127 s). The app itself still runs on a timer; the learned lights come next.
+the timer (1,148 s against 1,127 s). The city starts with a timer. To see the learned lights next to it, press
+**What if…**, then **learned lights take over**. The averages above are the proof; one run on screen is only an example.
+
+![The city split in two: a timer on the left, learned lights on the right, with their numbers](docs/images/learned.jpg)
 
 How it works, and how we got there:
 

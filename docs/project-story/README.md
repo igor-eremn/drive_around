@@ -248,6 +248,18 @@ information, not a replacement.
 So the answer to the question: **yes, lights that learn beat good conventional ones, as long as a simple rule handles the
 obvious cases. Their lead over max-pressure shrinks as the city jams up.** All [results](data/final-test/) are kept.
 
+**The learned lights move into the app (Igor gave the go).** *What if… learned lights take over* splits the city: a timer on one side, the
+learned lights on the other.
+
+| Decision | Why | Result |
+|---|---|---|
+| The network is part of the program | Nothing to download or set up | One file of 770 numbers |
+| The city's own timer goes from 18 to 12 s | 12 s is the best timer for 2,000 cars. Winning against a weaker one would flatter the learned lights | A fair fight on screen too |
+| Show the wait over all trips since the split | The wait over recent trips jumped around: for a moment the learned lights looked worse, 216 s against 190 s | A steady number |
+| The final test's averages stand below it | One run on screen is an example, not proof | Shown for the nearest tested number of cars |
+
+In one run with 2,000 cars, after about 3,100 and 3,700 trips: 203 s with the timer, 183 s with the learned lights.
+
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it. The second tells the whole
 story up to the final test, as a presentation about the project, without naming anyone (Igor).
