@@ -458,6 +458,14 @@ is on its own branch, `new-look`, so it can be dropped without losing the better
 **A video of the changes (Igor).** Igor asked to be walked through everything. [new-look.mp4](../new-look.mp4) mixes recordings of the running app with drawings. The app is filmed
 by a script, `video-source/new-look/film.mjs`, so it can be filmed again after the next change.
 
+**Go against Blood (Igor).** Igor read about the new language Blood and wanted to know whether it would speed up the simulation. The app itself doesn't need it: a step with 2,000 cars takes Go
+0.4 ms and there are 100 ms for it. So the question became how many cars each can carry. Running many copies of the city at once, Go on one core reaches its limit at 8x speed with about 50,000 cars.
+Then the same small simulation was written in both languages. The traffic is identical to the last bit. The first Blood version was 1.7 times slower, because of its library's `min` and `max`; with simple
+ones it is 2 to 28% faster than Go. Eight cores instead of one, or one better formula in Go, bring more than the language. Everything is in
+[experiments/go-against-blood](../../experiments/go-against-blood/), on the branch `blood-race`.
+
+**Its own repository? (Igor)** Igor suggested one for a Blood backend. Not yet: the two versions have to change together, and there is no Blood backend so far. If there is one, it gets its own.
+
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it. The second tells the whole
 story up to the final test, as a presentation about the project, without naming anyone (Igor).

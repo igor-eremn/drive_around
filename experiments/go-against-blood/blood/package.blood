@@ -1,0 +1,5 @@
+Package {
+    name: "traffic"
+    version: "0.1.0"
+    entry: "traffic.main"
+}
