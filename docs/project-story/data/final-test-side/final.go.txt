@@ -1,0 +1,54 @@
+// Command side compares networks on the side streets. One JSON line per run.
+package main
+
+import (
+	"encoding/json"
+	"log"
+	"os"
+	"sync"
+
+	"backend/internal/city"
+	"backend/internal/learn"
+	"backend/internal/sim"
+)
+
+func main() {
+	world := city.Build()
+	greens := map[int]float64{300: 10, 1000: 15, 1500: 15, 2000: 12}
+	out := json.NewEncoder(os.Stdout)
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	room := make(chan struct{}, 8)
+	for _, path := range append([]string{"timer", "pressure"}, os.Args[1:]...) {
+		var net *learn.Network
+		if path != "timer" && path != "pressure" {
+			var err error
+			if net, err = learn.Load(path); err != nil {
+				log.Fatal(err)
+			}
+		}
+		for cars, green := range greens {
+			for seed := uint64(301); seed <= 310; seed++ {
+				wg.Go(func() {
+					room <- struct{}{}
+					defer func() { <-room }()
+					s := sim.New(world, cars, seed)
+					if path == "pressure" {
+						s.SetController(sim.MaxPressure{Margin: map[int]float64{2000: 1}[cars]})
+					} else if net == nil {
+						s.SetController(sim.Timer{Green: green})
+					} else {
+						s.SetController(sim.Learned{Net: net})
+					}
+					r, side, rest := s.MeasureSide()
+					mu.Lock()
+					defer mu.Unlock()
+					if err := out.Encode(map[string]any{"who": path, "cars": cars, "seed": seed, "wait": r.AvgWait, "worst": r.MaxWait, "trips": r.Trips, "side": side, "rest": rest}); err != nil {
+						log.Fatal(err)
+					}
+				})
+			}
+		}
+	}
+	wg.Wait()
+}
