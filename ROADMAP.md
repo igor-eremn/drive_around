@@ -93,6 +93,7 @@ Comes before the algorithm picker in Stages 2 and 3.
   wait is slightly higher than the timer's with 2,000 cars.
 - [x] [B][F] Side-by-side view with live numbers (two futures).
 - [x] [B] Tell the network how many lanes a street has: 13 s less wait with 2,000 cars, in a second final test.
+- [x] [B] Fairer to side streets: waiting costs more the longer a car stands. 37% fewer extra cars on ten side streets, in a third final test.
 - [x] [B][F] Learned lights in the app: a Smart lights switch, and Compare to see them next to the timer.
 - [x] [B][F] A map of which streets gained and lost in a comparison.
 - [ ] [B][F] A public deployment.

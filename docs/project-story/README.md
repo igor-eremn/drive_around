@@ -369,6 +369,9 @@ timer's (1,133 s) in these cities. It isn't in the app: that needs a final test 
 With 1,000 and 1,500 cars the average wait was even slightly shorter, within chance. The worst wait stays above the timer's by 12 s, so that
 old goal is still just missed. Data: [data/final-test-side](data/final-test-side/).
 
+It went into the app the same day (Igor). Measured again in the ten cities of the street check, with 2,000 cars, 14 of 25 streets clearly gain and 8 lose; it was
+13 and 10. With 1,000 cars it is 17 and 2, and it was 14 and 5. Foundry Street has 14 extra cars, not 28.
+
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it. The second tells the whole
 story up to the final test, as a presentation about the project, without naming anyone (Igor).

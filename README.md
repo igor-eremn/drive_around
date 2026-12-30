@@ -38,7 +38,7 @@ carries on twice from the same moment, with a line you can drag between the two,
 **See which streets gained.** After five city minutes, press *Which streets gained?* in the comparison. Streets where fewer cars stand
 turn green, streets where more do turn red, and the ones with no clear difference stay grey.
 
-![The whole city from above: with smart lights the big through roads are green and many side streets red](docs/images/gains.jpg)
+![The whole city from above: with smart lights 13 streets are green, 7 red and 6 grey](docs/images/gains.jpg)
 
 **Close a street.** Press Streets, choose when it closes and for how long, then click it on the map.
 When the time comes nobody may enter, the cars inside leave, and everyone else finds another way.
@@ -70,14 +70,14 @@ the street with the most cars that have room to go. Average wait per trip, on 10
 | Cars | Tuned timer | Max-pressure | Learned |
 |---|---|---|---|
 | 300 | 38 s | **14 s** | **14 s** |
-| 1,000 | 119 s | 92 s | **76 s** |
-| 1,500 | 176 s | 146 s | **128 s** |
-| 2,000 | 229 s | 191 s | **173 s** |
+| 1,000 | 117 s | 92 s | **75 s** |
+| 1,500 | 175 s | 144 s | **127 s** |
+| 2,000 | 227 s | 191 s | **176 s** |
 
-In light traffic they tie with max-pressure. With 1,500 and 2,000 cars the unluckiest driver waits slightly longer than with
-the timer (1,167 s against 1,109 s with 2,000). The city starts with a timer; the app calls the learned lights
+In light traffic they tie with max-pressure. With 2,000 cars the unluckiest driver waits slightly longer than with
+the timer (1,133 s against 1,122 s). The city starts with a timer; the app calls the learned lights
 **Smart lights**. To see both side by side, press **Compare**. Not every street gains: the lights take green from side streets to free the
-big ones, so with 2,000 cars [13 of 25 streets improve and 10 get worse](docs/project-story/data/street-test/). The averages above are the proof; one run on screen is only an example.
+big ones, so with 2,000 cars [14 of 25 streets improve and 8 get worse](docs/project-story/data/street-test/). The averages above are the proof; one run on screen is only an example.
 
 ![The city split in two: the timer on the left, smart lights on the right, with their numbers](docs/images/learned.jpg)
 

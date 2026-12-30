@@ -37,4 +37,6 @@ Against the network in the app (`N-s2`, which has the shortest average wait of t
 `P60-s1` 25%, for an average wait that is 2.0% and 1.0% longer with 2,000 cars.
 
 - `result.txt`: the output of `python3 ssum.py`, run next to `runs` and the three old networks. `side.sh` ran everything.
+- Picking differently turned out not to matter for `P60-s2`: the program in the backend, which picks by average wait alone, makes exactly the same
+  network (`go run ./cmd/train -seed 2`).
 - `test-copy.patch` leads from backend `648284b` to the test copy.

@@ -1,6 +1,6 @@
 # Learning traffic lights: the plan
 
-Status on 29 December 2026: **the final test is done. The learned lights have a shorter average wait than both opponents,
+Status on 30 December 2026: **three final tests are done. The learned lights have a shorter average wait than both opponents,
 from 300 to 2,000 cars. The worst wait goal is missed with 2,000 cars.** Training keeps every processor core busy and drains a laptop battery fast.
 Start it plugged in.
 
@@ -31,8 +31,8 @@ measured, open for anyone to try, and simple enough that Igor can explain every 
 | Worst wait with 2,000 cars | Tried, still 1,148 s against 1,115 s for the timer in the 20-minute benchmark |
 | 4e. The final test, once | Done |
 | 5. Show them in the app | Done: a Smart lights switch, and Compare |
-| The number of lanes for the network | Done, passed a second final test, and in the app |
-| Fewer cars waiting on side streets | [Trained](project-story/data/side-streets/), and [passed a third final test](project-story/data/final-test-side/); not in the app yet |
+| The number of lanes for the network | Done, passed a second final test |
+| Fewer cars waiting on side streets | [Trained](project-story/data/side-streets/), and [passed a third final test](project-story/data/final-test-side/), and in the app |
 | 6. Put it online, and write up the results | Not started; hosting is undecided |
 
 [DOCUMENTATION.md](../DOCUMENTATION.md#traffic-light-controllers-signalgo) explains how steps 1 to 3 work.
@@ -78,7 +78,7 @@ hour, an extra announced beforehand, the learned lights also have the lowest wor
 The first network underrated queues on wide streets, because it saw only how full a street is per lane. So it was trained again with the
 number of lanes. On 29 December 2026, once, over 10 new test seeds (201 to 210), the average wait was:
 
-| Cars | Tuned timer | Max-pressure | First network | With lanes, now in the app |
+| Cars | Tuned timer | Max-pressure | First network | With lanes |
 |---|---|---|---|---|
 | 300 | 38.1 s | 14.0 s | **13.3 s** | 13.8 s |
 | 1,000 | 119.0 s | 92.1 s | 76.3 s | **76.1 s** |
@@ -87,6 +87,21 @@ number of lanes. On 29 December 2026, once, over 10 new test seeds (201 to 210),
 
 The worst wait stays the weak spot: 1,055 s with 1,500 cars and 1,167 s with 2,000, against 1,040 and 1,109 s for the timer.
 [All results](project-story/data/final-test-lanes/), and [why](project-story/README.md).
+
+## The third final test
+
+That network left many cars standing on side streets. So it was trained again, with every car counting more the longer it stands. On 30 December
+2026, once, over 10 new test seeds (301 to 310), the average wait was:
+
+| Cars | Tuned timer | Max-pressure | With lanes | Patient, now in the app |
+|---|---|---|---|---|
+| 300 | 37.7 s | 14.1 s | **13.6 s** | 13.7 s |
+| 1,000 | 117.3 s | 91.7 s | 76.3 s | **75.0 s** |
+| 1,500 | 174.5 s | 144.0 s | 127.8 s | **126.7 s** |
+| 2,000 | 227.3 s | 191.3 s | **173.7 s** | 175.6 s |
+
+With 2,000 cars, ten side streets have 338 cars standing, not 386, and the other streets 482, not 416. The worst wait is 1,133 s, against 1,169 s before and
+1,122 s for the timer. [All results](project-story/data/final-test-side/).
 
 ## First short run
 
@@ -192,7 +207,7 @@ enforces the shortest and longest green, yellow and all red, so a badly trained 
 but never unsafe.
 
 **What counts as good.** Every second costs points for each car within 80 m, by how much slower than usual it
-drives: nothing at full speed, a full point when it stands. On top comes
+drives: nothing at full speed, a full point when it stands, two after standing for a minute, three after two. On top comes
 an extra cost that grows with the longest wait, so that a side street isn't forgotten.
 
 **The network.** 25 numbers in, one hidden layer of 32, and two numbers out: how good it
