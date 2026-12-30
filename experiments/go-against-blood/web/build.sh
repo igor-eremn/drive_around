@@ -6,3 +6,4 @@ cd "$(dirname "$0")"
 cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" .
 (cd ../blood && blood build --release --target wasm32-unknown-unknown --emit cdylib -o ../web/blood.wasm)
 for f in go blood; do echo "$f.wasm $(wc -c < $f.wasm) bytes, $(gzip -9c $f.wasm | wc -c) compressed"; done
+cp go.wasm blood.wasm wasm_exec.js ../../../frontend/src/languages/drivers/ # for the language city in the app

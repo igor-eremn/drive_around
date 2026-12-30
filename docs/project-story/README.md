@@ -485,6 +485,15 @@ city comes next, and the README and videos are the showcase.
 
 **A faster step.** Multiplying instead of `math.Pow` cuts a step of the real city from about 0.43 to 0.28 ms. In the trial the number of finished trips stayed the same. It is on the branch `faster-driving` of the backend.
 
+**The language city, for real.** It became a second city in the app, in the same night style, and runs without the server. Three things came up while building it:
+
+- **JavaScript is as fast as Blood.** It joined as the third language and carries as many cars, both about four times as many as Go. So "Blood is far faster in the browser" was true, but the honest version is
+  "Go is slow in the browser". The race alone would not have shown that.
+- **Mixed cars said nothing.** With all colours in every street, the city from above was a plaid pattern. Now each language has a home and spreads from it, so the lit area is the result.
+- **Some bumps were nobody's fault.** In the late mode, cars bumped even when every language was in time: two cars turning into one street at once overlap in this simple city. Those no longer count.
+
+In the late mode, Go with 0.25 ms per step decides only every 2 seconds, and its district sparkles with bumps. The page says that this only happens because the time is so short.
+
 **Its own repository? (Igor)** Igor suggested one for a Blood backend. Not yet: the two versions have to change together, and there is no Blood backend so far. If there is one, it gets its own.
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the

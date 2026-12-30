@@ -41,6 +41,7 @@ type car struct {
 	lane, next   uint32
 	ahead, after uint32 // neighbours in the lane
 	moves        uint32 // junctions crossed
+	hit          uint32 // the step of its last bump, only in the shared city
 }
 
 type lane struct{ first, last uint32 }

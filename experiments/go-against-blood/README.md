@@ -66,19 +66,31 @@ sh web/build.sh
 node web/node.mjs       # or: python3 -m http.server 8099 -d web, then open localhost:8099
 ```
 
-## One city, two languages
+## One city, three languages
 
-`web/city.html` is a city that both languages share. The city moves the cars; each language only decides how hard its own cars brake or accelerate. Both may think for 2 ms per step
-and get more cars until that time is used up.
+In the app, `http://localhost:5173/#languages` shows a city that Go, Blood and JavaScript share. The city moves the cars; each language only decides how hard its own cars brake
+or accelerate. A test checks that all three decide exactly the same for the same cars.
 
-![Go cars in blue, Blood cars in red, in the same streets](../../docs/images/language-city-test-close.jpg)
+![Go blue, Blood red, JavaScript yellow](../../docs/images/language-city.jpg)
 
-- **Blood carries 4.3 to 4.7 times as many cars** in the same time: about 19,000 to 25,000 for Go and 90,000 to 111,000 for Blood, in three runs in Node and one in the browser.
-- The page draws about 110,000 cars at 60 fps.
-- Handing the city to both languages takes about 0.2 ms per step. It isn't counted for either.
-- `node web/mixed.test.mjs` first checks that both decide exactly the same for the same cars.
-- The numbers move with whatever else the computer is doing. The comparison moves less, because both run on the same core and take turns.
+**Same time.** Each may think for 1 ms per step and gets cars until that is used up. Four runs in Chrome:
+
+| | Go | Blood | JavaScript |
+|---|---|---|---|
+| Cars | 11,500 to 15,100 | 45,900 to 62,800 | 50,400 to 66,000 |
+| Compared with Go | 1 | 3.6 to 4.2 times | 3.9 to 4.4 times |
+
+- **Plain JavaScript is as fast as Blood here.** So the browser result is mostly about Go being slow in WebAssembly, not about Blood being special.
+- The JavaScript version works on typed arrays, like the other two. Ordinary objects would be slower.
+- The gap is smaller than in the race above, because only deciding is timed here, not moving the cars.
+- The numbers move with what else the computer does. The comparison moves less: all three run on the same core and take turns.
+- It draws about 140,000 cars at 60 fps.
+
+**Same cars.** Each drives 40,000 cars with only 0.25 ms per step. Go then decides for each car about every 2 seconds, the others every 0.3. After ten seconds Go's cars had bumped 6,554 times,
+the others not at all (up to 21 times in other runs). This says nothing about Go in normal use: with 2 ms, all three decide in time.
+
+`sh web/build.sh` compiles both programs and copies them into the app.
 
 ## Not tested
 
-The full simulation, other languages (Rust or C would show how much is Blood itself), TinyGo, and other browsers or computers.
+The full simulation, other languages such as Rust or C, TinyGo, and other browsers or computers.

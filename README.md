@@ -42,6 +42,14 @@ does now, and why: the timer, a plain rule, an ambulance, or the neural network.
 **Close a street.** Press *Streets*, choose when it closes and for how long, then click it on the map. Nobody may enter,
 the cars inside leave, and everyone else finds another way.
 
+**Which language fills the city?** Open `http://localhost:5173/#languages`, even without the server. Go, Blood and JavaScript drive in one huge city. Each may think for one
+millisecond per step and gets cars until that time is used up. The lit area is the result: Blood and JavaScript carry about four times as many cars as Go.
+
+![Three glowing districts, from above: Go's is by far the smallest](docs/images/language-city.jpg)
+
+All cars follow the same rules, checked to the last bit. The programs run in the browser, where Go is much slower than usual. As normal programs, Go and Blood are
+[almost equally fast](experiments/go-against-blood/). Press *Same cars* to see what happens when a language is too slow to brake in time.
+
 **Flatten it, or turn on the day.** *Flat map* turns the city into a plan with street names, and *Show traffic* colours every street
 from green to red. *Night* switches between the night and an architect's model in white plaster and wood.
 
@@ -147,6 +155,7 @@ cd frontend && npm install && npm run dev
 | [ROADMAP.md](ROADMAP.md) | What is done and what comes next |
 | [docs/learning-lights.md](docs/learning-lights.md) | The plan for traffic lights that learn |
 | [docs/project-story/](docs/project-story/README.md) | Every decision so far, why, and what came of it |
+| [experiments/go-against-blood/](experiments/go-against-blood/README.md) | The language race: source, method and numbers |
 | [docs/superpowers/specs/](docs/superpowers/specs) | Earlier design notes |
 
 `backend` and `frontend` are separate repositories. This one records which versions belong together:

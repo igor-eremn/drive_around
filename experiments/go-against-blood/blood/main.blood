@@ -12,6 +12,8 @@ const NONE: u32 = 4294967295
 const AXIS_STEPS: u64 = 150 // green for one direction, then for the other
 const GREEN_STEPS: u64 = 120 // the rest is amber
 const SETTLE: u64 = 300
+const MERGED: f64 = 10.0 // metres after a junction where cars from two streets may still overlap
+const STUCK: u32 = 50 // steps a car stands after a bump
 
 @derive(Copy)
 pub struct Kind { length: f64, accel: f64, pace: f64 }
@@ -41,6 +43,7 @@ pub struct Car {
     ahead: u32 // neighbours in the lane
     after: u32
     moves: u32 // junctions crossed
+    hit: u32 // the step of its last bump, only in the shared city
 }
 
 @repr(C)
@@ -64,11 +67,16 @@ fn kind_for(i: u64) -> u32 {
     0
 }
 
-/// Picks the turn at the end of the lane. Lane 4n+d enters junction n heading
-/// east, north, west or south. The city wraps around at its edges.
+/// Picks the turn at the end of the lane.
 fn choose(mut c: Car, id: u64, width: u64) {
     let pick = hash((id << 32) | c.moves.to_u64()) % 10
     c.turn = if pick >= 8 { 1 } else if pick >= 5 { 2 } else { 0 }
+    aim(mut c, width)
+}
+
+/// Finds the lane that the turn leads to. Lane 4n+d enters junction n heading
+/// east, north, west or south. The city wraps around at its edges.
+fn aim(mut c: Car, width: u64) {
     let node = c.lane.to_u64() / 4
     let heading = c.lane.to_u64() % 4
     if c.turn == 1 { heading = (heading + 1) % 4 }
@@ -98,7 +106,7 @@ fn build(count: u64, width: u64) -> (Vec<Car>, Vec<Lane>) {
         let on = i % lanes.len()
         let c = Car {
             s: 100.0 - (i / lanes.len()).to_f64() * 22.0, v: 0.0, kind: kind_for(i), turn: 0,
-            lane: on.to_u32(), next: 0, ahead: NONE, after: NONE, moves: 0,
+            lane: on.to_u32(), next: 0, ahead: NONE, after: NONE, moves: 0, hit: 0,
         }
         choose(mut c, i, width)
         cars.push(c)
@@ -264,22 +272,95 @@ pub fn city_add(mut cars: [Car], mut lanes: [Lane], id: u32, on: u32, width: u32
         s = smaller(s, other.s - KINDS[other.kind.to_u64()].length - 8.0)
     }
     if s < 0.0 { return false }
-    let c = Car { s: s, v: 0.0, kind: kind_for(id.to_u64()), turn: 0, lane: on, next: 0, ahead: NONE, after: NONE, moves: 0 }
+    let c = Car { s: s, v: 0.0, kind: kind_for(id.to_u64()), turn: 0, lane: on, next: 0, ahead: NONE, after: NONE, moves: 0, hit: 0 }
     choose(mut c, id.to_u64(), width.to_u64())
     cars[id.to_u64()] = c
     join(mut cars, mut lanes, id, on)
     true
 }
 
+/// Takes a car out of the city.
+@export("city_remove")
+pub fn city_remove(mut cars: [Car], mut lanes: [Lane], id: u32) {
+    let c = cars[id.to_u64()]
+    if c.ahead == NONE { lanes[c.lane.to_u64()].first = c.after } else { cars[c.ahead.to_u64()].after = c.after }
+    if c.after == NONE { lanes[c.lane.to_u64()].last = c.ahead } else { cars[c.after.to_u64()].ahead = c.ahead }
+}
+
+/// The part of the city where the cars of one language stay, in junctions.
+@derive(Copy)
+struct Home { x: f64, y: f64, radius: f64, width: u64 }
+
+/// How far the junction after next is from home, squared. The city wraps around.
+fn from_home(c: Car, home: Home) -> f64 {
+    let node = c.next.to_u64() / 4
+    let w = home.width.to_f64()
+    let dx = std.f64.abs((node % home.width).to_f64() - home.x)
+    let dy = std.f64.abs((node / home.width).to_f64() - home.y)
+    dx = smaller(dx, w - dx)
+    dy = smaller(dy, w - dy)
+    dx * dx + dy * dy
+}
+
+/// Turns a car that is about to leave its part of the city.
+fn stay_home(mut c: Car, home: Home) {
+    let best = from_home(c, home)
+    if best <= home.radius * home.radius { return }
+    let turn = c.turn
+    for other in 0..3u32 {
+        c.turn = other
+        aim(mut c, home.width)
+        let far = from_home(c, home)
+        if far < best {
+            best = far
+            turn = other
+        }
+    }
+    c.turn = turn
+    aim(mut c, home.width)
+}
+
+/// Moves the cars of one language. After a bump a car stands for a while.
 @export("city_drive")
-pub fn city_drive(mut part: [Car], acc: [f64]) { drive(mut part, acc, 0) }
+pub fn city_drive(mut part: [Car], acc: [f64], step: u32, width: u32, x: f64, y: f64, radius: f64) {
+    let home = Home { x: x, y: y, radius: radius, width: width.to_u64() }
+    for i in 0..part.len() {
+        let c = part[i]
+        c.v = larger(0.0, c.v + acc[i] * DT)
+        if c.hit > 0 && step - c.hit < STUCK { c.v = 0.0 }
+        c.s += c.v * DT
+        if c.s < 3.0 { stay_home(mut c, home) } // it just turned into this street
+        part[i] = c
+    }
+}
+
+/// Nobody drives through anybody, except where streets merge: a car that reaches the one ahead stops there. Returns the bumps.
+@export("city_bump")
+pub fn city_bump(mut cars: [Car], from: u32, count: u32, step: u32) -> u32 {
+    let bumps: u32 = 0
+    for id in from.to_u64()..from.to_u64() + count.to_u64() {
+        let c = cars[id]
+        if c.ahead == NONE { continue }
+        let other = cars[c.ahead.to_u64()]
+        let tail = other.s - KINDS[other.kind.to_u64()].length
+        if c.s <= tail || tail < MERGED { continue }
+        if c.v > other.v + 1.0 {
+            bumps += 1
+            c.hit = step
+        }
+        c.s = tail
+        c.v = smaller(c.v, other.v)
+        cars[id] = c
+    }
+    bumps
+}
 
 @export("city_cross")
 pub fn city_cross(mut cars: [Car], mut lanes: [Lane], width: u32) { cross(mut cars, mut lanes, width.to_u64()) }
 
-/// Where to draw some cars, in metres: x and y after each other.
+/// What to draw of some cars: x and y in metres, heading (plus 4 just after a bump), speed.
 @export("city_dots")
-pub fn city_dots(part: [Car], width: u32, mut out: [f32]) {
+pub fn city_dots(part: [Car], width: u32, step: u32, mut out: [f32]) {
     for i in 0..part.len() {
         let c = part[i]
         let node = c.lane.to_u64() / 4
@@ -287,24 +368,24 @@ pub fn city_dots(part: [Car], width: u32, mut out: [f32]) {
         let x = (node % width.to_u64()).to_f64() * LANE_LENGTH
         let y = (node / width.to_u64()).to_f64() * LANE_LENGTH
         let back = LANE_LENGTH - c.s
-        if heading == 0 { 
+        if heading == 0 {
             x -= back
             y -= 3.0
-        }
-        if heading == 1 { 
+        } else if heading == 1 {
             y -= back
             x += 3.0
-        }
-        if heading == 2 { 
+        } else if heading == 2 {
             x += back
             y += 3.0
-        }
-        if heading == 3 { 
+        } else {
             y += back
             x -= 3.0
         }
-        out[i * 2] = x.to_f32()
-        out[i * 2 + 1] = y.to_f32()
+        let bumped = c.hit > 0 && step - c.hit < STUCK
+        out[i * 4] = x.to_f32()
+        out[i * 4 + 1] = y.to_f32()
+        out[i * 4 + 2] = heading.to_f32() + (if bumped { 4.0 } else { 0.0 })
+        out[i * 4 + 3] = c.v.to_f32()
     }
 }
 

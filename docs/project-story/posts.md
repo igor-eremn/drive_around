@@ -4,22 +4,21 @@ Drafts and checked facts. Nothing here has been posted. Change the wording so it
 
 ## 1. Is Blood really that fast?
 
-> Everyone says the new language Blood is insanely fast. So I tested it with a traffic simulation.
+> Everyone says the new language Blood is insanely fast. So I built a city to test it.
 >
-> Same cars, same formulas, in Go and in Blood. Both end with identical traffic, down to the last bit.
+> Go, Blood and JavaScript drive cars in the same streets, with exactly the same rules. Each gets one millisecond to think per step, and more cars until that time is used up.
 >
-> As a normal program: Blood is up to 28% faster, often less than 10%. Nice, but not magic.
-> In the browser: Blood is 7 to 9 times as fast, and the download is 13 KB instead of 1.7 MB.
+> Go: about 15,000 cars. Blood: about 60,000.
+> Plain JavaScript: also about 60,000.
 >
-> My first Blood version was 1.7 times slower than Go. Two tiny library functions were the reason.
+> So Blood is fast. But the real story is that Go gets much slower inside a browser. Outside of it, Go and Blood are almost equal.
 >
-> What I take from it: "which language is faster?" depends on where it runs.
+> What I take from it: always add one more competitor before you believe a benchmark.
 
-**Picture:** the city that both languages share, with [red Blood cars and blue Go cars](../images/language-city-test-close.jpg). In the same thinking time Blood carries 4.3 to 4.7 times as many.
-A nicer version is planned. **Source:** [experiments/go-against-blood](../../experiments/go-against-blood/).
+**Pictures:** [the three districts](../images/language-city.jpg), [street level](../images/language-street.jpg), and [Go reacting too late](../images/language-late.jpg).
+A screen recording of the districts growing would work best. **Source:** [experiments/go-against-blood](../../experiments/go-against-blood/).
 
-**Expect these questions:** Why not Rust or C? (Not tested yet.) Is the browser result just Go being bad at WebAssembly? (Largely, yes: Go gets about 7 times slower there, Blood doesn't.)
-Is it the real simulation? (No, a simplified one.)
+**Expect these questions:** Why not Rust or C? (Not tested yet.) Is it the real simulation? (No, a simplified one, and only the drivers' decisions are timed.) Did you try TinyGo? (No.)
 
 ## 2. Traffic lights that learned
 
