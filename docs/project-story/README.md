@@ -225,6 +225,29 @@ timer and learned lights both run into the end of the measurement. Over a whole 
 The original goal still counts as missed with 2,000 cars, because it was set for the 20-minute benchmark. The hour is extra
 information, not a replacement.
 
+**The final test (Igor gave the go).** Code, network and settings were frozen and pushed first. Then the 10 locked runs, once:
+
+| Cars | | Tuned timer | Max-pressure | Learned |
+|---|---|---|---|---|
+| 300 | Average wait | 38 s | 14 s | **13 s** |
+| | Worst wait | 172 s | 145 s | **120 s** |
+| 1,000 | Average wait | 117 s | 90 s | **76 s** |
+| | Worst wait | 751 s | 810 s | **615 s** |
+| 1,500 | Average wait | 174 s | 146 s | **131 s** |
+| | Worst wait | 1,041 s | 1,075 s | **968 s** |
+| 2,000 | Average wait | 228 s | 192 s | **188 s** |
+| | Worst wait | **1,127 s** | 1,141 s | 1,148 s |
+
+- **Average wait: goal and stretch goal met.** Shorter than the timer in all 40 runs, and on average shorter than
+  max-pressure at every amount of traffic. With 2,000 cars that lead is small, 188 s against 192 s.
+- **Worst wait: met with 1,000 and 1,500 cars, missed with 2,000,** by 21 s against the timer. Runs differ by about 40 to
+  50 s, so that is close to a draw, but the goal said "no higher".
+- **Over a whole hour** (an extra, announced beforehand) the worst wait is lower than with both opponents at every amount of
+  traffic. With 2,000 cars: 2,651 s, against 2,850 s for the timer and 2,913 s for max-pressure.
+
+So the answer to the question: **yes, lights that learn beat good conventional ones, as long as a simple rule handles the
+obvious cases. Their lead over max-pressure shrinks as the city jams up.** All [results](data/final-test/) are kept.
+
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
 Mac's default voice wasn't good. The road sensor video is the first one made with it.
 
@@ -262,6 +285,5 @@ Mac's default voice wasn't good. The road sensor video is the first one made wit
 
 ## Still open
 
-- Does the result hold on the 10 locked test runs?
 - Why does longer training still get worse?
 - Where to host the public version?
