@@ -73,21 +73,21 @@ or accelerate. A test checks that all three decide exactly the same for the same
 
 ![Go blue, Blood red, JavaScript yellow](../../docs/images/language-city.jpg)
 
-**Same time.** Each may think for 1 ms per step and gets cars until that is used up. Four runs in Chrome:
+**The speed test.** All three get equally many cars, more and more. A language is at its limit when it needs more than 1 ms to decide for all its cars, 40 steps in a row. Three runs in Chrome:
 
 | | Go | Blood | JavaScript |
 |---|---|---|---|
-| Cars | 11,500 to 15,100 | 45,900 to 62,800 | 50,400 to 66,000 |
-| Compared with Go | 1 | 3.6 to 4.2 times | 3.9 to 4.4 times |
+| Cars at the limit | 17,255 to 17,857 | 61,291 to 77,482 | 67,340 to 81,944 |
+| Compared with Go | 1 | 3.4 to 4.5 times | 3.8 to 4.7 times |
 
 - **Plain JavaScript is as fast as Blood here.** So the browser result is mostly about Go being slow in WebAssembly, not about Blood being special.
 - The JavaScript version works on typed arrays, like the other two. Ordinary objects would be slower.
 - The gap is smaller than in the race above, because only deciding is timed here, not moving the cars.
-- The numbers move with what else the computer does. The comparison moves less: all three run on the same core and take turns.
-- It draws about 140,000 cars at 60 fps.
+- **Two things made earlier runs unfair to Go.** The browser first runs every program in a slow form, so there is now a warm-up. And with few cars the processor idled and slowed down, just when Go
+  reached its limit: it stopped at 9,000 to 10,000 cars, so Blood looked 6.5 times as fast. The test now keeps the processor busy.
 
-**Same cars.** Each drives 40,000 cars with only 0.25 ms per step. Go then decides for each car about every 2 seconds, the others every 0.3. After ten seconds Go's cars had bumped 6,554 times,
-the others not at all (up to 21 times in other runs). This says nothing about Go in normal use: with 2 ms, all three decide in time.
+**What if it's too slow?** Each drives 40,000 cars with only 0.15 ms per step. Go then decides for each car about every 4 seconds, the others every 0.5. After about eight seconds, Go's cars had bumped
+40,575 times, the others not at all. This says nothing about Go in normal use, where it has far more time.
 
 `sh web/build.sh` compiles both programs and copies them into the app.
 

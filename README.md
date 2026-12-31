@@ -42,13 +42,13 @@ does now, and why: the timer, a plain rule, an ambulance, or the neural network.
 **Close a street.** Press *Streets*, choose when it closes and for how long, then click it on the map. Nobody may enter,
 the cars inside leave, and everyone else finds another way.
 
-**Which language fills the city?** Open `http://localhost:5173/#languages`, even without the server. Go, Blood and JavaScript drive in one huge city. Each may think for one
-millisecond per step and gets cars until that time is used up. The lit area is the result: Blood and JavaScript carry about four times as many cars as Go.
+**How many cars can a programming language drive?** Open `http://localhost:5173/#languages`, even without the server. Programs in Go, Blood and JavaScript each drive their own cars.
+All get more and more cars until a program needs more than a millisecond to decide for all of them. A graph shows it live. Blood and JavaScript drive about four times as many cars as Go.
 
-![Three glowing districts, from above: Go's is by far the smallest](docs/images/language-city.jpg)
+![The graph and results, next to the city: Go reached its limit at 17,857 cars, Blood at 61,291 and JavaScript at 67,340](docs/images/language-city.jpg)
 
 All cars follow the same rules, checked to the last bit. The programs run in the browser, where Go is much slower than usual. As normal programs, Go and Blood are
-[almost equally fast](experiments/go-against-blood/). Press *Same cars* to see what happens when a language is too slow to brake in time.
+[almost equally fast](experiments/go-against-blood/). Press *What if it's too slow?* to see cars that brake too late.
 
 **Flatten it, or turn on the day.** *Flat map* turns the city into a plan with street names, and *Show traffic* colours every street
 from green to red. *Night* switches between the night and an architect's model in white plaster and wood.

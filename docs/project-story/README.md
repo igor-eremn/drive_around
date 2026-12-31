@@ -494,6 +494,13 @@ city comes next, and the README and videos are the showcase.
 
 In the late mode, Go with 0.25 ms per step decides only every 2 seconds, and its district sparkles with bumps. The page says that this only happens because the time is so short.
 
+**"I don't understand what it shows" (Igor).** The first version was confusing: why do the languages have different numbers of cars, and why do they spread? The number of cars was the result, but nothing said so.
+Igor asked for graphs that anyone understands without knowing the project. So it became a plain test: everyone gets equally many cars, more and more, and one by one they reach their limit. The title asks a question,
+a sentence gives the answer, a graph shows the time each language needs, and labels sit on the districts.
+
+The graph also showed a mistake. Go sometimes stopped at 9,000 cars and sometimes at 17,000. The browser was still improving the programs, and the processor dozed off while there was little to do. With a warm-up and a
+busy processor, the runs agree. Blood's lead went from 6.5 times back to about 4.
+
 **Its own repository? (Igor)** Igor suggested one for a Blood backend. Not yet: the two versions have to change together, and there is no Blood backend so far. If there is one, it gets its own.
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the

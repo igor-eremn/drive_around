@@ -6,17 +6,17 @@ Drafts and checked facts. Nothing here has been posted. Change the wording so it
 
 > Everyone says the new language Blood is insanely fast. So I built a city to test it.
 >
-> Go, Blood and JavaScript drive cars in the same streets, with exactly the same rules. Each gets one millisecond to think per step, and more cars until that time is used up.
+> Go, Blood and JavaScript drive cars in the same streets, with exactly the same rules. I keep adding cars until a language needs more than a millisecond to decide for all of them.
 >
-> Go: about 15,000 cars. Blood: about 60,000.
-> Plain JavaScript: also about 60,000.
+> Go: about 17,000 cars. Blood: about 70,000.
+> Plain JavaScript: about 75,000.
 >
 > So Blood is fast. But the real story is that Go gets much slower inside a browser. Outside of it, Go and Blood are almost equal.
 >
 > What I take from it: always add one more competitor before you believe a benchmark.
 
-**Pictures:** [the three districts](../images/language-city.jpg), [street level](../images/language-street.jpg), and [Go reacting too late](../images/language-late.jpg).
-A screen recording of the districts growing would work best. **Source:** [experiments/go-against-blood](../../experiments/go-against-blood/).
+**Pictures:** [the result with its graph](../images/language-city.jpg), [street level](../images/language-street.jpg), and [Go reacting too late](../images/language-late.jpg).
+A screen recording of the test, with the graph growing, would work best. **Source:** [experiments/go-against-blood](../../experiments/go-against-blood/).
 
 **Expect these questions:** Why not Rust or C? (Not tested yet.) Is it the real simulation? (No, a simplified one, and only the drivers' decisions are timed.) Did you try TinyGo? (No.)
 
