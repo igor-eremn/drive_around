@@ -27,9 +27,9 @@ The blue line is its way, orange and red where it is slow. The card predicts whe
 ![A car followed from behind, with its route on the road and its arrival time](docs/images/ride.jpg)
 
 **Cause a crash.** *Make it crash* wrecks the car you follow and blocks its lane, until an ambulance or a police car has been there. Every
-light on its way turns green for it. A few crashes an hour also happen by themselves; you choose how many under *Traffic settings*.
+light on its way turns green for it, and drivers move aside so it can pass through the queue. A few crashes an hour also happen by themselves; you choose how many under *Traffic settings*.
 
-![A police car with its siren on, at a light that turned green for it](docs/images/rescue.jpg)
+![A police car swings out and drives through the gap that a bus and three cars leave for it](docs/images/rescue-lane.jpg)
 
 **Ask who started the jam.** Click a stuck car. A red thread runs through every car it waits for, to
 the one where the jam starts, and the card says what holds that one.
@@ -83,7 +83,11 @@ flowchart LR
   with ramps. Cars keep their distance, change lanes, let others merge, signal, brake and obey traffic lights.
 - **Real trips:** every car parks, picks a new destination, finds the fastest way with A\*, and
   changes its mind when streets jam up.
-- **Twelve kinds of vehicle:** from motorbikes to trucks, taxis, buses that run six lines between their own stops, ambulances and police cars.
+- **Twelve kinds of vehicle:** from motorbikes to trucks, taxis, buses that run six lines between their own stops, ambulances and police cars. Close up they have doors, rims, mirrors and
+  lamps, and their paint reflects the street lights.
+
+  ![Pickup, SUV, truck, hatchback, sports car and ambulance](docs/images/cars.jpg)
+
 - **2,000 cars** at once, at up to 8 times normal speed.
 - **A fair test for traffic lights:** a benchmark runs the same traffic under different lights.
 - **Life around it:** pedestrians, river boats, a stadium, churches, a pond and a Ferris wheel.

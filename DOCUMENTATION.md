@@ -154,7 +154,20 @@ sequenceDiagram
 ```
 
 One in 200 vehicles is an ambulance and one in 200 a police car; without a crash they drive around like everyone else. Cars behind the
-wreck change lanes where there is one. In a test hour with 24 crashes, 21 were cleared, after 82 s on average and 419 s at most.
+wreck change lanes where there is one.
+
+**Making room (`aside.go`).** Drivers up to 80 m ahead of a siren move 0.65 m over and slow down. With several lanes, those left of the gap go left and the others right; the siren drives between them,
+at up to 36 km/h. On a street with one lane each way, oncoming cars move over too, and the siren drives along the centre line. On ramps nobody can make room, so the crew walks the last 150 m at most.
+A siren only passes those who have already moved. In the test it was beside another car in 1,212 steps and touched none.
+
+Average over 8 runs of 40 minutes (1,200 and 2,000 cars, 40 crashes per hour, the same seeds):
+
+| | Before | With a rescue lane |
+|---|---|---|
+| Help is there after, on average | 81 s | 70 s |
+| Nine in ten within (average of the runs) | 149 s | 110 s |
+
+The runs differ a lot, because every crash happens somewhere else. Without crashes, traffic is exactly the same as before, so the traffic light tests still hold.
 The server causes 8 an hour unless changed, and none while two cities are compared: luck mustn't decide which one looks better.
 
 ### Street closures (`closure.go`)
@@ -262,6 +275,8 @@ disconnected, then reconnects by itself.
 - **Two futures** (`Side.tsx`): the screen is two halves with the same camera. What belongs to one future is hidden while the other half
   is drawn. If a car is followed, each half follows its own copy of it.
 - **Night** (`model.night`, 1 at night): lamps light the ground through one painted map, every wall has its own lit windows, and water reflects the lamps.
+- **Cars** (`carBody.ts`, `carGeometry.ts`): each body is a skin over cross-sections along the car, with cut-out wheel arches; lamps, stripes and door gaps are laid onto it. Every kind exists twice: about 3,000 triangles
+  within 100 m of the camera, and about 700 with the same outline farther away. Paint and glass reflect the sky and the street lamps, read from the lamp light map.
 - **Light trails** (`Trails.tsx`): a texture holds the last 30 places of every car, one every 0.3 s of city time. One instanced ribbon draws them all.
   Speed sets the colour. Standing cars glow red instead, and streaks fade close to the camera.
 - **Scenery** (`Life.tsx`): the browser moves pedestrians, boats and the Ferris wheel by itself. They
@@ -280,7 +295,7 @@ points, headless Chrome on the development Mac).
 
 - **A signal controller:** implement `Controller` in `sim/signal.go`, then add it to `contenders` in
   `cmd/bench/main.go`.
-- **A vehicle kind:** add it to `kinds` in `sim/car.go`, then add its shape in `scene/carGeometry.ts`.
+- **A vehicle kind:** add it to `kinds` in `sim/car.go`, then add its look in `scene/carGeometry.ts`.
   The lengths must match.
 - **A street:** edit the tables in `city/plan.go`. The city tests catch dead ends, unreachable
   streets, and buildings on roads.

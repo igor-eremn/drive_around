@@ -501,6 +501,15 @@ a sentence gives the answer, a graph shows the time each language needs, and lab
 The graph also showed a mistake. Go sometimes stopped at 9,000 cars and sometimes at 17,000. The browser was still improving the programs, and the processor dozed off while there was little to do. With a warm-up and a
 busy processor, the runs agree. Blood's lead went from 6.5 times back to about 4.
 
+**A lane for the ambulance.** Lights turned green for a siren, but it still stood in the same queue as everyone else. Now drivers move left and right, and it drives through the gap. Measured before and after with the
+same seeds: help comes after 70 instead of 81 seconds on average, and the slow cases gain most (nine in ten within 110 instead of 149 s). Two surprises on the way:
+
+- **The worst waits were on ramps.** With one lane and no shoulder, nobody can make room, so the ambulance stood behind the queue for minutes. Now the crew walks the last stretch, as in real life.
+- **A test found what the eye didn't.** For one step after a junction, the order of the cars could be wrong. The new test checks that order in every step.
+
+**Better cars (Igor).** Igor found the models too simple. They were stacked boxes with nine-sided wheels. Now each body is one curved skin with cut-out wheel arches, and has doors, rims, mirrors, plates and lamps that wrap around the corner.
+Only cars near the camera get all of it; the others have a quarter of the triangles and the same outline. The city still runs at 60 fps with 2,000 cars. The models were judged in a "garage", a page that showed all twelve side by side.
+
 **Its own repository? (Igor)** Igor suggested one for a Blood backend. Not yet: the two versions have to change together, and there is no Blood backend so far. If there is one, it gets its own.
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
