@@ -462,7 +462,7 @@ by a script, `video-source/new-look/film.mjs`, so it can be filmed again after t
 0.4 ms and there are 100 ms for it. So the question became how many cars each can carry. Running many copies of the city at once, Go on one core reaches its limit at 8x speed with about 50,000 cars.
 Then the same small simulation was written in both languages. The traffic is identical to the last bit. The first Blood version was 1.7 times slower, because of its library's `min` and `max`; with simple
 ones it is 2 to 28% faster than Go. Eight cores instead of one, or one better formula in Go, bring more than the language. Everything is in
-[experiments/go-against-blood](../../experiments/go-against-blood/), on the branch `blood-race`.
+[experiments/go-against-blood](../../experiments/go-against-blood/).
 
 **Was it all hype? (Igor)** Igor asked whether something else would show Blood's efficiency better. The answer was the browser: compiled to WebAssembly, Blood is 7 to 9 times as fast as Go, with a file of
 13 KB instead of 1.7 MB and the same traffic. Go becomes about 7 times slower in that format, Blood doesn't. This would let the whole city run in a visitor's browser, without a server.
@@ -483,7 +483,7 @@ city comes next, and the README and videos are the showcase.
 **The first language city.** Go and Blood drive in the same streets, blue and red, each with 2 ms of thinking time per step. Blood carries 4.3 to 4.7 times as many cars, about 100,000 against 20,000. That is less than the
 7 to 9 times of the race, where moving the cars counted too. It is clearly visible, so the beautiful version is worth building.
 
-**A faster step.** Multiplying instead of `math.Pow` cuts a step of the real city from about 0.43 to 0.28 ms. In the trial the number of finished trips stayed the same. It is on the branch `faster-driving` of the backend.
+**A faster step.** Multiplying instead of `math.Pow` cuts a step of the real city from about 0.43 to 0.28 ms. In the trial the number of finished trips stayed the same.
 
 **The language city, for real.** It became a second city in the app, in the same night style, and runs without the server. Three things came up while building it:
 
