@@ -33,7 +33,7 @@ The blue line is its way, orange and red where it is slow. The card predicts whe
 **Cause a crash.** *Make it crash* wrecks the car you follow and blocks its lane, until an ambulance or a police car has been there. Every
 light on its way turns green for it, and drivers move aside so it can pass through the queue. A few crashes an hour also happen by themselves; you choose how many under *Traffic settings*.
 
-![A police car swings out and drives through the gap that a bus and three cars leave for it](docs/images/rescue-lane.jpg)
+![A police car drives through the gap that a van and a car leave for it](docs/images/rescue-lane.jpg)
 
 **Switch to day.** Press *Night* to turn it off. Houses are brick, plaster and concrete, streets have cracks, and you can see who sits in the cars. A slower computer
 gets plain surfaces by itself.
@@ -48,7 +48,7 @@ trips get done. The smart lights never practised in rain, and still bring 7% mor
 **Start the rush hour.** Press *Rush hour*. About 1,460 of the 2,000 drivers set off for work downtown, park in garages, and then all drive home again. The card counts
 how many have arrived. Use *Compare* to let both kinds of lights face it: with the smart lights everyone is at work after 19 minutes instead of 24 (average of 10 runs).
 
-![Two cities in the same rush hour: with the timer 1,267 of 1,460 drivers are at work, with smart lights they are already on the way home](docs/images/rush-hour.jpg)
+![Two cities in the same rush hour: with the timer 1,244 of 1,460 drivers are at work, with smart lights everyone has arrived and the way home begins](docs/images/rush-hour.jpg)
 
 **Watch how a route is found.** Press *Find a way*. Four methods look for the same way on flat maps, side by side and about 200,000 times slower than in reality: A\*, which the cars use, Dijkstra, BFS and DFS.
 Blue is where each has looked, amber is the way it found. Click any two streets to choose your own trip.
@@ -110,7 +110,7 @@ flowchart LR
 - **Twelve kinds of vehicle:** from motorbikes to trucks, taxis, buses that run six lines between their own stops, ambulances and police cars. Close up they have doors, rims, mirrors and
   lamps, and their paint reflects the street lights.
 
-  ![Pickup, SUV, truck, hatchback, sports car and ambulance](docs/images/cars.jpg)
+  ![A hatchback, a pickup, a taxi, a sedan, a van and trucks wait in a queue, with drivers inside](docs/images/cars.jpg)
 
 - **2,000 cars** at once, at up to 8 times normal speed.
 - **A fair test for traffic lights:** a benchmark runs the same traffic under different lights.

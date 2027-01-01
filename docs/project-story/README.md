@@ -598,6 +598,8 @@ surfaces. True mirrors would draw the city twice, motion blur would hide the car
 - **A bug found by filming.** One clip came out in plain white. The Mac's battery was at 20%, where Chrome saves energy and caps every page at 30 pictures per second. The app took that for a slow computer, and never looked again.
 - **The fix is a better question.** Not "is it slow?" but "did plain graphics make it faster?". If not, everything comes back. If the computer was only busy for a moment, it comes back too.
 
+**The film again (31 December).** All 14 scenes were filmed again in the new look. Voice, music and cuts stayed, because the scenes are code: one command films them, another cuts them. The older README pictures were retaken too.
+
 **Its own repository? (Igor)** Igor suggested one for a Blood backend. Not yet: the two versions have to change together, and there is no Blood backend so far. If there is one, it gets its own.
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
