@@ -262,6 +262,7 @@ From the server:
 | `stats` | Every second, per future | Live numbers, how freely each link flows (-1 if closed), how many seconds cars have stood on it (`stood`), the longest jam, the number of jams of ten cars or more, finished trips by car (`finished`), every crash and who helps, every closure with its countdown and the cars left inside |
 | `car` | Every second, per future, to those following a car | Destination, time left, finished trips, route and how freely it flows (`flow`), the jam it stands in, whether it crashed or has its siren on |
 | `junction` | Every second, per future, to those looking at a traffic light | Per street: cars within 80 m, standing, longest wait, room ahead. What the light does, why, and the network's two costs |
+| `search` | After the command `search` | For every method: the links it looked at, in order, its way, the driving time and how long the search took |
 | `notice` | When a street can't be closed or reopened | Text to show |
 
 `stats`, `car` and `junction` hold `{"future": 0 or 1, "about": ...}`. Future 0 is the city as it is.
@@ -298,6 +299,7 @@ Commands from the browser look like `{"type": ..., "value": <integer>}`:
 | `crash` | Car to crash |
 | `crashes` | Random crashes per hour, 0 to 60; ends the split |
 | `rain` | 1 starts it, 0 ends it, in both futures |
+| `search` | Link to start from, and `goal`, the link to find a way to. Only the sender gets the answer, `search`, or a `notice` if there is no way |
 | `rush` | 1 starts the rush hour, 0 ends it, in both futures |
 | `lights` | Lights of the whole city: 1 learned, 0 timer; ends the split |
 | `keep` | Go on with future 0 or 1 only |
@@ -305,6 +307,22 @@ Commands from the browser look like `{"type": ..., "value": <integer>}`:
 Speed, pause, car count, restart and the futures affect everyone connected. Changing the car count or
 navigation, or restarting, ends the split. A browser that can't keep up is
 disconnected, then reconnects by itself.
+
+## Route search (`internal/route`, `frontend/src/search`)
+
+Cars find their way with A\*. `Planner.Explore` runs the same search by any of four methods and records every step: which link it looked at, and from where it came. The methods only differ in which link comes next:
+
+| Method | Looks next at | Finds |
+|---|---|---|
+| A\* | The least driving time so far, plus an estimate of the rest | The fastest way |
+| Dijkstra | The least driving time so far | The fastest way |
+| BFS | The fewest links so far | The way with the fewest links |
+| DFS | The newest link | Any way, often an absurd one |
+
+Over the 294 trips of the test, A\* looks at 123 links on average, Dijkstra at 237. In jams A\* saves less, because its estimate assumes free roads.
+
+`Sim.Searches` runs all four in the traffic of that moment, without closed streets, and times them (the quickest of 5). It changes nothing in the simulation. The browser replays the steps on canvas, one link per step for every method, so the
+pace is fair. Behind it the city goes on, but isn't drawn. "Block" in the app means one direction of a street between two junctions.
 
 ## Drawing (`frontend/src/scene`)
 

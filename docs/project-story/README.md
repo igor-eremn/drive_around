@@ -558,6 +558,17 @@ The test was wrong, not the traffic. After the correction, 24 full rush hours, d
 
 Data: [data/rush-hour-test](data/rush-hour-test/rush.md).
 
+**How a route is found (Igor, 31 December).** The plan was A\* against Dijkstra. Igor saw the problem first: a search is over in an instant, so nobody would see anything. Igor's answer: slow it down, show it on a flat map with start and
+destination, and add BFS and DFS. Decisions:
+
+- **Record, then replay.** The search takes about 0.05 ms. The planner writes down every step, and the browser plays them back about 200,000 times slower.
+- **The real planner, not a copy.** The same code that guides the cars does the searching. A test makes sure that recording it changes nothing.
+- **Four maps at once, one step each at a time.** That is a fair race: whoever arrives first has looked at the fewest streets.
+- **The traffic counts.** So BFS can lose: it finds the way with the fewest blocks, even through a jam. In the picture for the README its way takes 8 minutes instead of 4.
+- **DFS is there for the fun of it.** It finds a way too, but one of almost three hours.
+
+What it also shows honestly: in heavy traffic A\* saves less, because it guesses the rest of the way as if the roads were free. In the test, without jams, it looks at half as many streets as Dijkstra, in the picture at 277 against 383.
+
 **Its own repository? (Igor)** Igor suggested one for a Blood backend. Not yet: the two versions have to change together, and there is no Blood backend so far. If there is one, it gets its own.
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the

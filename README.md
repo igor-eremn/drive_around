@@ -45,6 +45,11 @@ how many have arrived. Use *Compare* to let both kinds of lights face it: with t
 
 ![Two cities in the same rush hour: with the timer 1,267 of 1,460 drivers are at work, with smart lights they are already on the way home](docs/images/rush-hour.jpg)
 
+**Watch how a route is found.** Press *Find a way*. Four methods look for the same way on flat maps, side by side and about 200,000 times slower than in reality: A\*, which the cars use, Dijkstra, BFS and DFS.
+Blue is where each has looked, amber is the way it found. Click any two streets to choose your own trip.
+
+![Four flat maps of the city. A* and Dijkstra find the same way, and A* looks at fewer streets. DFS finds a tour of almost three hours](docs/images/route-search.jpg)
+
 **Ask who started the jam.** Click a stuck car. A red thread runs through every car it waits for, to
 the one where the jam starts, and the card says what holds that one.
 

@@ -17,7 +17,7 @@ The project is public as code. It is not hosted anywhere, and that is not planne
 | 1. Faster driving (done) | [B] Replace the slow power function. | A step takes clearly less time and all tests pass |
 | 2. Languages, plain test (done: 4.3 to 4.7 times as many cars for Blood) | One huge city, cars driven by Go and Blood mixed. Each language gets the same thinking time and adds cars until it is used up. | We know whether the difference is clearly visible. **If not, stop here** |
 | 3. Languages, for real (done; Rust is open) | A beautiful version with one colour per language and JavaScript added. A second mode for fun: a slow language reacts late. | A screenshot explains the result without text |
-| 4. More life (first part done) | [B] Cars pull aside for ambulances (done), and car models with real detail (done). [B][F] Rain: longer braking, wet reflections (done). [B][F] Rush hour: everyone to work and home again (done). [B][F] The visible route search, A\* against Dijkstra. | Each one can be seen within 10 seconds |
+| 4. More life (done) | [B] Cars pull aside for ambulances (done), and car models with real detail (done). [B][F] Rain: longer braking, wet reflections (done). [B][F] Rush hour: everyone to work and home again (done). [B][F] The visible route search: A\*, Dijkstra, BFS and DFS side by side (done). | Each one can be seen within 10 seconds |
 | 5. Show it | New README pictures and moving clips, one command to start everything, a short video (done), posts. | A stranger understands it from the README alone |
 
 **Not planned:** hosting; the 3D city without a server, which only made sense for a public link; the full simulation in other languages, because every feature would have to be built once per language.
@@ -60,8 +60,7 @@ Optional leftovers:
 The core of this stage shipped: real trip model (park → drive → park), a road graph,
 and A* routing. What's left, now that one algorithm exists:
 
-- [B] Algorithm implementations behind one interface: **BFS, DFS, Dijkstra** alongside
-  the existing A* (+ "random walk" as a baseline) — currently every agent uses A*.
+- [x] [B] **BFS, DFS and Dijkstra** beside A*, in one planner. Cars still all use A*.
 - [B] Per-agent algorithm field; route recompute on demand.
 
 **Done when:** every car can be assigned a different algorithm and still completes
@@ -74,10 +73,9 @@ letting the *algorithm* vary and be inspected.
 
 - [F] Dropdown on the agent panel to change the selected car's algorithm (sent to
   backend, route recomputed live) — depends on Stage 2's multi-algorithm support.
-- [F] "Explain mode": visualize the search itself — visited links / frontier animated
-  step-by-step for the selected car's last route computation.
-- [B] Expose per-route metrics: path length, nodes expanded, computation time.
-- [F] Side-by-side comparison: same origin/destination run through all algorithms, table of metrics.
+- [x] [F] Watch the search itself, step by step, for any trip you choose.
+- [x] [B] Numbers per route: links looked at, driving time, computation time.
+- [x] [F] The same trip through all algorithms, side by side.
 
 **Done when:** you can click any car, switch it BFS → A\*, and *see* both the new route and
 how the algorithm explored the map.
