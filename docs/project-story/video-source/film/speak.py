@@ -6,7 +6,7 @@ import numpy as np
 import soundfile as sf
 from kokoro_onnx import Kokoro
 
-from story import BEAT, LINES
+from story import BEAT, LINES, SLOWLY
 
 out, voice = Path(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else "am_onyx"
 out.mkdir(parents=True, exist_ok=True)
@@ -16,7 +16,7 @@ DEEPER = 0.93  # played slower, so also lower
 
 lengths = {}
 for k, (beat, name, say, _) in enumerate(LINES):
-    sound, rate = model.create(say, voice=voice, speed=0.98, lang="en-us")
+    sound, rate = model.create(say, voice=voice, speed=0.86 if name in SLOWLY else 0.98, lang="en-us")
     loud = np.where(abs(sound) > 0.01)[0]
     sound = sound[max(0, loud[0] - 400) : loud[-1] + 2400]
     sf.write(out / f"{name}.wav", sound, int(rate * DEEPER))

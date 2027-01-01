@@ -616,13 +616,17 @@ large only while the voice says them, and the panels are gone.
   fixed in the app too: you could look through a car above its wheels, and the sports car's front fender was lower than its wheel arch.
 - **Tough, not cute (Igor).** At first every vehicle had a sound of its own: a taxi horn, air brakes, sirens. Igor found that corny, and it didn't fit a trailer. Now every one lands like a
   blow, with drums, a deep drop and struck steel, and one and the same heavy V8 climbs from car to car until the sports car roars. It is still made from noise and sine waves, without recordings.
-- **Twelve blows are too many (Igor).** The first one was cool, the twelfth annoying. Now only the first and the last car land like a blow. In between, one engine pulls through its gears without bass,
-  and the cars change faster and faster, so the showroom is 1.5 seconds shorter too.
-- **Inside the network (Igor).** After "learned to think" the camera flies into the network: one decision in slow motion, then faster and faster, until you see one over every traffic light. It is the
-  real network, with all its 898 weights, and the lights in it are computed from what a busy traffic light saw. Only the learning is shortened: the picture blends from the weights at the start to those at the end.
-- **One false ending, not two (Igor).** "Wait. That's not it." and "One. More. Thing." right after each other were too much. The second one went.
-- **Triple domain expansion (Igor).** Go, JavaScript and Blood each open a world that swallows the screen, as in Jujutsu Kaisen: cars circling a black sun, golden rings like JavaScript's event loop, a red
-  moon over a lake. Then the three collide, and the race begins. The worlds are our own drawings; nothing is taken from the series. The gold one flickered too much at first and was slowed down.
+- **In the end, no noise at all (Igor).** Twelve blows were cool at first and annoying by the end, and a single rising engine was still annoying. Now the voice fills the showroom: "Some drive to work. Some drive
+  for a living. Some save lives. And some… just drive." Each line has the cars it talks about.
+- **Inside the network (Igor).** After "learned to think" the camera flies into the network. Without a word of explanation that was confusing, so it now goes in three steps (Igor). First the idea, with
+  three numbers: count the cars, then stay or switch. That one is simplified. Then the real network, with what a busy traffic light really saw. At last all 49 different networks
+  kept from the trainings, each with its own weights, and the one that got the job lights up.
+- **One false ending, not two (Igor).** "Wait. That's not it." and "One. More. Thing." right after each other were too much. Now it is "Wait…", more than a second of silence, and "There is one more thing."
+  Without the silence it sounded like a computer.
+- **Triple domain expansion (Igor).** Go, JavaScript and Blood each have a world: cars circling a black sun, golden rings like JavaScript's event loop, a red moon over a lake. In the first version each
+  swallowed the whole screen. Igor showed how Jujutsu Kaisen does it: three slanted strips side by side, with ink and light raining down. Now each language cuts in with its own strip, and its
+  fighter is a car from the city, drawn in ink. Only the layout comes from the series, the drawings are our own.
+- **The flash check earned its place.** It found up to 8 flashes a second in the first cut of these scenes. The pictures in ink now stand still, and the network is dimmer while the camera moves fast.
 - **Effects from anime (Igor).** Hard hits get impact frames, two pictures in black and white ink and two inverted. Just before the title, scenes flash by for a few pictures each.
   `flashes.py` checks that there are never more than three flashes in a second, the limit that is safe for most people with photosensitive epilepsy.
 - **One line was wrong.** "Then JavaScript" sounded as if Blood always beats JavaScript. Our own measurements go both ways, so the voice now says that both race on.

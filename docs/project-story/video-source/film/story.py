@@ -10,85 +10,99 @@ LINES = [
     (3, "exist", "In a city... that doesn't exist.", "In a city that doesn't exist…"),
     (11, "drivers", "Two thousand drivers have somewhere to be.", "2,000 drivers have somewhere to be."),
     (18.3, "twelve", "Twelve ways to get there.", None),
-    (32.2, "way", "And every one of them has to find a way.", None),
-    (41.9, "astar", "A star. Found it.", "A*. Found it."),
-    (46, "dijkstra", "Dike-struh. Found it.", "Dijkstra. Found it."),
-    (50.5, "bfs", "B, F, S. Found... a detour.", "BFS. Found… a detour."),
-    (55.4, "dfs", "And D, F, S?", "And DFS?"),
-    (59, "looking", "Still looking.", None),
-    (64.5, "still", "Still... looking.", "Still… looking."),
-    (74, "lost", "One hour, thirty-five minutes.", ""),
-    (81, "lights", "But one hundred thirty-three lights stand in their way.", "But 133 lights stand in their way."),
-    (90, "learned", "So the lights... learned to think.", "So the lights… learned to think."),
-    (113, "same", "Same city. Same cars. Smarter lights.", None),
-    (120, "less", "Twenty-two percent less waiting.", ""),
-    (128, "wrong", "Until something goes wrong.", None),
-    (135, "sirens", "Sirens.", None),
-    (141, "rain", "Rain.", None),
-    (149.6, "closed", "Closed streets.", None),
-    (154.3, "night", "Night.", None),
-    (156.8, "day", "And day.", None),
-    (165, "title", "Drive Around.", ""),
-    (176.3, "notit", "Wait. That's not it.", None),
-    (181.5, "triple", "Triple... domain expansion.", "Triple domain expansion."),
-    (186.3, "go", "Go.", ""),
-    (190.3, "script", "JavaScript.", ""),
-    (194.3, "blood", "Blood.", ""),
-    (199, "language", "How many cars can each of them drive?", None),
-    (210.5, "first", "Go drops out first.", None),
-    (214.5, "then", "Blood and JavaScript race on.", None),
-    (219.5, "keeps", "But outside the browser... Go catches up with Blood.", "But outside the browser… Go catches up with Blood."),
-    (229.5, "ride", "Take it for a drive.", None),
+    (22.3, "work", "Some drive to work.", None),
+    (25.7, "living", "Some drive for a living.", None),
+    (29.7, "save", "Some save lives.", None),
+    (32.6, "just", "And some... just drive.", "And some… just drive."),
+    (37, "way", "And every one of them has to find a way.", None),
+    (45.9, "astar", "A star. Found it.", "A*. Found it."),
+    (50, "dijkstra", "Dike-struh. Found it.", "Dijkstra. Found it."),
+    (54.5, "bfs", "B, F, S. Found... a detour.", "BFS. Found… a detour."),
+    (59.4, "dfs", "And D, F, S?", "And DFS?"),
+    (63, "looking", "Still looking.", None),
+    (68.5, "still", "Still... looking.", "Still… looking."),
+    (78, "lost", "One hour, thirty-five minutes.", ""),
+    (85, "lights", "But one hundred thirty-three lights stand in their way.", "But 133 lights stand in their way."),
+    (94, "learned", "So the lights... learned to think.", "So the lights… learned to think."),
+    (101, "idea", "The idea is simple. Count the cars... then stay, or switch.", "The idea is simple. Count the cars… then stay, or switch."),
+    (110.6, "real", "Now the real one. Twenty-five numbers in... one decision out.", "Now the real one. 25 numbers in… one decision out."),
+    (122, "trained", "Forty-nine networks trained.", "49 networks trained."),
+    (126.6, "job", "One got the job.", None),
+    (135, "same", "Same city. Same cars. Smarter lights.", None),
+    (142, "less", "Twenty-two percent less waiting.", ""),
+    (150, "wrong", "Until something goes wrong.", None),
+    (157, "sirens", "Sirens.", None),
+    (163, "rain", "Rain.", None),
+    (171.6, "closed", "Closed streets.", None),
+    (176.3, "night", "Night.", None),
+    (178.8, "day", "And day.", None),
+    (187, "title", "Drive Around.", ""),
+    (198.5, "wait", "Wait...", "Wait…"),
+    (202.6, "onemore", "There is one more thing.", None),
+    (207.3, "go", "Go.", ""),
+    (211.3, "script", "JavaScript.", ""),
+    (215.3, "blood", "Blood.", ""),
+    (218, "language", "How many cars can each of them drive?", None),
+    (228.5, "first", "Go drops out first.", None),
+    (232.5, "then", "Blood and JavaScript race on.", None),
+    (237.5, "keeps", "But outside the browser... Go catches up with Blood.", "But outside the browser… Go catches up with Blood."),
+    (247.5, "ride", "Take it for a drive.", None),
 ]
-END = 243.5
+END = 261.5
+SLOWLY = {"wait", "onemore"}  # spoken with more weight
 
-# When each car has the picture to itself, in the order of shots.mjs: shorter and shorter, and the last one gets time again.
-CARS = [22, 23, 24, 25, 25.75, 26.5, 27.25, 28, 28.5, 29, 29.5, 30]
-FILMED = [2 + 0.5 * k for k in range(len(CARS))]  # the same moments in the shot, in seconds
+# The showroom: which car of shots.mjs is seen from which beat on, so that the voice and the pictures say the same.
+LINE, EACH = 2, 0.8  # as in shots.mjs: every car has its own piece of the shot
+SHOWROOM = [(22, 0), (23, 1), (24, 3), (25, 5), (25.7, 2), (26.9, 7), (28, 8), (29, 4), (29.7, 9), (31.2, 10), (32.6, 6), (33.9, 11)]
+CARS = [at for at, _ in SHOWROOM]
+def showroom(start, end):
+    """Seconds here, seconds in the shot: from one piece to the next it jumps."""
+    points = [(0, 0), ((CARS[0] - start) * BEAT, LINE)]
+    for (at, car), (until, _) in zip(SHOWROOM, SHOWROOM[1:] + [(end, 0)]):
+        piece = LINE + EACH * car
+        points += [((at - start) * BEAT, piece), ((until - start) * BEAT, piece + (until - at) * BEAT)]
+    return points
 
 # beat, shot, seconds into the shot, pictures per picture (or a list of points: seconds here, seconds in the shot)
 CUTS = [
     (0, "river", 0, 1),
     (10, "streaks", 0, 1),
-    (18, "cars", 0, [(0, 0), *(((at - 18) * BEAT, shot) for at, shot in zip(CARS, FILMED)), (7, 8.5)]),
-    (32, "dive", 0, 1.3),
-    (40, "search", 0, 1),
-    (79, "queue", 0, 1),
-    (89, "think", 0, 1),
-    (96, "mind", 0, 1),  # one decision in slow motion, then faster and faster
-    (112, "compare", 0, 1),
-    (126, "crash", 0, 1),
-    (134, "rescue", 0, 1.3),
-    (140, "rain", 0.7, 1),
-    (145, "seat", 0, 1.3),
-    (149, "map", 0, 1.3),
-    (154, "day", 0.8, 1.3),
+    (18, "cars", 0, showroom(18, 36)),
+    (36, "dive", 0, 1.3),
+    (44, "search", 0, 1),
+    (83, "queue", 0, 1),
+    (93, "think", 0, 1),
+    (100, "mind", 0, 1),  # one decision in slow motion, then faster and faster
+    (134, "compare", 0, 1),
+    (148, "crash", 0, 1),
+    (156, "rescue", 0, 1.3),
+    (162, "rain", 0.7, 1),
+    (167, "seat", 0, 1.3),
+    (171, "map", 0, 1.3),
+    (176, "day", 0.8, 1.3),
     # Glimpses: a few pictures each.
-    (161, "dive", 2.2, 1),
-    (161.4, "think", 3, 1),
-    (161.8, "search", 15.5, 1),
-    (162.2, "queue", 2, 1),
-    (162.6, "rescue", 2, 1),
-    (163, "end", 0, 1),
-    (175, None, 0, 1),
-    (182, "domains", 0, 1),
-    (206, "languages", 0, [(0, 0), (2.6, 5.9), (6.75, 11.4)]),
-    (219.5, "outside", 0, 1),  # drawn by cut.py
-    (227.5, "ahead", 0, 1),
+    (183, "dive", 2.2, 1),
+    (183.4, "think", 3, 1),
+    (183.8, "search", 15.5, 1),
+    (184.2, "queue", 2, 1),
+    (184.6, "rescue", 2, 1),
+    (185, "end", 0, 1),
+    (197, None, 0, 1),
+    (206, "domains", 0, 1),
+    (224, "languages", 0, [(0, 0), (2.6, 5.9), (6.75, 11.4)]),
+    (237.5, "outside", 0, 1),  # drawn by cut.py
+    (245.5, "ahead", 0, 1),
 ]
 
 # beat, until, big, small, colour. They slam in, with a hit in the music, and only while they are said.
 WHITE, AMBER, BLUE, RED, YELLOW = "#ffffff", "#ffb347", "#45c4ff", "#ff3a4f", "#ffd02e"
 CARDS = [
     (11, 14, "2,000 DRIVERS", "", WHITE),
-    (74, 79, "{lost}", "", AMBER),
-    (81.6, 85, "133 LIGHTS", "", RED),
-    (120, 125, "{less}% LESS WAITING", "", AMBER),
-    (165, 174, "DRIVEAROUND", "", WHITE),
-    (186.3, 188.3, "GO", "", WHITE),
-    (190.3, 192.3, "JAVASCRIPT", "", WHITE),
-    (194.3, 196.3, "BLOOD", "", WHITE),
-    (233.5, 241.5, "DRIVEAROUND", "github.com/igor-eremn/drive_around", WHITE),
+    (78, 83, "{lost}", "", AMBER),
+    (85.6, 89, "133 LIGHTS", "", RED),
+    (142, 147, "{less}% LESS WAITING", "", AMBER),
+    (187, 196, "DRIVEAROUND", "", WHITE),
+    (251.5, 259.5, "DRIVEAROUND", "github.com/igor-eremn/drive_around", WHITE),
 ]
-COLLIDE = 198  # when the three worlds meet
+STRIPS = [207, 211, 215]  # when each language cuts in
 METHODS = ["A*", "DIJKSTRA", "BFS"]  # over the three maps; DFS then gets the whole picture

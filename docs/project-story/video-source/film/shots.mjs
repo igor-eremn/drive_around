@@ -24,7 +24,7 @@ const only = (...panels) => `.hud > *, .right > *, .bottom > * {display:none!imp
 /** A dark studio with every model of car: a row whose headlights come on, then each one by itself. Times for the cut: LINE, then one car every EACH seconds. */
 async function showroom(set) {
   const [THREE, { buildCar, carShapes, BEACONS }] = await Promise.all([set.load("/deps/three.js"), set.load("/src/scene/carGeometry.ts")]);
-  const [LINE, EACH] = [2, 0.5];
+  const [LINE, EACH] = [2, 0.8];
   const paints = ["#1b53d9", "#0a9a8c", "#2fa4e7", "#f26a1b", "#7b3fc4", "#0a9a8c", "#f2400f", "#ffbe0b", "#1b53d9", "#f26a1b", "#f7f6f2", "#f7f6f2"];
   const canvas = document.createElement("canvas");
   canvas.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:99999";
@@ -95,7 +95,7 @@ async function showroom(set) {
       camera.position.set(8.2 - 1.2 * ease(k), 1.15 + 0.35 * k, -22 + 2 * ease(k));
       camera.lookAt(-2.4, 0.95, -11.5);
     } else {
-      const n = Math.min(11, Math.floor((s - LINE) / EACH + 1e-6)), u = s - LINE - n * EACH, k = Math.min(1, u / (n === 11 ? 1.1 : 0.62));
+      const n = Math.min(11, Math.floor((s - LINE) / EACH + 1e-6)), u = s - LINE - n * EACH, k = Math.min(1, u / (n === 11 ? 1.3 : 0.8));
       cars.forEach((c, i) => (c.car.visible = i === order[n]));
       const c = cars[order[n]], [from, to] = views[n], e = ease(k), long = Math.max(c.length, 3.2);
       const [a, h, side] = from.map((v, i) => v + (to[i] - v) * e);
@@ -172,15 +172,25 @@ async function hunt(set) {
   return { at, about: JSON.stringify({ runs: race.runs.map((r, k) => ({ method: r.method, blocks: blocks[k], seconds: r.seconds, found: k < 3 ? blocks[k] / pace : FIRST + ALL })), first: FIRST, ticks, drawn: FIRST + ALL + 1.8 }) };
 }
 
-const SEEN = fs.readFileSync(new URL("mind.json", import.meta.url), "utf8");
+/** Every network that was trained and kept, each once, with the one in the app first. */
+function networks() {
+  const folder = new URL("../../data/", import.meta.url), found = new Map();
+  const read = (name) => { const { inputs, weights } = JSON.parse(fs.readFileSync(new URL(name, folder), "utf8")); if (weights) found.set(weights.join(), { ins: inputs, weights: weights.map((w) => +w.toFixed(3)) }); };
+  read("best-network.json");
+  for (const name of fs.readdirSync(folder, { recursive: true }).filter((n) => n.endsWith(".json")).sort()) read(name);
+  return [...found.values()];
+}
+const { seen } = JSON.parse(fs.readFileSync(new URL("mind.json", import.meta.url), "utf8"));
+/** When the idea, the real network and all the trained ones appear, when the best is picked, and the end: seconds. */
+const STEPS = [0, 5.2, 11, 13.4, 17];
 
 export const shots = {
   /** Inside the network. */
-  mind: { seconds: 8, within: true, prepare: `(set) => (${mind})(set, ${SEEN})` },
-  /** Go, JavaScript and Blood open their worlds at these seconds, and collide at the last one. */
-  domains: { seconds: 12.5, within: true, prepare: `(set) => (${domains})(set, [2, 4, 6, 8])` },
+  mind: { seconds: 17, within: true, prepare: `(set) => (${mind})(set, ${JSON.stringify({ seen, nets: networks(), steps: STEPS })})` },
+  /** Go, JavaScript and Blood: each strip cuts in at its second. */
+  domains: { seconds: 9.5, within: true, prepare: `(set) => (${domains})(set, [0.5, 2.5, 4.5])` },
   /** Every model of car. */
-  cars: { seconds: 9, within: true, prepare: showroom },
+  cars: { seconds: 12.4, within: true, prepare: showroom },
   /** Low over the river, toward the tall buildings. */
   river: { seconds: 5.8, prepare: prepare(`await fill(150);
     return { at: (t) => set.look(between([640, 95, 335], [455, 66, 300], t), between([150, 0, 130], [70, 0, 90], t), 32) };`) },

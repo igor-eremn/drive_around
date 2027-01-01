@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from story import BEAT, CARDS, CARS, COLLIDE, CUTS, END, LINES
+from story import BEAT, CARDS, CUTS, END, LINES, STRIPS
 
 RATE = 48000
 voices, out = Path(sys.argv[1]), sys.argv[2]
@@ -94,35 +94,6 @@ def hat():
     return band(0.08, 6000, 14000) * np.exp(-time(0.08) * 60)
 
 
-def engine(pitch, seconds, size=1.0, load=1.0):
-    """A big V8: every firing is a blow into an exhaust pipe that rings, and no two cylinders hit equally hard.
-    `pitch` is firings a second over time, as (second, hertz). A larger `size` is a longer pipe, `load` is how hard it is driven."""
-    n = int(seconds * RATE)
-    turns = np.cumsum(np.interp(np.arange(n) / RATE, *zip(*pitch))) / RATE
-    fired = np.flatnonzero(np.diff(np.floor(turns))) + 1
-    blows = np.zeros(n)
-    cylinders = np.array([1, 0.62, 0.88, 0.5, 0.95, 0.7, 0.55, 0.82])
-    late = (fired + rng.normal(0, 0.0005, len(fired)) * RATE).astype(int).clip(0, n - 1)
-    blows[late] = cylinders[np.arange(len(fired)) % 8] * rng.uniform(0.85, 1.15, len(fired))
-    t = time(0.16)
-    pipe = sum(a * np.sin(2 * np.pi * f / size * t) * np.exp(-t * d) for f, a, d in ((72, 0.7, 26), (135, 1.0, 34), (260, 1.1, 46), (480, 0.9, 70), (940, 0.6, 110), (1900, 0.35, 190)))
-    pipe += 0.9 * band(0.16, 250, 4500) * np.exp(-t * 70)
-    sound = np.convolve(blows, pipe)[:n]
-    sound = np.tanh(sound / np.percentile(abs(sound), 97) * 2.4 * load)  # overdriven, as in the cinema
-    deep = np.fft.rfft(sound)
-    f = np.fft.rfftfreq(n, 1 / RATE)
-    sound = np.fft.irfft(deep * f**2 / (f**2 + 85**2) / (1 + (f / 5500) ** 4), n)  # the growl, without the mud below it
-    sound = sound / np.percentile(abs(sound), 99)
-    return (sound + 0.35 * band(seconds, 400, 5000) * abs(sound)) * np.clip(time(seconds) / 0.015, 0, 1)[:n] * np.clip((seconds - time(seconds)) / 0.1, 0, 1)[:n]
-
-
-def slam():
-    """Something very heavy falls shut: a deep drop, a dry crack and struck steel."""
-    t = time(1.1)
-    steel = sum(a * np.sin(2 * np.pi * f * t + f) * np.exp(-t * d) for f, a, d in ((97, 1, 7), (163, 0.8, 9), (271, 0.6, 12), (419, 0.45, 15), (683, 0.3, 20), (1130, 0.16, 28)))
-    return np.tanh(1.3 * drop(150, 42, 1.1, 18) * np.exp(-t * 8) + 0.7 * steel + 1.3 * band(1.1, 300, 7000) * np.exp(-t * 32))
-
-
 def siren(pitch, seconds):
     turn = 2 * np.pi * np.cumsum(pitch(time(seconds))) / RATE
     return np.tanh(1.6 * (np.sin(turn) + 0.35 * np.sin(2 * turn) + 0.25 * np.sin(3 * turn))) * np.clip(time(seconds) / 0.02, 0, 1) * np.clip((seconds - time(seconds)) / 0.08, 0, 1)
@@ -168,7 +139,7 @@ after = spot("queue")
 for beat in range(2, 18, 4):
     add(beat, taiko(0.6), 0.35, to=close)
     add(beat + 0.5, taiko(0.6), 0.2, to=close)
-for beat in np.arange(spot("dive"), silent - 1, 0.5):
+for beat in np.arange(spot("cars"), silent - 1, 0.5):
     if alone <= beat < after or rush <= beat < title or inside <= beat < spot("compare"):
         continue
     note = root(beat) + 24 + [0, *minor(root(beat))[1:], 12][int(beat * 2) % 4]
@@ -190,60 +161,40 @@ for k, (at, shot, *_) in enumerate(CUTS):
     if shot and at:
         add(at - 0.5, whoosh(), 0.22 if at < title - 2 or at >= title else 0.4, 0.6 if k % 2 else -0.6)
 for at, _, big, *_ in CARDS:
-    if back <= at < race:
-        continue  # the three worlds have sounds of their own
     strong = big in ("133 LIGHTS", "DRIVEAROUND") or "%" in big
     add(at, boom(), 0.75 if strong else 0.4)
     if strong:
         add(at, brass(root(at) if music(at) else 38), 0.42)
 
-# The garage: heavy switches, one after the other, over a motor that wakes up. Only the first and the last car land like a
-# blow. Between them one V8 pulls through two gears, without any bass, and every new car is no more than a gust of air.
-line, hero = spot("cars"), CARS[-1]
-switch = slam()[: RATE // 3] * np.exp(-time(1 / 3) * 9)
-for k in range(12):
-    add(line + (0.15 + k * 0.13) / BEAT, switch, 0.12 + 0.01 * k, -0.6 + k * 0.1)
-add(line, engine([(0, 17), (1.2, 21), (2.0, 44)], 2, 1.25) * np.linspace(0.3, 1, 2 * RATE), 0.38, to=close)
-add(CARS[0], slam(), 1.9, to=close)
-add(CARS[0], taiko(0.8), 0.9, to=close)
-pull = (hero - CARS[0]) * BEAT - 0.18  # then a breath before the last one
-climb = engine([(0, 46), (1.45, 128), (1.53, 84), (2.95, 178), (3.03, 122), (pull, 215)], pull, 1.0, 1.1)
-add(CARS[0], climb * np.linspace(0.45, 1, len(climb)), 0.62, to=close)
-add(CARS[0], climb * np.linspace(0.45, 1, len(climb)), 0.10)
-for k, at in enumerate(CARS[1:-1]):
-    gust = band(0.22, 700, 5000) * np.sin(np.pi * np.clip(time(0.22) / 0.22, 0, 1)) ** 2
-    add(at - 0.22, gust, 0.10, 0.7 if k % 2 else -0.7, close)
-roar = engine([(0, 58), (0.40, 205), (0.46, 128), (0.86, 250), (0.92, 165), (1.4, 290), (1.9, 120)], 1.9, 1.0, 1.5)
-add(hero, roar * np.clip((1.9 - time(1.9)) / 0.7, 0, 1), 0.72, to=close)
-add(hero, roar * np.clip((1.9 - time(1.9)) / 0.7, 0, 1), 0.2)
-add(hero, boom(), 0.8)
-add(hero, slam(), 0.7)
-add(hero, brass(38), 0.5)
-
-# Inside the network, in step with `decisions` in drawn.mjs: one thought in slow motion, then a storm of them.
-moment = np.arange(0, 8, 0.001)
-done = np.where(moment < 1, moment * 2.2, np.where(moment < 3.9, 2.2 + (moment - 1) / 2.9 * 0.98, 3.18 + (np.exp((moment - 3.9) * 1.25) - 1) * 1.7))
-when = lambda n: moment[np.searchsorted(done, n)] / BEAT
-add(inside + 1 / BEAT, drop(190, 34, 2.2, 2.2), 0.5, to=close)  # time slows down
-for beat in (2, 3.1, 4.6, 5.7):
-    add(inside + beat, taiko(0.5), 0.34, to=close)
+# Inside the network, in step with drawn.mjs (STEPS there): a small idea, one real thought in slow motion, then a storm, and at last one that is chosen.
+REAL, ALL, PICK = 5.2, 11, 13.4
+for second, note in ((1.6, 74), (3.85, 69)):  # stay, switch
+    add(inside + second / BEAT, bell(note), 0.30)
+for k in range(8):  # cars arrive at the red light
+    add(inside + (2.2 + 0.055 * k) / BEAT, tick(0.1 * k), 0.22, to=close)
+add(inside + (REAL - 0.8) / BEAT, whoosh(), 0.35)
+moment = np.arange(0, ALL - REAL, 0.001)
+done = np.where(moment < 0.8, moment * 2.75, np.where(moment < 3.5, 2.2 + (moment - 0.8) / 2.7 * 0.98, 3.18 + (np.exp((moment - 3.5) * 1.25) - 1) * 1.7))
+when = lambda thought: (REAL + moment[np.searchsorted(done, thought)]) / BEAT
+add(inside + (REAL + 0.8) / BEAT, drop(190, 34, 2.0, 2.2), 0.35, to=close)  # time slows down
 for k in range(9):  # the light reaches the cells
     add(inside + when(2.34) + k * 0.13, bell(74 + [0, 3, 7, 12, 10, 15, 12, 19, 24][k]), 0.05 + 0.006 * k, -0.8 + 0.2 * k)
 add(inside + when(2.8), bell(62), 0.34)
-add(inside + when(2.8), boom(), 0.45)
 last = -1
-for thought in np.arange(3.4, done[-1] - 0.5, 1):  # no more than sixteen a second, or it is only a buzz
+for thought in np.arange(3.4, done[-1] - 0.5, 1):  # no more than eleven a second, or it is only a buzz
     at = when(thought)
-    if (at - last) * BEAT < 0.062:
+    if (at - last) * BEAT < 0.09:
         continue
-    last, u = at, at / 16
-    add(inside + at, pluck(50 + [0, 3, 7, 12, 15, 19, 24][int(at * 2) % 7] + 12 * (u > 0.75)), 0.30 + 0.30 * u, 0.6 * (-1) ** int(thought), close)
-add(inside + 9, riser(7), 0.6)
-add(inside + 8, pad(38, 4.6) * np.linspace(0.3, 1, int(4.6 * RATE)), 0.3)
-add(spot("compare"), boom(), 0.6)
+    last = at
+    add(inside + at, pluck(50 + [0, 3, 7, 12, 15, 19, 24][int(at * 2) % 7]), 0.22, 0.6 * (-1) ** int(thought), close)
+add(inside + ALL / BEAT, pad(38, 5.5), 0.25)
+add(inside + (PICK - 2.2) / BEAT, riser(2.2 / BEAT), 0.3)
+add(inside + PICK / BEAT, boom(), 0.5)
+for k, note in enumerate((62, 69, 74, 77)):
+    add(inside + PICK / BEAT + 0.15 * k, bell(note), 0.28 - 0.04 * k, 0.3 * k - 0.45)
 
-# Three worlds open: the air is pulled in, and then each has a chord and a voice of its own. They meet in one blow.
-add(back, riser(4), 0.42)
+# Three worlds cut in, one after the other: a blow, a chord, and a voice of its own. The last blow is the hardest.
+add(back, riser(STRIPS[0] - back), 0.4)
 t3 = time(2.3)
 swell = np.clip(t3 / 0.5, 0, 1) * np.clip((2.3 - t3) / 0.6, 0, 1)
 orbit = sum(np.sin(2 * np.pi * hz(50 + s) * t3 + 2.5 * np.sin(2 * np.pi * (0.9 + 0.3 * k) * t3)) for k, s in enumerate((0, 7, 12, 19, 24)))
@@ -252,18 +203,13 @@ for at in rng.uniform(0.1, 2.0, 26):
     crack = band(0.07, 1500, 9000) * np.exp(-time(0.07) * 60)
     sparks[int(at * RATE) : int(at * RATE) + len(crack)] += crack
 lake = np.tanh(2.5 * sum(np.sin(2 * np.pi * f * t3) for f in (36.7, 55, 73.6, 110.6, 155.6))) * (0.75 + 0.25 * np.sin(2 * np.pi * 5.5 * t3))
-for k, (voice, loud, chord) in enumerate(((orbit, 0.05, 38), (sparks, 0.30, 41), (lake, 0.12, 36))):
-    at = back + 4 + 4 * k
-    add(at - 1.2, whoosh(), 0.5, 0)
-    add(at, boom(), 0.8)
-    add(at, brass(chord), 0.34 + 0.04 * k)
-    add(at, voice * swell, loud, (-0.4, 0.4, 0)[k])
-add(COLLIDE - 2, riser(2), 0.45)
-add(COLLIDE, boom(), 1.0)
-add(COLLIDE, slam(), 0.8)
-add(COLLIDE, brass(38), 0.55)
-add(COLLIDE, lake * swell, 0.10)
-add(COLLIDE + 0.2, sparks * swell, 0.22, 0.4)
+for k, (at, voice, loud, chord) in enumerate(zip(STRIPS, (orbit, sparks, lake), (0.05, 0.28, 0.11), (38, 41, 36))):
+    if k:
+        add(at - 0.5, whoosh(), 0.5, 0.5)
+    add(at, boom(), (0.7, 0.7, 1.0)[k])
+    add(at, brass(chord), (0.32, 0.36, 0.5)[k])
+    add(at, voice * swell, loud, (-0.5, 0, 0.5)[k])
+    add(at + 0.7, bell(chord + 48), 0.10, (-0.5, 0, 0.5)[k])  # its headlights go on
 add(race, boom(), 0.5)
 
 # The search: a tick for every few blocks, and a bell for each way that is found.
@@ -289,8 +235,6 @@ add(crash - 1.4, siren(lambda t: 1150 - 250 * t + 40 * np.sin(2 * np.pi * 31 * t
 add(montage, siren(yelp, 3.0) * np.linspace(1, 0.5, 3 * RATE), 0.13, -0.3)
 wet = band(2.8, 1500, 9000)
 add(spot("rain"), wet * np.clip(time(2.8) / 0.1, 0, 1) * np.clip((2.8 - time(2.8)) / 0.4, 0, 1), 0.16, to=close)
-add(spot("seat"), engine([(0, 48), (1.3, 105), (2, 118)], 2.0), 0.22, to=close)
-add(spot("ahead"), engine([(0, 40), (3, 74), (4, 56), (7, 90)], 7) * np.linspace(1, 0.2, 7 * RATE), 0.12, to=close)
 for at, beats in ((montage, 6), (title, 4), (CARDS[-1][0], 6)):
     add(at - beats, riser(beats), 0.3)
 
