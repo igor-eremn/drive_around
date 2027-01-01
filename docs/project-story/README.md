@@ -605,6 +605,19 @@ should feel like an anime or action trailer, with a false ending: "One. More. Th
 `video-source/film/story.py`. The voice is deeper, the music is made from sine waves and noise, and the titles slam in with speed lines. The language race comes after
 the false ending and says both halves of the truth: in the browser Go falls behind, outside of it Go catches up with Blood.
 
+**Less to read, more to see (Igor).** The first cut had too much text that nobody spoke, and it showed the four searches only once they were finished. In the second cut, words appear
+large only while the voice says them, and the panels are gone.
+
+- **The search happens in front of you (Igor).** A*, Dijkstra and BFS find their ways within five seconds. Then DFS gets the whole picture: slow at first, then up to about 20 times as fast, with
+  ticking that speeds up too. Its way would take 1 hour 35 minutes, against 2 minutes with A*.
+- **BFS was too good (Igor).** On the trip in the first cut, BFS happened to find the same way as A*, though it had to look at four times as many blocks. That can happen, but it isn't typical. The
+  recorder now picks a trip where BFS ends up on a detour, as it usually does.
+- **A showroom (Igor).** All twelve kinds of vehicles flash by, each with its own sound: motors, a horn, air brakes, sirens. The close-ups showed two mistakes in the models, which are
+  fixed in the app too: you could look through a car above its wheels, and the sports car's front fender was lower than its wheel arch.
+- **Effects from anime (Igor).** Hard hits get impact frames, two pictures in black and white ink and two inverted. Just before the title, scenes flash by for a few pictures each.
+  `flashes.py` checks that there are never more than three flashes in a second, the limit that is safe for most people with photosensitive epilepsy.
+- **One line was wrong.** "Then JavaScript" sounded as if Blood always beats JavaScript. Our own measurements go both ways, so the voice now says that both race on.
+
 **Two cars in one place (Igor).** In the old film Igor saw a yellow taxi stuck inside a green pickup. That was no drawing mistake. A car that changed lanes counted as being
 in the new lane at once, while it was still half in the old one, so the driver behind no longer saw it. With 2,000 cars, about three pairs overlapped at any moment, up
 to 2.6 metres deep. Now a car counts in both lanes until it is across, and keeps its distance from the cars in both.

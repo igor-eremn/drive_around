@@ -55,7 +55,7 @@ async function helpers() {
   const mix = (a, b, t) => a + (b - a) * t;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   window.set = {
-    app: useApp, net, mix, wait, city: useApp.getState().city,
+    app: useApp, net, load, mix, wait, city: useApp.getState().city,
     soft: (t, a = 0, b = 1) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * x * (x * (x * 6 - 15) + 10); },
     between: (a, b, t) => a.map((v, i) => mix(v, b[i], t)),
     stats: () => useApp.getState().stats[0],
