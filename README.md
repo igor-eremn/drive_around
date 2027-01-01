@@ -48,7 +48,7 @@ trips get done. The smart lights never practised in rain, and still bring 7% mor
 **Start the rush hour.** Press *Rush hour*. About 1,460 of the 2,000 drivers set off for work downtown, park in garages, and then all drive home again. The card counts
 how many have arrived. Use *Compare* to let both kinds of lights face it: with the smart lights everyone is at work after 19 minutes instead of 24 (average of 10 runs).
 
-![Two cities in the same rush hour: with the timer 1,244 of 1,460 drivers are at work, with smart lights everyone has arrived and the way home begins](docs/images/rush-hour.jpg)
+![Two cities in the same rush hour: with the timer 1,244 of 1,460 drivers are at work, with smart lights the way home has already begun](docs/images/rush-hour.jpg)
 
 **Watch how a route is found.** Press *Find a way*. Four methods look for the same way on flat maps, side by side and about 200,000 times slower than in reality: A\*, which the cars use, Dijkstra, BFS and DFS.
 Blue is where each has looked, amber is the way it found. Click any two streets to choose your own trip.
