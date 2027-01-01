@@ -510,6 +510,16 @@ same seeds: help comes after 70 instead of 81 seconds on average, and the slow c
 **Better cars (Igor).** Igor found the models too simple. They were stacked boxes with nine-sided wheels. Now each body is one curved skin with cut-out wheel arches, and has doors, rims, mirrors, plates and lamps that wrap around the corner.
 Only cars near the camera get all of it; the others have a quarter of the triangles and the same outline. The city still runs at 60 fps with 2,000 cars. The models were judged in a "garage", a page that showed all twelve side by side.
 
+**A film for the README (Igor, 31 December).** Visitors should understand the project without reading. So the film shows it in 76 seconds: the city, one driver, the lights that learned,
+the comparison, an ambulance, night and day. Decisions along the way:
+
+- **The app films itself with its own clock.** The last video was recorded live, so it could drop pictures. Now each picture waits until it is drawn.
+- **No diagrams.** The app shows its own reasons, for example "The network expects 3% less waiting if it stays".
+- **Only numbers from the final test.** The split screen is one run; the 22% is the average over 10 runs.
+- **The music is made from sine waves**, so nobody else's rights are involved.
+- **The close-ups found a flaw:** the hazard lights of a wreck shone through its wheel arches. Fixed in the app.
+- **GitHub doesn't play videos that lie in a repository.** So the README shows a moving picture that leads to the film.
+
 **Its own repository? (Igor)** Igor suggested one for a Blood backend. Not yet: the two versions have to change together, and there is no Blood backend so far. If there is one, it gets its own.
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
@@ -536,7 +546,7 @@ story up to the final test, as a presentation about the project, without naming 
 
 ## Material for the final video
 
-- **Videos:** [how it will learn](../learning-lights.mp4), [the first run](../first-training.mp4),
+- **Videos:** [the film](../drive-around.mp4), [how it will learn](../learning-lights.mp4), [the first run](../first-training.mp4),
   [what went wrong](../training-progress.mp4), [road sensors](../road-sensors.mp4), and
   [the whole story up to the final test](../how-the-lights-learned.mp4). Their sources are in [video-source](video-source/).
 - **Data of the copying test:** [data/copy-test](data/copy-test/).

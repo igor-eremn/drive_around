@@ -4,6 +4,10 @@ A city at night, photographed with the shutter left open. Every car draws its wa
 a red glow where it stands. A Go server simulates up to 2,000 cars, and 133 traffic lights that taught themselves when to switch.
 A React and Three.js app draws it in the browser.
 
+[![A flight down to one car, a traffic light that decides by itself, an ambulance driving through the gap others leave for it, and night turning into day](docs/images/film.gif)](https://github.com/igor-eremn/drive_around/raw/main/docs/drive-around.mp4)
+
+**[Get the film](https://github.com/igor-eremn/drive_around/raw/main/docs/drive-around.mp4)** (76 seconds, with sound and captions, 9 MB): what the project is, in one go. Every picture comes from the app.
+
 ![The city at night: streaks of light along the streets, red queues at the lights](docs/images/night.jpg)
 
 ![How to read it: white streaks are fast cars, gold is normal speed, red glow is standing still](docs/images/drawing-streaks.svg)
@@ -117,7 +121,7 @@ training (237 s against 234 s), and about 180 s after it. *Compare* → *before 
 **Why the city still looks busy with smart lights:** a driver who arrives soon sets off again, so the streets stay full either way. What changes is how many
 people arrive. That is what the chart in *Compare* shows.
 
-How it works, and how we got there:
+How it works, and how we got there. GitHub doesn't play videos from a repository: press *View raw* to download one.
 
 - **[Watch what is new](docs/new-look.mp4)** (with sound): the night, the driving, crashes, and the lights' final test
 - **[Watch the whole story](docs/how-the-lights-learned.mp4)** (4 minutes, with sound), up to the first final test
