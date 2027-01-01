@@ -35,6 +35,11 @@ light on its way turns green for it, and drivers move aside so it can pass throu
 
 ![A police car swings out and drives through the gap that a bus and three cars leave for it](docs/images/rescue-lane.jpg)
 
+**Switch to day.** Press *Night* to turn it off. Houses are brick, plaster and concrete, streets have cracks, and you can see who sits in the cars. A slower computer
+gets plain surfaces by itself.
+
+![A street by day: brick and plaster houses, cars with seats and drivers inside, and a green light](docs/images/day.jpg)
+
 **Let it rain.** Press *Rain*. Streets shine, and a car needs twice the distance to stop, so drivers go slower and keep more room. About 12% fewer
 trips get done. The smart lights never practised in rain, and still bring 7% more drivers home than the timer does on a dry day (2,000 cars).
 

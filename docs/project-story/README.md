@@ -578,6 +578,15 @@ surfaces. True mirrors would draw the city twice, motion blur would hide the car
 - **Only at night.** By day the city stays a white model, and the flat map stays a plan.
 - **No night sky (Igor).** Stars and clouds were next on the list. Igor dropped them as not useful.
 
+**A city made of something (Igor, 31 December).** Igor asked for better textures by day and night and more advanced cars, but only where the computer can handle them.
+
+- **From model to city.** By day the buildings had been blank white plaster since the architect's model. Now they are brick, concrete, plaster and glass, with windows, tiled roofs, asphalt, paving and grass.
+- **Computed, not downloaded.** Every material is worked out from the position. Nothing to load, and no licences to check in a public repository.
+- **Cars that drive.** Wheels had never turned. Now they turn and steer, bodies lean, and there is a driver behind the glass.
+- **Measure, don't guess.** A browser only tells the name of the graphics card, if at all. So everyone starts with everything, and a computer that falls under 40 pictures per second steps down. Slowed down on purpose, it dropped the surfaces first and the
+  extra pixels and glow after that.
+- **Corrections after looking:** tree edges stayed white, dark brick and grass vanished at night, and sloped roofs looked snowed in.
+
 **Its own repository? (Igor)** Igor suggested one for a Blood backend. Not yet: the two versions have to change together, and there is no Blood backend so far. If there is one, it gets its own.
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the

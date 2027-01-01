@@ -342,6 +342,13 @@ pace is fair. Behind it the city goes on, but isn't drawn. "Block" in the app me
 - **Night** (`model.night`, 1 at night): lamps light the ground through one painted map, every wall has its own lit windows, and water reflects the lamps.
 - **Cars** (`carBody.ts`, `carGeometry.ts`): each body is a skin over cross-sections along the car, with cut-out wheel arches; lamps, stripes and door gaps are laid onto it. Every kind exists twice: about 3,000 triangles
   within 100 m of the camera, and about 700 with the same outline farther away. Paint and glass reflect the sky and the street lamps, read from the lamp light map.
+- **Surfaces** (`surfaces.ts`, on while `model.rich` is 1): the color of a wall or floor says what it is made of, and the shader draws that material from the position in metres. Each pattern fades before it gets smaller than a pixel, or it would flicker.
+  Windows by day sit exactly where the lit ones are at night.
+- **Moving parts** (`Cars.tsx`, close cars only): a vertex knows which wheel it belongs to, and the graphics card turns it by the metres the car has driven. The body leans by the difference between a quick and a slow average of its speed.
+  Seats and driver are not built: the shader works out what a look through the window would hit. Parked cars have no driver.
+- **Mirrors:** paint and glass follow the mirrored look in six steps through the map of building heights, and show a building where it hits one.
+- **Keeping up** (`Scene.tsx`): the app measures instead of guessing from the computer's name. It starts with everything and steps down twice when it stays under 40 pictures per second: first surfaces, then glow and extra pixels. It goes back up only
+  when the page is loaded again. Without the limit of 60, an M1 Max draws 160 to 343 with everything on (2,000 cars, 2880 × 1800 pixels).
 - **Light trails** (`Trails.tsx`): a texture holds the last 30 places of every car, one every 0.3 s of city time. One instanced ribbon draws them all.
   Speed sets the colour. Standing cars glow red instead, and streaks fade close to the camera.
 - **Light cones** (`lightCones.ts`): each shows its far wall, brighter where the eye looks through more lit air, so edges are soft without tracing rays. Lamps show them up to 420 m away, headlights up to 180 m. Close to the eye they fade, or
