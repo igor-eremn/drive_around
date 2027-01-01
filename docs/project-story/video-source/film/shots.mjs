@@ -187,8 +187,8 @@ const STEPS = [0, 5.2, 11, 13.4, 17];
 export const shots = {
   /** Inside the network. */
   mind: { seconds: 17, within: true, prepare: `(set) => (${mind})(set, ${JSON.stringify({ seen, nets: networks(), steps: STEPS })})` },
-  /** Go, JavaScript and Blood: each strip cuts in at its second. */
-  domains: { seconds: 9.5, within: true, prepare: `(set) => (${domains})(set, [0.5, 2.5, 4.5])` },
+  /** Go, JavaScript and Blood in three strips: torn apart, into the eyes, in their worlds, face to face, and when each name is said. */
+  domains: { seconds: 11.2, within: true, prepare: `(set) => (${domains})(set, { TEAR: 1, EYES: 2.5, BODY: 4.5, FACE: 5, said: [5.2, 5.95, 7.35] })` },
   /** Every model of car. */
   cars: { seconds: 12.4, within: true, prepare: showroom },
   /** Low over the river, toward the tall buildings. */

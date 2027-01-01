@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from story import BEAT, CARDS, CUTS, END, LINES, STRIPS
+from story import BEAT, BODY, CARDS, CUTS, END, EYES, FACE, LINES, TEAR
 
 RATE = 48000
 voices, out = Path(sys.argv[1]), sys.argv[2]
@@ -193,23 +193,33 @@ add(inside + PICK / BEAT, boom(), 0.5)
 for k, note in enumerate((62, 69, 74, 77)):
     add(inside + PICK / BEAT + 0.15 * k, bell(note), 0.28 - 0.04 * k, 0.3 * k - 0.45)
 
-# Three worlds cut in, one after the other: a blow, a chord, and a voice of its own. The last blow is the hardest.
-add(back, riser(STRIPS[0] - back), 0.4)
-t3 = time(2.3)
-swell = np.clip(t3 / 0.5, 0, 1) * np.clip((2.3 - t3) / 0.6, 0, 1)
-orbit = sum(np.sin(2 * np.pi * hz(50 + s) * t3 + 2.5 * np.sin(2 * np.pi * (0.9 + 0.3 * k) * t3)) for k, s in enumerate((0, 7, 12, 19, 24)))
-sparks = np.zeros(len(t3))
-for at in rng.uniform(0.1, 2.0, 26):
-    crack = band(0.07, 1500, 9000) * np.exp(-time(0.07) * 60)
-    sparks[int(at * RATE) : int(at * RATE) + len(crack)] += crack
-lake = np.tanh(2.5 * sum(np.sin(2 * np.pi * f * t3) for f in (36.7, 55, 73.6, 110.6, 155.6))) * (0.75 + 0.25 * np.sin(2 * np.pi * 5.5 * t3))
-for k, (at, voice, loud, chord) in enumerate(zip(STRIPS, (orbit, sparks, lake), (0.05, 0.28, 0.11), (38, 41, 36))):
-    if k:
-        add(at - 0.5, whoosh(), 0.5, 0.5)
-    add(at, boom(), (0.7, 0.7, 1.0)[k])
-    add(at, brass(chord), (0.32, 0.36, 0.5)[k])
-    add(at, voice * swell, loud, (-0.5, 0, 0.5)[k])
-    add(at + 0.7, bell(chord + 48), 0.10, (-0.5, 0, 0.5)[k])  # its headlights go on
+# Three worlds at the same time: wind, ink tears the picture, and then all three sound together, each from its own side.
+air = time((EYES - back) * BEAT)
+add(back, band(len(air) / RATE, 150, 900) * np.clip(air / 0.8, 0, 1), 0.16)
+add(TEAR - 0.25, band(0.45, 700, 7000) * np.exp(-time(0.45) * 9), 0.6, to=close)  # the tear
+add(TEAR, taiko(0.7), 0.7)
+add(TEAR, riser(EYES - TEAR), 0.45)
+def worlds(seconds):
+    t = time(seconds)
+    swell = np.clip(t / 0.25, 0, 1) * (0.4 + 0.6 * t / seconds) * np.clip((seconds - t) / 0.3, 0, 1)
+    orbit = sum(np.sin(2 * np.pi * hz(50 + s) * t + 2.5 * np.sin(2 * np.pi * (0.9 + 0.3 * k) * t)) for k, s in enumerate((0, 7, 12, 19, 24)))
+    sparks = np.zeros(len(t))
+    for at in rng.uniform(0.05, seconds - 0.1, int(11 * seconds)):
+        crack = band(0.07, 1500, 9000) * np.exp(-time(0.07) * 60)
+        sparks[int(at * RATE) : int(at * RATE) + len(crack)] += crack
+    lake = np.tanh(2.5 * sum(np.sin(2 * np.pi * f * t) for f in (36.7, 55, 73.6, 110.6, 155.6))) * (0.75 + 0.25 * np.sin(2 * np.pi * 5.5 * t))
+    return (orbit * swell, 0.05, -0.7), (sparks * swell, 0.28, 0), (lake * swell, 0.09, 0.7)
+for at, until, blow, chord in ((EYES, BODY, 0.7, 0.34), (FACE, FACE + 6, 1.0, 0.5)):
+    add(at, boom(), blow)
+    add(at, brass(38), chord)
+    for voice, loud, pan in worlds((until - at) * BEAT):
+        add(at, voice, loud, pan)
+for k, beat in enumerate((EYES + 1, EYES + 1.5, EYES + 2, EYES + 2.5, EYES + 2.75, EYES + 3, EYES + 3.25, EYES + 3.5, EYES + 3.75)):  # into the eye: the heart beats faster
+    add(beat, taiko(0.7), 0.25 + 0.04 * k, to=close)
+add(BODY - 3, riser(3), 0.4)
+add(BODY, taiko(0.8), 0.8)
+for name, pan, note in (("go", -0.6, 74), ("script", 0, 77), ("blood", 0.6, 69)):
+    add(next(at for at, line, *_ in LINES if line == name), bell(note), 0.12, pan)
 add(race, boom(), 0.5)
 
 # The search: a tick for every few blocks, and a bell for each way that is found.

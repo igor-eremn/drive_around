@@ -624,8 +624,9 @@ large only while the voice says them, and the panels are gone.
 - **One false ending, not two (Igor).** "Wait. That's not it." and "One. More. Thing." right after each other were too much. Now it is "Wait…", more than a second of silence, and "There is one more thing."
   Without the silence it sounded like a computer.
 - **Triple domain expansion (Igor).** Go, JavaScript and Blood each have a world: cars circling a black sun, golden rings like JavaScript's event loop, a red moon over a lake. In the first version each
-  swallowed the whole screen. Igor showed how Jujutsu Kaisen does it: three slanted strips side by side, with ink and light raining down. Now each language cuts in with its own strip, and its
-  fighter is a car from the city, drawn in ink. Only the layout comes from the series, the drawings are our own.
+  swallowed the whole screen. In the second, three slanted strips came in one after the other. Igor then recorded the scene from Jujutsu Kaisen, and the point of it is that all three act at the same time. So now: one
+  grey evening with a sports car, a taxi and a truck; ink tears the picture into three strips; colour; all three cut to an eye at once, a headlight with that language's world in the iris, and the camera
+  falls in; then the three fronts, and the names quickly one after the other. Only the way of telling it comes from the series, the drawings are our own.
 - **The flash check earned its place.** It found up to 8 flashes a second in the first cut of these scenes. The pictures in ink now stand still, and the network is dimmer while the camera moves fast.
 - **Effects from anime (Igor).** Hard hits get impact frames, two pictures in black and white ink and two inverted. Just before the title, scenes flash by for a few pictures each.
   `flashes.py` checks that there are never more than three flashes in a second, the limit that is safe for most people with photosensitive epilepsy.

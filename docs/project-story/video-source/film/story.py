@@ -39,16 +39,16 @@ LINES = [
     (187, "title", "Drive Around.", ""),
     (198.5, "wait", "Wait...", "Wait…"),
     (202.6, "onemore", "There is one more thing.", None),
-    (207.3, "go", "Go.", ""),
-    (211.3, "script", "JavaScript.", ""),
-    (215.3, "blood", "Blood.", ""),
-    (218, "language", "How many cars can each of them drive?", None),
-    (228.5, "first", "Go drops out first.", None),
-    (232.5, "then", "Blood and JavaScript race on.", None),
-    (237.5, "keeps", "But outside the browser... Go catches up with Blood.", "But outside the browser… Go catches up with Blood."),
-    (247.5, "ride", "Take it for a drive.", None),
+    (216.4, "go", "Go.", ""),
+    (217.9, "script", "JavaScript.", ""),
+    (220.7, "blood", "Blood.", ""),
+    (223, "language", "How many cars can each of them drive?", None),
+    (232.5, "first", "Go drops out first.", None),
+    (236.5, "then", "Blood and JavaScript race on.", None),
+    (241.5, "keeps", "But outside the browser... Go catches up with Blood.", "But outside the browser… Go catches up with Blood."),
+    (251.5, "ride", "Take it for a drive.", None),
 ]
-END = 261.5
+END = 265.5
 SLOWLY = {"wait", "onemore"}  # spoken with more weight
 
 # The showroom: which car of shots.mjs is seen from which beat on, so that the voice and the pictures say the same.
@@ -89,9 +89,9 @@ CUTS = [
     (185, "end", 0, 1),
     (197, None, 0, 1),
     (206, "domains", 0, 1),
-    (224, "languages", 0, [(0, 0), (2.6, 5.9), (6.75, 11.4)]),
-    (237.5, "outside", 0, 1),  # drawn by cut.py
-    (245.5, "ahead", 0, 1),
+    (228, "languages", 0, [(0, 0), (2.6, 5.9), (6.75, 11.4)]),
+    (241.5, "outside", 0, 1),  # drawn by cut.py
+    (249.5, "ahead", 0, 1),
 ]
 
 # beat, until, big, small, colour. They slam in, with a hit in the music, and only while they are said.
@@ -102,7 +102,7 @@ CARDS = [
     (85.6, 89, "133 LIGHTS", "", RED),
     (142, 147, "{less}% LESS WAITING", "", AMBER),
     (187, 196, "DRIVEAROUND", "", WHITE),
-    (251.5, 259.5, "DRIVEAROUND", "github.com/igor-eremn/drive_around", WHITE),
+    (255.5, 263.5, "DRIVEAROUND", "github.com/igor-eremn/drive_around", WHITE),
 ]
-STRIPS = [207, 211, 215]  # when each language cuts in
+TEAR, EYES, BODY, FACE = 208, 211, 215, 216  # the three languages, as in shots.mjs: torn apart, into the eyes, in their worlds, face to face
 METHODS = ["A*", "DIJKSTRA", "BFS"]  # over the three maps; DFS then gets the whole picture

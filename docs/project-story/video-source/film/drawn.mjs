@@ -192,12 +192,14 @@ export async function mind(set, data) {
 }
 
 /**
- * Three programming languages, each in a strip of its own, as anime shows three fighters at once: slanted, in one strong colour, with ink and light raining down.
- * Behind each stands its world. Go: cars circle a black sun. JavaScript: golden rings that turn in each other, like its event loop. Blood: a red moon over
- * a red lake. In front of it stands its fighter, one of the city's vehicles, drawn in ink. `times`: when each strip cuts in and pushes the others aside.
+ * Three programming languages in three slanted strips, told the way an anime tells a triple domain expansion: always all three at the same time.
+ * `times`, in seconds: one grey scene with the three fighters in it; TEAR, ink tears it into strips; EYES, colour, and all cut to a headlight, the eye,
+ * with the world of that language in it as the iris, and the camera falls in; BODY, the fighters in their worlds; FACE, the fronts, lights blazing; then `said`, when each name is spoken.
+ * Go: cars circle a black sun. JavaScript: golden rings that turn in each other, like its event loop. Blood: a red moon over a red lake.
  */
-export async function domains(set, times) {
+export async function domains(set, { TEAR, EYES, BODY, FACE, said }) {
   const [THREE, { buildCar, carShapes }] = await Promise.all([set.load("/deps/three.js"), set.load("/src/scene/carGeometry.ts")]);
+  const { soft, mix } = set;
   const canvas = document.createElement("canvas");
   canvas.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:99999";
   document.body.append(canvas);
@@ -205,8 +207,12 @@ export async function domains(set, times) {
   gl.setPixelRatio(1);
   gl.setSize(innerWidth, innerHeight, false);
   // The fighters. Each picture holds light in red, lamps in green and the shape in blue; the ink comes later.
-  const fighters = [["Sports car", [1.25, 0.42, 0.62], [0.9, 0.5, 0.1]], ["Taxi", [1.5, 0.62, -0.28], [-0.5, 0.9, 0.3]], ["Truck", [1.36, 0.30, 0.34], [-0.8, 0.5, 0.2]]].map(([name, eye, sun]) => {
-    const kind = carShapes.findIndex((c) => c.name === name), { length, width } = carShapes[kind], scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+  const fighters = [
+    { name: "Sports car", eye: [1.25, 0.42, 0.62], look: [0.30, 0.72], sun: [0.9, 0.5, 0.1], high: 0.51, front: [3.7, 0.50, 0.55, 0.62], tilt: -0.10 },
+    { name: "Taxi", eye: [1.5, 0.62, -0.28], look: [0.22, 0.72], sun: [-0.5, 0.9, 0.3], high: 0.6, front: [3.7, 0.55, -0.35, 0.74], tilt: 0.10 },
+    { name: "Truck", eye: [1.36, 0.30, 0.34], look: [0.40, 1.35], sun: [-0.8, 0.5, 0.2], high: 0.75, front: [4.6, 0.45, 0.5, 1.12], tilt: -0.08 },
+  ].map(({ name, eye, look, sun, high, front, tilt }, k) => {
+    const kind = carShapes.findIndex((c) => c.name === name), { length, width } = carShapes[kind], scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.05, 100);
     const material = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uSun: { value: new THREE.Vector3(...sun).normalize() } },
       vertexShader: "attribute vec3 color; attribute vec2 facade; varying vec3 vN, vC, vP; varying vec2 vF; void main() { vN = normalMatrix * normal; vC = color; vF = facade; vec4 p = modelViewMatrix * vec4(position, 1.0); vP = p.xyz; gl_Position = projectionMatrix * p; }",
       fragmentShader: `uniform vec3 uSun; varying vec3 vN, vC, vP; varying vec2 vF;
@@ -216,13 +222,22 @@ export async function domains(set, times) {
           float lamp = vF.x < -1.5 && vF.x > -2.5 && vC.b > 0.3 ? 1.0 : 0.0;
           gl_FragColor = vec4((0.10 + 0.95 * sun) * (0.18 + 0.82 * sqrt(own)) + 0.5 * rim * sun + 0.55 * shine, lamp, dot(n, vec3(0.31, 0.47, 0.22)) * 0.5 + 0.5, 1.0);
         }` });
-    const body = new THREE.Mesh(buildCar(kind, true), material);
-    scene.add(body);
-    const target = new THREE.WebGLRenderTarget(1400, 1400, { samples: 4 }), lamps = [new THREE.Vector2(), new THREE.Vector2()], high = { "Sports car": 0.51, Taxi: 0.6, Truck: 0.75 }[name], far = Math.max(length, 4.4);
-    const draw = (k) => { // the camera creeps in, and it stands a little crooked
-      camera.position.set(eye[0] * far * (1.12 - 0.10 * k), eye[1] * 2.1, eye[2] * far * (1.12 - 0.10 * k) + 0.25 * k);
-      camera.up.set(0, 1, name === "Taxi" ? 0.10 : -0.08);
-      camera.lookAt(length * { "Sports car": 0.30, Taxi: 0.22, Truck: 0.40 }[name], name === "Truck" ? 1.35 : 0.72, 0);
+    scene.add(new THREE.Mesh(buildCar(kind, true), material));
+    const target = new THREE.WebGLRenderTarget(1400, 1400, { samples: 4 }), lamps = [new THREE.Vector2(), new THREE.Vector2()], far = Math.max(length, 4.4), side = [1, -1, 1][k] * (width / 2 - 0.3);
+    /** shot 0: all of it, 1: close to one headlight, 2: the front. `near` from 0 to 1: the camera creeps in. */
+    const draw = (shot, near) => {
+      camera.up.set(0, 1, tilt);
+      if (shot === 0) {
+        camera.position.set(eye[0] * far * (1.14 - 0.10 * near), eye[1] * 2.1, eye[2] * far * (1.14 - 0.10 * near) + 0.25 * near);
+        camera.lookAt(length * look[0], look[1], 0);
+      } else if (shot === 1) {
+        camera.position.set(length / 2 + 1.5 - 0.35 * near, high + 0.10, side * 1.25);
+        camera.lookAt(length / 2, high, side);
+      } else {
+        camera.up.set(0, 1, tilt * 2);
+        camera.position.set(length / 2 + front[0] * (1 - 0.13 * near), front[1], front[2] * (1 - 0.4 * near));
+        camera.lookAt(length / 2, front[3], 0);
+      }
       camera.updateMatrixWorld();
       lamps.forEach((l, i) => { const p = new THREE.Vector3(length / 2, high, (i ? 1 : -1) * (width / 2 - 0.3)).project(camera); l.set(p.x, p.y); });
       gl.setRenderTarget(target);
@@ -233,13 +248,15 @@ export async function domains(set, times) {
     };
     return { target, lamps, draw };
   });
-  const uniforms = { uTime: { value: 0 }, uAt: { value: new THREE.Vector3(...times) }, uWide: { value: innerWidth / innerHeight }, uCut: { value: new THREE.Vector4() }, uCar0: { value: fighters[0].target.texture }, uCar1: { value: fighters[1].target.texture }, uCar2: { value: fighters[2].target.texture }, uLamps: { value: fighters.flatMap((f) => f.lamps) } };
+  const value = (v) => ({ value: v });
+  const uniforms = { uTime: value(0), uWide: value(innerWidth / innerHeight), uCar0: value(fighters[0].target.texture), uCar1: value(fighters[1].target.texture), uCar2: value(fighters[2].target.texture), uLamps: value(fighters.flatMap((f) => f.lamps)),
+    uShot: value(0), uSize: value(1), uDown: value(0), uColour: value(0), uTear: value(0), uWorld: value(0), uRain: value(0), uLens: value(0), uDeep: value(0), uBeam: value(new THREE.Vector3()), uSway: value([0, 1, 2].map(() => new THREE.Vector2())) };
   const scene = new THREE.Scene(), camera = new THREE.Camera();
   scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms, depthTest: false,
     vertexShader: "varying vec2 vAt; void main() { vAt = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }",
     fragmentShader: `
     precision highp float;
-    varying vec2 vAt; uniform float uTime, uWide; uniform vec3 uAt; uniform vec4 uCut; uniform sampler2D uCar0, uCar1, uCar2; uniform vec2 uLamps[6];
+    varying vec2 vAt; uniform float uTime, uWide, uSize, uDown, uColour, uTear, uWorld, uRain, uLens, uDeep; uniform int uShot; uniform vec3 uBeam; uniform vec2 uSway[3], uLamps[6]; uniform sampler2D uCar0, uCar1, uCar2;
     #define PI 3.14159265
     float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
     float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -324,91 +341,134 @@ export async function domains(set, times) {
       return k == 0 ? texture2D(uCar0, uv) : k == 1 ? texture2D(uCar1, uv) : texture2D(uCar2, uv);
     }
 
-    // One strip: q is measured from its middle, and since counts the seconds it has been there.
-    vec3 strip(int k, vec2 q, float since) {
-      float t = uTime;
-      vec3 tint = k == 0 ? vec3(0.06, 0.52, 1.0) : k == 1 ? vec3(1.0, 0.66, 0.04) : vec3(1.0, 0.05, 0.14);
-      vec3 pale = k == 0 ? vec3(0.80, 0.97, 1.0) : k == 1 ? vec3(1.0, 0.98, 0.74) : vec3(1.0, 0.84, 0.80);
-      vec2 w = (q - vec2(0.0, 0.34)) * 1.02;
-      vec3 c = k == 0 ? goWorld(w, t) : k == 1 ? jsWorld(w, t) : bloodWorld(w + vec2(0.0, 0.16), t);
-      c *= mix(1.25, 0.9, smoothstep(0.5, 2.0, since));
-      // Light rains down in ink strokes, strongest from above and right after it cut in.
-      float lane = floor(q.x * 74.0), thin = hash(vec2(lane, 3.0 + float(k)));
-      float fall = fract(q.y * (0.35 + 0.3 * thin) + t * (1.1 + 1.3 * thin) + thin * 7.0);
-      float stroke = step(0.52, hash(vec2(lane, 11.0))) * pow(fall, 3.0) * smoothstep(1.0, 0.1, abs(fract(q.x * 74.0) - 0.5) * 2.0);
-      c += mix(tint, pale, 0.35) * stroke * smoothstep(-0.9, 1.0, q.y) * (0.75 + 0.5 * exp(-since * 3.0));
-      c *= smoothstep(-1.15, -0.55, q.y) * 0.75 + 0.25;
-      // The fighter: three tones and lines, as if it were drawn. It comes up from below.
-      float size = 2.05, up = 0.55 * exp(-since * 7.0);
-      vec2 mid = vec2(0.0, -0.26 - up), uv = (q - mid) / size + 0.5;
-      vec4 s = car(k, uv); float e = 0.0016;
-      vec4 a = car(k, uv + vec2(e, 0.0)), b = car(k, uv - vec2(e, 0.0)), u = car(k, uv + vec2(0.0, e)), v = car(k, uv - vec2(0.0, e));
+    vec3 world(int k, vec2 w) { return k == 0 ? goWorld(w, uTime) : k == 1 ? jsWorld(w, uTime) : bloodWorld(w + vec2(0.0, 0.16), uTime); }
+
+    // The fighter as if it were drawn: three tones, hatching and lines. In a: how much of it covers the picture.
+    vec4 drawnCar(int k, vec2 q, vec2 mid, vec3 tint, vec3 pale) {
+      vec2 uv = (q - mid) / uSize + 0.5; float e = 0.0016;
+      vec4 s = car(k, uv), a = car(k, uv + vec2(e, 0.0)), b = car(k, uv - vec2(e, 0.0)), u = car(k, uv + vec2(0.0, e)), v = car(k, uv - vec2(0.0, e));
       float line = smoothstep(0.05, 0.16, abs(a.b - b.b) + abs(u.b - v.b)), rim = 0.0;
       for (int i = 0; i < 8; i++) { float w8 = float(i) * 0.7854; rim = max(rim, car(k, uv + 0.0042 * vec2(cos(w8), sin(w8))).a); }
-      c += tint * 0.5 * exp(-length((q - mid) * vec2(1.0, 1.5)) * 2.2); // it glows
-      c = mix(c, mix(tint, pale, 0.75), rim * (1.0 - s.a)); // a bright line all around
-      if (s.a > 0.0) {
-        float hatch = (noise(vec2(q.x * 130.0, q.y * 9.0)) - 0.5) * 0.24, lum = s.r + hatch;
-        vec3 ink = tint * 0.035;
-        ink = mix(ink, tint * 0.42, smoothstep(0.17, 0.20, lum));
-        ink = mix(ink, tint * 1.05, smoothstep(0.38, 0.41, lum));
-        ink = mix(ink, pale, smoothstep(0.70, 0.74, lum));
-        ink = mix(ink, tint * 0.02, line * 0.9);
-        ink = mix(ink, vec3(1.0), s.g);
-        c = mix(c, ink, s.a);
-      }
-      // Its headlights are its eyes: they go on a moment after it has come.
-      float on = smoothstep(0.28, 0.36, since) * (0.85 + 0.25 * exp(-max(0.0, since - 0.36) * 4.0));
-      for (int i = 0; i < 2; i++) {
-        vec2 l = k == 0 ? uLamps[i] : k == 1 ? uLamps[2 + i] : uLamps[4 + i], h = q - (l * size * 0.5 + mid);
-        c += on * (mix(tint, pale, 0.8) * (0.020 / (dot(h, h) * 6.0 + 0.016)) + mix(tint, vec3(1.0), 0.4) * exp(-abs(h.y) * 60.0) * exp(-abs(h.x) * 2.6) * 0.85);
+      // Long brush hatching runs down from the edges of the shadows.
+      float hatch = (noise(vec2(q.x * 130.0, q.y * 9.0)) - 0.5) * 0.24 + (noise(vec2(q.x * 40.0 + q.y * 6.0, q.y * 3.0)) - 0.5) * 0.14, lum = s.r + hatch;
+      vec3 ink = tint * 0.035;
+      ink = mix(ink, tint * 0.42, smoothstep(0.17, 0.20, lum));
+      ink = mix(ink, tint * 1.05, smoothstep(0.38, 0.41, lum));
+      ink = mix(ink, pale, smoothstep(0.70, 0.74, lum));
+      ink = mix(ink, tint * 0.02, line * 0.9);
+      ink = mix(ink, vec3(1.0), s.g * (0.25 + 0.75 * uColour));
+      return vec4(mix(mix(tint, pale, 0.75), ink, s.a), max(s.a, rim));
+    }
+
+    // One strip: q is measured from its middle.
+    vec3 strip(int k, vec2 q) {
+      float t = uTime, beam = k == 0 ? uBeam.x : k == 1 ? uBeam.y : uBeam.z;
+      vec3 tint = k == 0 ? vec3(0.06, 0.52, 1.0) : k == 1 ? vec3(1.0, 0.66, 0.04) : vec3(1.0, 0.05, 0.14);
+      vec3 pale = k == 0 ? vec3(0.80, 0.97, 1.0) : k == 1 ? vec3(1.0, 0.98, 0.74) : vec3(1.0, 0.84, 0.80);
+      q += uSway[k];
+      vec2 mid = vec2(0.0, uDown);
+      vec3 c = uWorld > 0.0 ? world(k, (q - vec2(0.0, 0.34)) * 1.02) * uWorld : vec3(0.0);
+      // Light rains down in ink strokes, strongest from above.
+      float lane = floor(q.x * 74.0), thin = hash(vec2(lane, 3.0 + float(k)));
+      float fall = fract(q.y * (0.35 + 0.3 * thin) + t * (1.1 + 1.3 * thin) + thin * 7.0);
+      float stroke = step(0.42, hash(vec2(lane, 11.0))) * pow(fall, 2.5) * smoothstep(1.0, 0.1, abs(fract(q.x * 74.0) - 0.5) * 2.0) * uRain;
+      c += mix(tint, pale, 0.25) * stroke * smoothstep(-1.1, 1.0, q.y) * 0.85;
+      c *= smoothstep(-1.15, -0.55, q.y) * 0.75 + 0.25;
+      if (uShot == 0) c += tint * 0.4 * uWorld * exp(-length((q - mid) * vec2(1.0, 1.5)) * 2.2); // it glows
+      vec4 s = drawnCar(k, q, mid, tint, pale);
+      c = mix(c, s.rgb, s.a);
+      if (uShot == 1) {
+        // The eye. A lens in the headlight, its world inside, an iris of ink spikes around it, and an angry lid of metal.
+        vec2 o = q - vec2(k == 0 ? 0.05 : k == 1 ? 0.0 : -0.05, -0.02); float r = length(o) / uLens, a = atan(o.y, o.x);
+        vec3 inside = world(k, k == 2 ? o / uDeep * 0.95 + vec2(0.0, 0.12) : o / uDeep * 1.05);
+        float spikes = pow(noise(vec2(cos(a), sin(a)) * 23.0 + float(k) * 9.0), 1.5) * 0.24 + pow(noise(vec2(cos(a), sin(a)) * 7.0), 2.0) * 0.08;
+        c = mix(c, pale, smoothstep(1.62, 1.60, r));                                       // the white of the eye
+        c = mix(c, tint * 0.55, smoothstep(0.0, 0.02, 1.62 - r) * smoothstep(0.16, 0.10, 1.62 - r));
+        c = mix(c, tint * 0.10, smoothstep(0.0, 0.03, 1.02 + spikes - r));                  // the spikes
+        c = mix(c, tint * 1.05, smoothstep(0.03, 0.0, abs(r - 0.99)) * 0.9);
+        c = mix(c, inside * 1.35 + tint * 0.10, smoothstep(0.985, 0.955, r));
+        float lean = k == 0 ? -0.34 : k == 1 ? 0.16 : 0.38, lid = o.y - lean * o.x - uLens * (k == 1 ? 1.28 : 0.80), rough = (noise(vec2(o.x * 26.0, 2.0)) - 0.5) * 0.035;
+        float low = -o.y + lean * 0.35 * o.x - uLens * 1.22;
+        vec3 metal = mix(tint * 0.42, tint * 0.95, smoothstep(0.02, 0.05, noise(vec2(o.x * 60.0, o.y * 5.0)) - 0.42 + 0.3 * smoothstep(0.0, 0.6, lid)));
+        c = mix(c, metal, smoothstep(0.0, 0.006, max(lid, low) + rough));
+        c = mix(c, tint * 0.015, smoothstep(0.050, 0.038, abs(lid + rough - 0.01)));         // the lash line
+        c = mix(c, tint * 0.03, smoothstep(0.016, 0.010, abs(low + rough)));
+        c += mix(tint, vec3(1.0), 0.5) * exp(-abs(o.y + 0.02) * 46.0) * exp(-abs(o.x) * 1.3) * 0.75 * beam; // a glint across it
+        c += mix(tint, pale, 0.5) * stroke * 0.35;
+      } else {
+        for (int i = 0; i < 2; i++) { // the headlights
+          vec2 l = k == 0 ? uLamps[i] : k == 1 ? uLamps[2 + i] : uLamps[4 + i], h = q - (l * uSize * 0.5 + mid);
+          float big = uShot == 2 ? 2.2 : 1.0;
+          c += beam * (mix(tint, pale, 0.8) * (0.020 * big / (dot(h, h) * 6.0 + 0.016)) + mix(tint, vec3(1.0), 0.4) * exp(-abs(h.y) * 60.0 / big) * exp(-abs(h.x) * 2.6) * 0.85);
+        }
       }
       return c;
     }
 
     void main() {
-      vec2 p = vec2(vAt.x * uWide, vAt.y); float t = uTime;
-      // The two gaps lean toward each other, so that the one in the middle is widest at the top. uCut: both gaps, and how far the first strip is open.
-      float torn = (noise(vec2(p.y * 9.0, 1.0)) - 0.5) * 0.016 + (noise(vec2(p.y * 46.0, 5.0)) - 0.5) * 0.007;
-      float one = p.x - (uCut.x - 0.20 * p.y) + torn, two = p.x - (uCut.y + 0.20 * p.y) + torn, gap = 0.030;
-      vec3 c = vec3(0.0);
-      float left = -uWide, right = uWide, edge;
-      if (one < 0.0) { c = strip(0, p - vec2((left + min(uCut.x, right)) * 0.5, 0.0), t - uAt.x); edge = -one; }
-      else if (two < 0.0) { c = strip(1, p - vec2((uCut.x + min(uCut.y, right)) * 0.5, 0.0), t - uAt.y); edge = min(one, -two); }
-      else { c = strip(2, p - vec2((uCut.y + right) * 0.5, 0.0), t - uAt.z); edge = two; }
-      float ink = smoothstep(gap, gap + 0.006, edge);
+      vec2 p = vec2(vAt.x * uWide, vAt.y); float t = uTime, cut = uWide / 3.0;
+      // The two gaps lean toward each other, so that the one in the middle is widest at the top. Their edges are torn by a brush that comes down from above.
+      float torn = (noise(vec2(p.y * 9.0, 1.0)) - 0.5) * 0.022 + (noise(vec2(p.y * 46.0, 5.0)) - 0.5) * 0.010;
+      float one = p.x - (-cut - 0.20 * p.y) + torn, two = p.x - (cut + 0.20 * p.y) + torn, edge = min(abs(one), abs(two));
+      vec3 c = one < 0.0 ? strip(0, p - vec2(-cut * 2.0, 0.0)) : two < 0.0 ? strip(1, p) : strip(2, p - vec2(cut * 2.0, 0.0));
+      float grey = dot(c, vec3(0.3, 0.5, 0.2));
       vec3 tint = one < 0.0 ? vec3(0.3, 0.75, 1.0) : two < 0.0 ? vec3(1.0, 0.8, 0.3) : vec3(1.0, 0.25, 0.3);
-      c = c * ink + tint * exp(-abs(edge - gap - 0.008) * 190.0) * 0.55 * ink;
-      // The first one opens from a slit of light.
-      float slit = abs(p.x + 0.25 * p.y) - uCut.z;
-      c = c * smoothstep(0.004, -0.004, slit) + vec3(0.5, 0.85, 1.0) * exp(-abs(slit) * 26.0) * smoothstep(3.0, 1.0, uCut.z) * uCut.w;
+      c = mix(vec3(0.80, 0.90, 1.0) * grey * 0.95 + c * 0.14, c, uColour);
+      // Before the tear: one grey evening for all three, with pieces of the city in the air.
+      if (uWorld <= 0.0 && uShot == 0) {
+        vec2 qs = one < 0.0 ? p + vec2(cut * 2.0, 0.0) : two < 0.0 ? p : p - vec2(cut * 2.0, 0.0); int k = one < 0.0 ? 0 : two < 0.0 ? 1 : 2;
+        float on = car(k, (qs - vec2(0.0, uDown)) / uSize + 0.5).a, clouds = fbm(p * vec2(1.1, 2.4) + vec2(t * 0.10, 3.0));
+        vec3 sky = vec3(0.055, 0.068, 0.085) * (0.35 + 1.9 * clouds * clouds) * (1.0 + 0.5 * smoothstep(0.9, -0.4, p.y));
+        float n = floor(p.x * 7.0), tall = -0.42 + 0.42 * hash(vec2(n, 2.0)), house = step(p.y, tall);
+        sky = mix(sky, vec3(0.020, 0.025, 0.032) + 0.05 * step(0.72, hash(floor(p * vec2(63.0, 34.0)))) * step(0.3, fract(p.y * 34.0)), house);
+        sky *= mix(1.0, 0.25, smoothstep(-0.55, -0.75, p.y));
+        for (int i = 0; i < 14; i++) { float f = float(i); vec2 at = vec2((hash(vec2(f, 1.0)) - 0.5) * 2.0 * uWide, mod(hash(vec2(f, 2.0)) * 2.4 + t * (0.05 + 0.10 * hash(vec2(f, 3.0))), 2.4) - 1.1), g = turn(f * 2.0 + t * 0.4) * (p - at); float big = 0.02 + 0.05 * hash(vec2(f, 4.0)); sky *= smoothstep(-0.004, 0.004, max(abs(g.x) - big, abs(g.y) - big * 0.55)) * 0.9 + 0.1; }
+        c = mix(sky * (1.0 + 1.1 * smoothstep(0.7, 1.0, uTear)), c, on);
+      }
+      float come = smoothstep(0.0, 0.10, uTear * 2.9 - (1.0 - p.y) - 0.5 * noise(vec2(p.x * 60.0, 3.0)));
+      float brush = 0.032 * smoothstep(0.0, 0.3, uTear) + 0.10 * exp(-pow((uTear - 0.55) * 4.0, 2.0)) * noise(vec2(p.x * 9.0, p.y * 2.0));
+      c *= 1.0 - come * (1.0 - smoothstep(brush, brush + 0.006, edge));
+      c += tint * exp(-abs(edge - brush - 0.008) * 190.0) * 0.5 * come * uColour;
       c *= 1.0 - 0.16 * dot(vAt, vAt);
       c = c / (1.0 + 0.22 * c); // no harsh white
       gl_FragColor = vec4(pow(c, vec3(0.80)), 1.0);
     }` })));
-  const names = ["GO", "JAVASCRIPT", "BLOOD"].map((name) => {
+  const names = ["GO", "JAVASCRIPT", "BLOOD"].map((name, k) => {
     const box = document.createElement("div");
     box.textContent = name;
-    box.style.cssText = 'position:fixed;z-index:100000;left:0;bottom:22px;color:#fff;font:italic 800 102px "Avenir Next Condensed";line-height:1;white-space:nowrap;text-shadow:-4px 0 0 #18c0ffaa,4px 0 0 #ff264caa,0 0 26px #000,0 0 10px #000';
+    box.style.cssText = `position:fixed;z-index:100000;left:${[16.7, 50, 83.3][k]}vw;bottom:22px;color:#fff;font:italic 800 102px "Avenir Next Condensed";line-height:1;white-space:nowrap;text-shadow:-4px 0 0 #18c0ffaa,4px 0 0 #ff264caa,0 0 26px #000,0 0 10px #000`;
     document.body.append(box);
     return box;
   });
-  const wide = innerWidth / innerHeight, arrive = (u) => (u <= 0 ? 0 : 1 - Math.exp(-u * 9) * Math.cos(u * 5)); // quick, and a little too far
   const at = (_, s) => {
-    const [go, js, blood] = times.map((t) => s - t), second = arrive(js), third = arrive(blood), out = wide + 0.35;
-    const first = set.mix(set.mix(out, 0, second), -wide / 3, third), last = set.mix(out, wide / 3, third);
-    uniforms.uTime.value = s;
-    uniforms.uCut.value.set(first, last, go <= 0 ? 0.004 : 0.004 + 3.4 * arrive(go * 0.8), Math.min(1, Math.max(0, s / times[0])));
-    const middles = [(-wide + Math.min(first, wide)) / 2, (first + Math.min(last, wide)) / 2, (last + wide) / 2];
-    fighters.forEach((f, k) => f.draw(Math.max(0, Math.min(1, (s - times[k]) / 7))));
+    const shot = s < EYES ? 0 : s < BODY ? 1 : s < FACE ? 0 : 2, u = uniforms, split = s >= TEAR;
+    u.uTime.value = s;
+    u.uShot.value = shot;
+    u.uTear.value = s < TEAR - 0.14 ? 0 : Math.min(1, (s - TEAR + 0.14) / 0.3);
+    u.uColour.value = soft(s, EYES - 0.34, EYES - 0.18);
+    u.uRain.value = s < EYES - 0.34 ? 0 : shot === 1 ? 0.6 : 1.1;
+    u.uWorld.value = s < BODY ? 0 : shot === 2 ? 0.55 : 1;
+    const near = s < EYES ? s / EYES : s < BODY ? (s - EYES) / (BODY - EYES) : s < FACE ? (s - BODY) / (FACE - BODY) : Math.min(1, (s - FACE) / 6);
+    u.uSize.value = s < EYES ? (split ? 1.72 + 0.16 * soft(s, TEAR, EYES + 0.6) : 1.22 + 0.05 * (s / TEAR)) : shot === 1 ? 2.05 : shot === 0 ? 2.05 : 2.02;
+    u.uDown.value = s < EYES ? (split ? -0.12 : -0.30) : shot === 0 ? -0.26 : shot === 1 ? 0 : 0.10;
+    // Into the eye: slowly at first, then it pulls you in.
+    const dive = (s - EYES) / (BODY - EYES);
+    u.uDeep.value = 0.36 + 0.14 * dive + 0.14 * Math.max(0, (dive - 0.68) / 0.32) ** 2; // the world behind it grows less, or its streaks of light would flicker
+    u.uLens.value = 0.36 + 0.14 * dive + 1.9 * Math.max(0, (dive - 0.68) / 0.32) ** 2.4;
+    const flare = (k) => (s < said[k] ? 0.55 : 0.85 + 1.1 * Math.exp(-(s - said[k]) * 3));
+    u.uBeam.value.set(...[0, 1, 2].map((k) => (s < EYES - 0.34 ? 0 : shot === 2 ? flare(k) : shot === 1 ? 0.5 + 0.5 * dive : 1)));
+    // Drawn by hand, twelve pictures a second: at the end they tremble with rage.
+    const beat = Math.floor(s * 12), shake = shot === 2 ? 0.006 : 0;
+    u.uSway.value.forEach((v, k) => v.set(shake * Math.sin(beat * 2.3 + k * 2), shake * Math.cos(beat * 3.1 + k)));
+    fighters.forEach((f) => f.draw(shot, near));
     names.forEach((n, k) => {
-      const u = s - times[k] - 0.12, slam = 1 + 1.6 * (1 - Math.min(1, Math.max(0, u / 0.13))) ** 2;
-      n.style.opacity = Math.min(1, Math.max(0, u / 0.07));
-      n.style.transform = `translateX(calc(${(middles[k] / wide + 1) * 50}vw - 50%)) scale(${slam})`;
+      const since = s - FACE - 0.05 * k, slam = 1 + 0.6 * (1 - Math.min(1, Math.max(0, since / 0.13))) ** 2, spoken = soft(s, said[k] - 0.08, said[k] + 0.05);
+      n.style.opacity = Math.min(1, Math.max(0, since / 0.07)) * mix(0.55, 1, spoken);
+      n.style.transform = `translateX(-50%) scale(${slam * (1 + 0.14 * spoken * Math.exp(-Math.max(0, s - said[k]) * 4))})`;
     });
     gl.render(scene, camera);
   };
-  at(0, times[2] + 1);
+  at(0, FACE + 1);
   const error = gl.getContext().getError();
   at(0, 0);
   return { at, about: error ? `GL error ${error}` : "ok" };

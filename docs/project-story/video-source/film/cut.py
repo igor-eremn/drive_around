@@ -6,7 +6,7 @@ from pathlib import Path
 
 import skia
 
-from story import BEAT, CARDS, CARS, CUTS, END, LINES, METHODS, STRIPS
+from story import BEAT, CARDS, CARS, CUTS, END, EYES, FACE, LINES, METHODS
 
 folder, sound, out, check = Path(sys.argv[1]), sys.argv[2], sys.argv[3], "--check" in sys.argv
 NUMBERS = json.loads((folder / "numbers.json").read_text())  # of the final test: how much less waiting, in percent
@@ -28,7 +28,7 @@ def clock(seconds):
 NUMBERS["lost"] = clock(search["runs"][3]["seconds"])
 assert NUMBERS["lost"] == "1 H 35 MIN", f"the voice has to say {NUMBERS['lost']}"
 cards = [(at * BEAT, until * BEAT, big.format(**NUMBERS), small, skia.Color4f(skia.Color(*bytes.fromhex(colour[1:])))) for at, until, big, small, colour in CARDS]
-HITS = [at for at, *_ in cards ] + [at * BEAT for at in STRIPS] + [at for at, _, shot, *_ in shots if shot == "crash"]
+HITS = [at for at, *_ in cards ] + [EYES * BEAT, FACE * BEAT] + [at for at, _, shot, *_ in shots if shot == "crash"]
 SHOWN = [beat * BEAT for beat in CARS]
 
 clamp = lambda x: min(1.0, max(0.0, x))
