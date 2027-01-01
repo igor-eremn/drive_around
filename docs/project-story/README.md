@@ -612,8 +612,10 @@ large only while the voice says them, and the panels are gone.
   ticking that speeds up too. Its way would take 1 hour 35 minutes, against 2 minutes with A*.
 - **BFS was too good (Igor).** On the trip in the first cut, BFS happened to find the same way as A*, though it had to look at four times as many blocks. That can happen, but it isn't typical. The
   recorder now picks a trip where BFS ends up on a detour, as it usually does.
-- **A showroom (Igor).** All twelve kinds of vehicles flash by, each with its own sound: motors, a horn, air brakes, sirens. The close-ups showed two mistakes in the models, which are
+- **A showroom (Igor).** All twelve kinds of vehicles flash by. The close-ups showed two mistakes in the models, which are
   fixed in the app too: you could look through a car above its wheels, and the sports car's front fender was lower than its wheel arch.
+- **Tough, not cute (Igor).** At first every vehicle had a sound of its own: a taxi horn, air brakes, sirens. Igor found that corny, and it didn't fit a trailer. Now every one lands like a
+  blow, with drums, a deep drop and struck steel, and one and the same heavy V8 climbs from car to car until the sports car roars. It is still made from noise and sine waves, without recordings.
 - **Effects from anime (Igor).** Hard hits get impact frames, two pictures in black and white ink and two inverted. Just before the title, scenes flash by for a few pictures each.
   `flashes.py` checks that there are never more than three flashes in a second, the limit that is safe for most people with photosensitive epilepsy.
 - **One line was wrong.** "Then JavaScript" sounded as if Blood always beats JavaScript. Our own measurements go both ways, so the voice now says that both race on.

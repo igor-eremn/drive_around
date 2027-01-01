@@ -94,21 +94,33 @@ def hat():
     return band(0.08, 6000, 14000) * np.exp(-time(0.08) * 60)
 
 
-def engine(pitch, seconds, rough=0.3, burble=0.0, bright=16):
-    """A motor: its pitch over time, as (second, hertz), with the unevenness of real cylinders."""
-    t = time(seconds)
-    turn = 2 * np.pi * np.cumsum(np.interp(t, *zip(*pitch))) / RATE
-    sound = sum(np.sin(turn * k + k * k) / k**0.75 for k in range(1, bright))
-    sound = sound * (1 + burble * np.sin(turn / 2) + burble * 0.6 * np.sin(turn / 4 + 1)) + rough * 6 * band(seconds, 200, 4000) * (0.5 + 0.5 * np.sin(turn)) ** 2
-    sound = np.tanh(sound / np.percentile(abs(sound), 95) * 1.6)
-    return sound * np.clip(t / 0.02, 0, 1) * np.clip((seconds - t) / 0.12, 0, 1)
+def engine(pitch, seconds, size=1.0, load=1.0):
+    """A big V8: every firing is a blow into an exhaust pipe that rings, and no two cylinders hit equally hard.
+    `pitch` is firings a second over time, as (second, hertz). A larger `size` is a longer pipe, `load` is how hard it is driven."""
+    n = int(seconds * RATE)
+    turns = np.cumsum(np.interp(np.arange(n) / RATE, *zip(*pitch))) / RATE
+    fired = np.flatnonzero(np.diff(np.floor(turns))) + 1
+    blows = np.zeros(n)
+    cylinders = np.array([1, 0.62, 0.88, 0.5, 0.95, 0.7, 0.55, 0.82])
+    late = (fired + rng.normal(0, 0.0005, len(fired)) * RATE).astype(int).clip(0, n - 1)
+    blows[late] = cylinders[np.arange(len(fired)) % 8] * rng.uniform(0.85, 1.15, len(fired))
+    t = time(0.16)
+    pipe = sum(a * np.sin(2 * np.pi * f / size * t) * np.exp(-t * d) for f, a, d in ((72, 0.7, 26), (135, 1.0, 34), (260, 1.1, 46), (480, 0.9, 70), (940, 0.6, 110), (1900, 0.35, 190)))
+    pipe += 0.9 * band(0.16, 250, 4500) * np.exp(-t * 70)
+    sound = np.convolve(blows, pipe)[:n]
+    sound = np.tanh(sound / np.percentile(abs(sound), 97) * 2.4 * load)  # overdriven, as in the cinema
+    deep = np.fft.rfft(sound)
+    f = np.fft.rfftfreq(n, 1 / RATE)
+    sound = np.fft.irfft(deep * f**2 / (f**2 + 85**2) / (1 + (f / 5500) ** 4), n)  # the growl, without the mud below it
+    sound = sound / np.percentile(abs(sound), 99)
+    return (sound + 0.35 * band(seconds, 400, 5000) * abs(sound)) * np.clip(time(seconds) / 0.015, 0, 1)[:n] * np.clip((seconds - time(seconds)) / 0.1, 0, 1)[:n]
 
 
-def tones(pitches, seconds, harsh=6):
-    """A horn."""
-    t = time(seconds)
-    sound = sum(np.sin(2 * np.pi * f * k * t) / k for f in pitches for k in range(1, harsh))
-    return np.tanh(sound / abs(sound).max() * 2) * np.clip(t / 0.01, 0, 1) * np.clip((seconds - t) / 0.05, 0, 1)
+def slam():
+    """Something very heavy falls shut: a deep drop, a dry crack and struck steel."""
+    t = time(1.1)
+    steel = sum(a * np.sin(2 * np.pi * f * t + f) * np.exp(-t * d) for f, a, d in ((97, 1, 7), (163, 0.8, 9), (271, 0.6, 12), (419, 0.45, 15), (683, 0.3, 20), (1130, 0.16, 28)))
+    return np.tanh(1.3 * drop(150, 42, 1.1, 18) * np.exp(-t * 8) + 0.7 * steel + 1.3 * band(1.1, 300, 7000) * np.exp(-t * 32))
 
 
 def siren(pitch, seconds):
@@ -116,7 +128,6 @@ def siren(pitch, seconds):
     return np.tanh(1.6 * (np.sin(turn) + 0.35 * np.sin(2 * turn) + 0.25 * np.sin(3 * turn))) * np.clip(time(seconds) / 0.02, 0, 1) * np.clip((seconds - time(seconds)) / 0.08, 0, 1)
 
 
-hi_lo = lambda each: lambda t: np.where((t / each).astype(int) % 2 == 0, 585.0, 435.0)
 yelp = lambda t: 650 + 750 * (0.5 - 0.5 * np.cos(2 * np.pi * t / 0.3))
 
 
@@ -181,30 +192,30 @@ for at, _, big, *_ in CARDS:
     if strong:
         add(at, brass(root(at) if music(at) else 38), 0.42)
 
-# The garage: every lamp clicks on, then every car says who it is.
-line = spot("cars")
+# The garage: heavy switches, one after the other, over a motor that wakes up. Then every car lands like a blow, and one
+# and the same V8 climbs from car to car: lower for the heavy ones. Everything stops for an instant before the last one roars.
+line, hero = spot("cars"), CARS[-1]
+switch = slam()[: RATE // 3] * np.exp(-time(1 / 3) * 9)
 for k in range(12):
-    add(line + (0.15 + k * 0.13) / BEAT, joined((0, tick(0) * 0.8, 1), (0.004, taiko(1.6)[: RATE // 4], 0.5)), 0.5, -0.7 + k * 0.12, close)
-add(line, engine([(0, 24), (1.4, 26), (2, 38)], 2, 0.2, 0.5), 0.16)
-VOICES = [
-    engine([(0, 60), (0.3, 150), (0.55, 120)], 0.55),
-    engine([(0, 48), (0.35, 118), (0.55, 95)], 0.55, 0.2),
-    joined((0, tones((420, 530), 0.13), 0.9), (0.2, tones((420, 530), 0.28), 0.9)),
-    engine([(0, 34), (0.35, 84), (0.55, 70)], 0.55, 0.3, 0.5),
-    joined((0, engine([(0, 38), (0.5, 66)], 0.55, 0.4, 0.3), 0.7), (0.05, taiko(1.3)[: RATE // 2], 0.9)),
-    engine([(0, 30), (0.3, 72), (0.55, 52)], 0.55, 0.3, 0.9),
-    engine([(0, 95), (0.3, 290), (0.34, 210), (0.55, 330)], 0.55, 0.5, 0.2, 22),
-    joined((0, band(0.5, 2500, 9000) * np.exp(-time(0.5) * 7), 0.8), (0, engine([(0, 27), (0.5, 40)], 0.55, 0.3, 0.6), 0.7)),
-    tones((185, 233, 277, 370), 0.5, 9),
-    siren(hi_lo(0.25), 0.52),
-    siren(yelp, 0.55),
-    engine([(0, 85), (0.42, 300), (0.47, 190), (0.95, 430), (1.05, 300), (1.5, 170)], 1.5, 0.35, 0.45, 24),
-]
-for k, (at, sound) in enumerate(zip(CARS, VOICES)):
-    add(at, sound, 0.62 if k != 2 else 0.5, 0.35 if k % 2 else -0.35, close)
-    add(at, sound, 0.10)
-    add(at, taiko(0.7 if k % 4 == 0 else 1.0), 0.7, to=close)
-    add(at - 0.25, whoosh()[: RATE // 4], 0.25, -0.5 if k % 2 else 0.5)
+    add(line + (0.15 + k * 0.13) / BEAT, switch, 0.12 + 0.022 * k, -0.6 + k * 0.1)
+add(line, engine([(0, 17), (1.2, 21), (2.0, 44)], 2, 1.25) * np.linspace(0.3, 1, 2 * RATE), 0.38, to=close)
+WEIGHT = [1.0, 1.05, 1.1, 1.0, 1.0, 1.1, 1.5, 0.66, 0.6, 0.85, 1.25]  # how high each one revs, in the order of shots.mjs
+for k, (at, high) in enumerate(zip(CARS, WEIGHT)):
+    low, top = (38 + 1.5 * k) * high, (82 + 5 * k) * high
+    sound = engine([(0, low), (0.3, top), (0.46, top * 0.8)], 0.43 if k < 10 else 0.34, 1.25 / high**0.5, 1.2)
+    add(at, sound, 0.95, 0.25 if k % 2 else -0.25, close)
+    add(at, sound, 0.12)
+    add(at, slam(), 0.95 if k % 4 == 0 else 0.75, to=close)
+    add(at, slam(), 0.2)
+    add(at, taiko(0.8), 0.3, to=close)
+    for step in (0, 0.25, 0.5, 0.75):  # a motor of its own in the bass
+        add(at + step, np.tanh(3 * drop(74, 73.4, 0.11, 40)) * np.exp(-time(0.11) * 14), 0.13 if step else 0.18, to=close)
+roar = engine([(0, 58), (0.40, 205), (0.46, 128), (0.86, 250), (0.92, 165), (1.4, 290), (1.9, 120)], 1.9, 1.0, 1.5)
+add(hero, roar * np.clip((1.9 - time(1.9)) / 0.7, 0, 1), 0.72, to=close)
+add(hero, roar * np.clip((1.9 - time(1.9)) / 0.7, 0, 1), 0.2)
+add(hero, boom(), 0.95)
+add(hero, slam(), 0.8)
+add(hero, brass(38), 0.5)
 
 # The search: a tick for every few blocks, and a bell for each way that is found.
 about = json.loads(json.loads((voices.parent / "search/about.json").read_text()))
@@ -229,8 +240,8 @@ add(crash - 1.4, siren(lambda t: 1150 - 250 * t + 40 * np.sin(2 * np.pi * 31 * t
 add(montage, siren(yelp, 3.0) * np.linspace(1, 0.5, 3 * RATE), 0.13, -0.3)
 wet = band(2.8, 1500, 9000)
 add(spot("rain"), wet * np.clip(time(2.8) / 0.1, 0, 1) * np.clip((2.8 - time(2.8)) / 0.4, 0, 1), 0.16, to=close)
-add(spot("seat"), engine([(0, 60), (1.3, 120), (2, 135)], 2.0, 0.3, 0.4), 0.18, to=close)
-add(spot("ahead"), engine([(0, 52), (3, 88), (4, 70), (7, 105)], 7, 0.3, 0.4) * np.linspace(1, 0.2, 7 * RATE), 0.10, to=close)
+add(spot("seat"), engine([(0, 48), (1.3, 105), (2, 118)], 2.0), 0.22, to=close)
+add(spot("ahead"), engine([(0, 40), (3, 74), (4, 56), (7, 90)], 7) * np.linspace(1, 0.2, 7 * RATE), 0.12, to=close)
 for at, beats in ((montage, 6), (title, 4), (179, 2.5), (back, 2), (221, 6)):
     add(at - beats, riser(beats), 0.3)
 
