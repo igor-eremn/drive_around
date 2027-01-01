@@ -576,6 +576,7 @@ surfaces. True mirrors would draw the city twice, motion blur would hide the car
 - **Glow as a last step.** It works on a copy of the finished picture, so nothing before it changed.
 - **Three corrections after looking at it.** At first the queues were overexposed. Standing under a lamp turned the whole view orange. And headlights shone through the car in front.
 - **Only at night.** By day the city stays a white model, and the flat map stays a plan.
+- **No night sky (Igor).** Stars and clouds were next on the list. Igor dropped them as not useful.
 
 **Its own repository? (Igor)** Igor suggested one for a Blood backend. Not yet: the two versions have to change together, and there is no Blood backend so far. If there is one, it gets its own.
 
