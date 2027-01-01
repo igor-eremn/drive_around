@@ -520,6 +520,26 @@ the comparison, an ambulance, night and day. Decisions along the way:
 - **The close-ups found a flaw:** the hazard lights of a wreck shone through its wheel arches. Fixed in the app.
 - **GitHub doesn't play videos that lie in a repository.** So the README shows a moving picture that leads to the film.
 
+**Rain (Igor's go, 31 December).** The next part of the plan: a *Rain* button that changes the driving, not only the picture. Decisions:
+
+- **Real numbers where there are some.** Twice the braking distance comes from the UK Highway Code, 12% less speed lies within what US motorway studies measured. The rest is estimated, and then checked: a green light now lets
+  22% fewer cars through, and studies say 10 to 30%.
+- **The roads get wet over 30 seconds,** so nobody suddenly follows too closely.
+- **The network isn't trained again.** First question: does it cope with weather it has never seen? It does. With 2,000 cars it waits 190 s against the timer's 242 s, and in the rain it still gets more people home (4,291 trips) than the timer on a
+  dry day (4,004).
+- **Both halves of a comparison get the same weather,** and rain doesn't cause more crashes yet, so nothing else mixes into the numbers.
+
+The rain also found an old mistake. In a sudden downpour, cars drove into each other on the expressway. Drivers who changed lanes didn't look back past the start of the street, and forgot that the car ahead may brake too. On a dry road that
+went wrong as well, only more rarely: the overlap test used 300 cars, and it takes 2,000. A second, smaller one: behind an ambulance that passed a long truck, drivers saw only the ambulance. Both are fixed, and 36 full cities with crashes, dry, wet and
+changing, had no overlap. The final test was repeated on the fixed traffic. Every average wait stayed within 3 seconds, and so did the time until help arrives.
+
+| Average over 10 cities, 2,000 cars | Dry | Rain |
+|---|---|---|
+| Timer | 233 s, 4,004 trips | 242 s, 3,512 trips |
+| Learned lights | 181 s, 4,847 trips | 190 s, 4,291 trips |
+
+Data: [data/rain-test](data/rain-test/).
+
 **Its own repository? (Igor)** Igor suggested one for a Blood backend. Not yet: the two versions have to change together, and there is no Blood backend so far. If there is one, it gets its own.
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the

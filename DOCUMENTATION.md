@@ -158,7 +158,7 @@ wreck change lanes where there is one.
 
 **Making room (`aside.go`).** Drivers up to 80 m ahead of a siren move 0.65 m over and slow down. With several lanes, those left of the gap go left and the others right; the siren drives between them,
 at up to 36 km/h. On a street with one lane each way, oncoming cars move over too, and the siren drives along the centre line. On ramps nobody can make room, so the crew walks the last 150 m at most.
-A siren only passes those who have already moved. In the test it was beside another car in 1,212 steps and touched none.
+A siren only passes those who have already moved. In the test it was beside another car in 1,122 steps and touched none.
 
 Average over 8 runs of 40 minutes (1,200 and 2,000 cars, 40 crashes per hour, the same seeds):
 
@@ -169,6 +169,31 @@ Average over 8 runs of 40 minutes (1,200 and 2,000 cars, 40 crashes per hour, th
 
 The runs differ a lot, because every crash happens somewhere else. Without crashes, traffic is exactly the same as before, so the traffic light tests still hold.
 The server causes 8 an hour unless changed, and none while two cities are compared: luck mustn't decide which one looks better.
+
+### Rain (`weather.go`)
+
+In rain the roads get wet within 30 s, and dry again as fast. Every value below changes with that share, so on a dry road nothing differs.
+
+| On a wet road | Share of the dry value | Why |
+|---|---|---|
+| Hardest braking | 50% | The braking distance doubles, as in the [UK Highway Code, rule 227](https://www.gov.uk/guidance/the-highway-code/driving-in-adverse-weather-conditions-226-to-237) |
+| Speed drivers aim for | 88% | Heavy rain takes 6 to 17% on motorways ([US Federal Highway Administration](https://ops.fhwa.dot.gov/weather/roadimpact.htm)) |
+| Braking they plan with | 70% | Estimate |
+| Time to the car ahead | 145% | Estimate |
+| Pulling away | 85% | Estimate |
+
+The estimates are checked by their result: a green light lets 22% fewer cars through a minute. Studies of motorways find 10 to 30% in heavy rain.
+
+`go run ./cmd/bench -rain`, average over the 10 test seeds ([all numbers](docs/project-story/data/rain-test/)):
+
+| 2,000 cars | Timer, dry | Timer, rain | Learned, dry | Learned, rain |
+|---|---|---|---|---|
+| Wait per trip | 233 s | 242 s | 181 s | 190 s |
+| Trips in 20 minutes | 4,004 | 3,512 | 4,847 | 4,291 |
+
+The wait grows little, because it only counts standing. Most of the lost time is slower driving.
+
+Both futures of a comparison share the weather. Crashes don't become more likely in rain.
 
 ### Street closures (`closure.go`)
 
@@ -212,7 +237,7 @@ From the server:
 | Message | When | Content |
 |---|---|---|
 | `city` | On connecting | Everything that never moves (about 500 KB) |
-| `state` | On connecting and after changes | Speed, paused, percent of drivers with navigation, whether the lights are the learned ones, crashes per hour, car count, and `split`: what sets the second future apart, or null |
+| `state` | On connecting and after changes | Speed, paused, percent of drivers with navigation, whether the lights are the learned ones, whether it rains, crashes per hour, car count, and `split`: what sets the second future apart, or null |
 | *binary frame* | 10 to 20 times a second | Every light and car |
 | `stats` | Every second, per future | Live numbers, how freely each link flows (-1 if closed), how many seconds cars have stood on it (`stood`), the longest jam, the number of jams of ten cars or more, finished trips by car (`finished`), every crash and who helps, every closure with its countdown and the cars left inside |
 | `car` | Every second, per future, to those following a car | Destination, time left, finished trips, route and how freely it flows (`flow`), the jam it stands in, whether it crashed or has its siren on |
@@ -252,6 +277,7 @@ Commands from the browser look like `{"type": ..., "value": <integer>}`:
 | `splitTraining` | Ignored. The left city gets the network before its training, the right one the trained network |
 | `crash` | Car to crash |
 | `crashes` | Random crashes per hour, 0 to 60; ends the split |
+| `rain` | 1 starts it, 0 ends it, in both futures |
 | `lights` | Lights of the whole city: 1 learned, 0 timer; ends the split |
 | `keep` | Go on with future 0 or 1 only |
 
@@ -279,6 +305,8 @@ disconnected, then reconnects by itself.
   within 100 m of the camera, and about 700 with the same outline farther away. Paint and glass reflect the sky and the street lamps, read from the lamp light map.
 - **Light trails** (`Trails.tsx`): a texture holds the last 30 places of every car, one every 0.3 s of city time. One instanced ribbon draws them all.
   Speed sets the colour. Standing cars glow red instead, and streaks fade close to the camera.
+- **Rain** (`model.wet`, 1 on a wet street): the shader darkens the ground and adds what it mirrors: five looks into the lamp light map along the view, and the walls behind. Puddles mirror more, grass hardly anything.
+  A mirror image of every car's lamps is smeared toward the camera (`Cars.tsx`). Drops (`Rain.tsx`) fall through a box around the camera that grows with its height, so it rains the same from a roof and from above the city.
 - **Scenery** (`Life.tsx`): the browser moves pedestrians, boats and the Ferris wheel by itself. They
   never meet the traffic, so the server knows nothing about them, and each browser shows its own.
 - **Floors** are faint lines drawn in the shader. They fade out far away, so they don't flicker.
