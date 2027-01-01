@@ -4,9 +4,9 @@ A city at night, photographed with the shutter left open. Every car draws its wa
 a red glow where it stands. A Go server simulates up to 2,000 cars, and 133 traffic lights that taught themselves when to switch.
 A React and Three.js app draws it in the browser.
 
-[![Every kind of car in a showroom, four methods searching for a way, the inside of the neural network, and the worlds of Go, JavaScript and Blood colliding](docs/images/film.gif)](https://github.com/igor-eremn/drive_around/raw/main/docs/drive-around.mp4)
+[![Cars in a showroom, four methods searching for a way, 49 trained networks with the chosen one lit up, and Go, JavaScript and Blood as three cars in slanted anime strips](docs/images/film.gif)](https://github.com/igor-eremn/drive_around/raw/main/docs/drive-around.mp4)
 
-**[Get the trailer](https://github.com/igor-eremn/drive_around/raw/main/docs/drive-around.mp4)** (2 minutes, with sound and captions, 10 MB; it has bright flashes): what the project is, in one go. The city, the cars and the searches are the app's own; the showroom, the flight through the neural network and the three worlds of the programming languages were made for the trailer.
+**[Get the trailer](https://github.com/igor-eremn/drive_around/raw/main/docs/drive-around.mp4)** (2 minutes 11, with sound and captions, 10 MB; it has bright flashes): what the project is, in one go. The city, the cars and the searches are the app's own; the showroom, the flight through the neural networks and the three strips of the programming languages were made for the trailer.
 
 ![The city at night: streaks of light along the streets, red queues at the lights](docs/images/night.jpg)
 
