@@ -159,19 +159,12 @@ You need Go 1.25+ and Node 24+ (Node 22.18+ also works).
 ```bash
 git clone --recurse-submodules https://github.com/igor-eremn/drive_around
 cd drive_around
+node start.mjs
 ```
 
-Start the server in one terminal:
+The last line installs what the app needs, starts the server and the app, and opens the city in your browser. Ctrl+C stops both. For fewer cars, set `CARS`, for example `CARS=500 node start.mjs`.
 
-```bash
-cd backend && go run .
-```
-
-Start the app in another, then open http://localhost:5173:
-
-```bash
-cd frontend && npm install && npm run dev
-```
+To work on one of them, start them in two terminals: `cd backend && go run .` and `cd frontend && npm install && npm run dev`.
 
 ## Where things are
 
@@ -179,6 +172,7 @@ cd frontend && npm install && npm run dev
 |---|---|
 | [backend/](backend) | City generator, traffic simulation, WebSocket server (submodule) |
 | [frontend/](frontend) | 3D view and controls (submodule) |
+| [start.mjs](start.mjs) | Starts both |
 | [DOCUMENTATION.md](DOCUMENTATION.md) | How it all works, and the protocol between the two |
 | [ROADMAP.md](ROADMAP.md) | What is done and what comes next |
 | [docs/learning-lights.md](docs/learning-lights.md) | The plan for traffic lights that learn |

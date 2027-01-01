@@ -587,6 +587,12 @@ surfaces. True mirrors would draw the city twice, motion blur would hide the car
   extra pixels and glow after that.
 - **Corrections after looking:** tree edges stayed white, dark brick and grass vanished at night, and sloped roofs looked snowed in.
 
+**One command (31 December).** Starting the city took two terminals and three commands. Now it is `node start.mjs`.
+
+- **Why a Node script:** Node is needed anyway, and the same file works on Mac, Linux and Windows. It adds no new dependency.
+- **The two belong together.** When one stops, the other stops too, so no forgotten server drains a battery.
+- **Tested like a stranger:** a fresh copy, a second start while one runs, stopping, a crashed server, and a computer without Go. Only tried on a Mac so far.
+
 **Its own repository? (Igor)** Igor suggested one for a Blood backend. Not yet: the two versions have to change together, and there is no Blood backend so far. If there is one, it gets its own.
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
