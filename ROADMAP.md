@@ -17,7 +17,7 @@ The project is public as code. It is not hosted anywhere, and that is not planne
 | 1. Faster driving (done) | [B] Replace the slow power function. | A step takes clearly less time and all tests pass |
 | 2. Languages, plain test (done: 4.3 to 4.7 times as many cars for Blood) | One huge city, cars driven by Go and Blood mixed. Each language gets the same thinking time and adds cars until it is used up. | We know whether the difference is clearly visible. **If not, stop here** |
 | 3. Languages, for real (done; Rust is open) | A beautiful version with one colour per language and JavaScript added. A second mode for fun: a slow language reacts late. | A screenshot explains the result without text |
-| 4. More life (first part done) | [B] Cars pull aside for ambulances (done), and car models with real detail (done). [B][F] Rain: longer braking, wet reflections (done). [B][F] Rush hour. [B][F] The visible route search, A\* against Dijkstra. | Each one can be seen within 10 seconds |
+| 4. More life (first part done) | [B] Cars pull aside for ambulances (done), and car models with real detail (done). [B][F] Rain: longer braking, wet reflections (done). [B][F] Rush hour: everyone to work and home again (done). [B][F] The visible route search, A\* against Dijkstra. | Each one can be seen within 10 seconds |
 | 5. Show it | New README pictures and moving clips, one command to start everything, a short video (done), posts. | A stranger understands it from the README alone |
 
 **Not planned:** hosting; the 3D city without a server, which only made sense for a public link; the full simulation in other languages, because every feature would have to be built once per language.
@@ -132,7 +132,8 @@ cars yield to it.
 ## Stage 6 — Traffic & congestion
 
 - [x] Travel time per link, jam-avoiding routes, and mid-trip re-planning.
-- [B] Demand patterns: rush hour schedules, popular destinations, spawn-rate control.
+- [x] Rush hour: everyone drives downtown, then home.
+- [B] Other demand patterns: popular destinations, spawn-rate control.
 - [x] Traffic colours on the roads and live city numbers.
 - [F] Compare how the algorithm mix affects city-wide traffic.
 

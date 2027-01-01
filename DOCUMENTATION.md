@@ -195,6 +195,26 @@ The wait grows little, because it only counts standing. Most of the lost time is
 
 Both futures of a comparison share the weather. Crashes don't become more likely in rain.
 
+### Rush hour (`rush.go`)
+
+Everyone in a car or on a motorbike is a commuter, about 73% of all vehicles. Taxis, vans, trucks and buses carry on as usual.
+
+1. Parked commuters leave within 5 minutes. Those on the road get a new destination at once.
+2. They all drive to within 450 m of the centre. Only 385 curb places are there, so every fourth one is the way into a garage, which has room for everyone.
+   In the app the car goes down on a lift. Nobody else parks on those places meanwhile.
+3. When 95% have arrived, they all drive home, to places outside the centre. Then it starts again, until it is switched off.
+
+`go run ./cmd/bench -rush`, minutes until 95% have arrived, average over the 10 test seeds ([all numbers](docs/project-story/data/rush-hour-test/rush.md)):
+
+| Cars | Way | Timer | Max-pressure | Learned |
+|---|---|---|---|---|
+| 1,000 | To work | 12.7 | 10.5 | 9.7 |
+| 1,000 | Home | 12.6 | 12.1 | 10.0 |
+| 2,000 | To work | 24.0 | 20.7 | 18.8 |
+| 2,000 | Home | 25.5 | 26.4 | 20.8 |
+
+The network never practised a rush hour. Without one, traffic is exactly the same as before. Both futures of a comparison get it, and each turns around when its own drivers have arrived.
+
 ### Street closures (`closure.go`)
 
 A closure covers one block, or every block of a street that can close, both ways. It goes through
@@ -237,7 +257,7 @@ From the server:
 | Message | When | Content |
 |---|---|---|
 | `city` | On connecting | Everything that never moves (about 500 KB) |
-| `state` | On connecting and after changes | Speed, paused, percent of drivers with navigation, whether the lights are the learned ones, whether it rains, crashes per hour, car count, and `split`: what sets the second future apart, or null |
+| `state` | On connecting and after changes | Speed, paused, percent of drivers with navigation, whether the lights are the learned ones, whether it rains, whether it is rush hour, crashes per hour, car count, and `split`: what sets the second future apart, or null |
 | *binary frame* | 10 to 20 times a second | Every light and car |
 | `stats` | Every second, per future | Live numbers, how freely each link flows (-1 if closed), how many seconds cars have stood on it (`stood`), the longest jam, the number of jams of ten cars or more, finished trips by car (`finished`), every crash and who helps, every closure with its countdown and the cars left inside |
 | `car` | Every second, per future, to those following a car | Destination, time left, finished trips, route and how freely it flows (`flow`), the jam it stands in, whether it crashed or has its siren on |
@@ -278,6 +298,7 @@ Commands from the browser look like `{"type": ..., "value": <integer>}`:
 | `crash` | Car to crash |
 | `crashes` | Random crashes per hour, 0 to 60; ends the split |
 | `rain` | 1 starts it, 0 ends it, in both futures |
+| `rush` | 1 starts the rush hour, 0 ends it, in both futures |
 | `lights` | Lights of the whole city: 1 learned, 0 timer; ends the split |
 | `keep` | Go on with future 0 or 1 only |
 
@@ -307,6 +328,7 @@ disconnected, then reconnects by itself.
   Speed sets the colour. Standing cars glow red instead, and streaks fade close to the camera.
 - **Rain** (`model.wet`, 1 on a wet street): the shader darkens the ground and adds what it mirrors: five looks into the lamp light map along the view, and the walls behind. Puddles mirror more, grass hardly anything.
   A mirror image of every car's lamps is smeared toward the camera (`Cars.tsx`). Drops (`Rain.tsx`) fall through a box around the camera that grows with its height, so it rains the same from a roof and from above the city.
+- **Garages** (`Cars.tsx`): a car that is parked and braking is in a garage. It sinks out of sight within 1.6 s, and can't be clicked there.
 - **Scenery** (`Life.tsx`): the browser moves pedestrians, boats and the Ferris wheel by itself. They
   never meet the traffic, so the server knows nothing about them, and each browser shows its own.
 - **Floors** are faint lines drawn in the shader. They fade out far away, so they don't flicker.

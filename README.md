@@ -40,6 +40,11 @@ trips get done. The smart lights never practised in rain, and still bring 7% mor
 
 ![A wet street at night: tail lights smear over the asphalt while rain falls](docs/images/rain.jpg)
 
+**Start the rush hour.** Press *Rush hour*. About 1,460 of the 2,000 drivers set off for work downtown, park in garages, and then all drive home again. The card counts
+how many have arrived. Use *Compare* to let both kinds of lights face it: with the smart lights everyone is at work after 19 minutes instead of 24 (average of 10 runs).
+
+![Two cities in the same rush hour: with the timer 1,267 of 1,460 drivers are at work, with smart lights they are already on the way home](docs/images/rush-hour.jpg)
+
 **Ask who started the jam.** Click a stuck car. A red thread runs through every car it waits for, to
 the one where the jam starts, and the card says what holds that one.
 

@@ -540,6 +540,24 @@ changing, had no overlap. The final test was repeated on the fixed traffic. Ever
 
 Data: [data/rain-test](data/rain-test/).
 
+**Rush hour (Igor's go, 31 December).** So far everyone drove anywhere at any time. Now a button sends all commuters to work at once, and home again when they are there. Decisions:
+
+- **Garages, because the curb is too short.** Only 385 curb places lie near the centre, for 1,460 commuters. So some places lead into a garage with room for everyone, and the cars go down on a lift.
+- **No clock.** The way home starts when 95% have arrived. So better lights show in a number anyone understands: how many minutes until everyone is at work.
+- **Both halves of a comparison get it,** and each turns around by itself. So the city with the smart lights is on its way home while the other one still drives to work.
+- **The network isn't trained for it.** It copes anyway.
+
+| Minutes until 95% have arrived, 10 cities, 2,000 cars | To work | Home |
+|---|---|---|
+| Timer | 24.0 | 25.5 |
+| Max-pressure | 20.7 | 26.4 |
+| Learned lights | 18.8 | 20.8 |
+
+One surprise: on the way home the simple rule is no better than the timer, but the trained lights are. And one false alarm: the overlap test reported an SUV in its parking bay beside a motorbike on the street.
+The test was wrong, not the traffic. After the correction, 24 full rush hours, dry and wet, with and without crashes, had no overlap.
+
+Data: [data/rush-hour-test](data/rush-hour-test/rush.md).
+
 **Its own repository? (Igor)** Igor suggested one for a Blood backend. Not yet: the two versions have to change together, and there is no Blood backend so far. If there is one, it gets its own.
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
