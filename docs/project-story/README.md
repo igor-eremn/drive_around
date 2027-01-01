@@ -616,6 +616,13 @@ large only while the voice says them, and the panels are gone.
   fixed in the app too: you could look through a car above its wheels, and the sports car's front fender was lower than its wheel arch.
 - **Tough, not cute (Igor).** At first every vehicle had a sound of its own: a taxi horn, air brakes, sirens. Igor found that corny, and it didn't fit a trailer. Now every one lands like a
   blow, with drums, a deep drop and struck steel, and one and the same heavy V8 climbs from car to car until the sports car roars. It is still made from noise and sine waves, without recordings.
+- **Twelve blows are too many (Igor).** The first one was cool, the twelfth annoying. Now only the first and the last car land like a blow. In between, one engine pulls through its gears without bass,
+  and the cars change faster and faster, so the showroom is 1.5 seconds shorter too.
+- **Inside the network (Igor).** After "learned to think" the camera flies into the network: one decision in slow motion, then faster and faster, until you see one over every traffic light. It is the
+  real network, with all its 898 weights, and the lights in it are computed from what a busy traffic light saw. Only the learning is shortened: the picture blends from the weights at the start to those at the end.
+- **One false ending, not two (Igor).** "Wait. That's not it." and "One. More. Thing." right after each other were too much. The second one went.
+- **Triple domain expansion (Igor).** Go, JavaScript and Blood each open a world that swallows the screen, as in Jujutsu Kaisen: cars circling a black sun, golden rings like JavaScript's event loop, a red
+  moon over a lake. Then the three collide, and the race begins. The worlds are our own drawings; nothing is taken from the series. The gold one flickered too much at first and was slowed down.
 - **Effects from anime (Igor).** Hard hits get impact frames, two pictures in black and white ink and two inverted. Just before the title, scenes flash by for a few pictures each.
   `flashes.py` checks that there are never more than three flashes in a second, the limit that is safe for most people with photosensitive epilepsy.
 - **One line was wrong.** "Then JavaScript" sounded as if Blood always beats JavaScript. Our own measurements go both ways, so the voice now says that both race on.

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import skia
 
-from story import BEAT, CARDS, CARS, CUTS, END, LINES, METHODS
+from story import BEAT, CARDS, CARS, COLLIDE, CUTS, END, LINES, METHODS
 
 folder, sound, out, check = Path(sys.argv[1]), sys.argv[2], sys.argv[3], "--check" in sys.argv
 NUMBERS = json.loads((folder / "numbers.json").read_text())  # of the final test: how much less waiting, in percent
@@ -28,7 +28,7 @@ def clock(seconds):
 NUMBERS["lost"] = clock(search["runs"][3]["seconds"])
 assert NUMBERS["lost"] == "1 H 35 MIN", f"the voice has to say {NUMBERS['lost']}"
 cards = [(at * BEAT, until * BEAT, big.format(**NUMBERS), small, skia.Color4f(skia.Color(*bytes.fromhex(colour[1:])))) for at, until, big, small, colour in CARDS]
-HITS = [at for at, *_ in cards if shots[max(i for i, s in enumerate(shots) if s[0] <= at)][2] != "languages"] + [at for at, _, shot, *_ in shots if shot == "crash"]
+HITS = [at for at, *_ in cards if shots[max(i for i, s in enumerate(shots) if s[0] <= at)][2] != "domains"] + [COLLIDE * BEAT] + [at for at, _, shot, *_ in shots if shot == "crash"]
 SHOWN = [beat * BEAT for beat in CARS]
 
 clamp = lambda x: min(1.0, max(0.0, x))
@@ -166,7 +166,7 @@ def draw(t):
     elif shot:
         files, shown = names[shot], source(at, until, shot, begin, pace, t)
         picture = skia.Image.open(str(files[min(len(files) - 1, int(shown * FPS + 0.5))]))
-        flat = shot in ("search", "languages")  # things to follow: hold them still
+        flat = shot in ("search", "languages", "mind")  # things to follow: hold them still
         zoom = 1.0 if flat else 1 + 0.10 * math.exp(-min(u, flash) * 7) + (0 if shot == "cars" else 0.03 * u / (until - at))
         force = (5 if flat else 20) * math.exp(-since * 8)
         zoom += force / 400
@@ -192,8 +192,6 @@ def draw(t):
     for a, b, big, *_ in cards:
         if a <= t < b and ("%" in big or "MIN" in big or big == "DRIVEAROUND"):
             canvas.drawRect(VIEW, skia.Paint(Color4f=skia.Color4f(0.01, 0.02, 0.07, 0.6 * ramp(t, a, a + 0.15))))
-        elif a <= t < b and shot == "languages":
-            canvas.drawRect(VIEW, skia.Paint(Color4f=skia.Color4f(0.01, 0.02, 0.07, 0.72)))
     if since < 0.55:
         speed_lines(canvas, t, 1 - since / 0.55)
     if shot == "search":
@@ -203,8 +201,9 @@ def draw(t):
             card(canvas, t, a, b, *what)
     if since < 0.3:
         canvas.drawRect(VIEW, white((0.4 if since * FPS >= 4 else 0) * math.exp(-since * 16)))
-    if flash < 0.2:
-        canvas.drawRect(VIEW, white(0.4 * math.exp(-flash * 22)))
+    blow = min([t - h for h in (SHOWN[0], SHOWN[-1]) if h <= t] or [9])
+    if blow < 0.2:
+        canvas.drawRect(VIEW, white(0.4 * math.exp(-blow * 22)))
     black = max(1 - ramp(t, 0, 2), ramp(t, END * BEAT - 1.4, END * BEAT - 0.2))
     first_black = next(a for a, _, s, *_ in shots if s is None)
     black = max(black, ramp(t, first_black - 1.2, first_black) if t < first_black else 0)

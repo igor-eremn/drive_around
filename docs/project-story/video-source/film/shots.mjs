@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import { domains, mind } from "./drawn.mjs";
+
 // What each shot shows. `prepare` runs in the page in normal time and returns the camera move, which then runs picture by picture.
 // Lengths follow the narration, with a little extra at the end for the dissolves in cut.py.
 
@@ -169,7 +172,13 @@ async function hunt(set) {
   return { at, about: JSON.stringify({ runs: race.runs.map((r, k) => ({ method: r.method, blocks: blocks[k], seconds: r.seconds, found: k < 3 ? blocks[k] / pace : FIRST + ALL })), first: FIRST, ticks, drawn: FIRST + ALL + 1.8 }) };
 }
 
+const SEEN = fs.readFileSync(new URL("mind.json", import.meta.url), "utf8");
+
 export const shots = {
+  /** Inside the network. */
+  mind: { seconds: 8, within: true, prepare: `(set) => (${mind})(set, ${SEEN})` },
+  /** Go, JavaScript and Blood open their worlds at these seconds, and collide at the last one. */
+  domains: { seconds: 12.5, within: true, prepare: `(set) => (${domains})(set, [2, 4, 6, 8])` },
   /** Every model of car. */
   cars: { seconds: 9, within: true, prepare: showroom },
   /** Low over the river, toward the tall buildings. */
