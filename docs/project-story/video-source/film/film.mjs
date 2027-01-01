@@ -27,6 +27,13 @@ function rig(port) {
       this.addEventListener("message", (e) => (on ? inbox.push([real.now(), e, handler]) : handler?.(e)));
     }
   };
+  // Filming is slow work, and the app would answer with plain graphics.
+  const sharp = setInterval(async () => {
+    const url = performance.getEntriesByType("resource").map((e) => e.name).find((n) => n.includes("/src/scene/quality.ts"));
+    if (!url) return;
+    clearInterval(sharp);
+    (await import(url)).Quality.prototype.tooSlow = () => 2;
+  }, 20);
   window.film = {
     start: () => ([now, on] = [real.now(), true]),
     step: (ms) => {
