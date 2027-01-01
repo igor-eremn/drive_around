@@ -593,6 +593,11 @@ surfaces. True mirrors would draw the city twice, motion blur would hide the car
 - **The two belong together.** When one stops, the other stops too, so no forgotten server drains a battery.
 - **Tested like a stranger:** a fresh copy, a second start while one runs, stopping, a crashed server, and a computer without Go. Only tried on a Mac so far.
 
+**Pictures that move (31 December).** The README got clips of a ride by day, a ride in the rain and the route search, and new pictures of the city as it looks now.
+
+- **A bug found by filming.** One clip came out in plain white. The Mac's battery was at 20%, where Chrome saves energy and caps every page at 30 pictures per second. The app took that for a slow computer, and never looked again.
+- **The fix is a better question.** Not "is it slow?" but "did plain graphics make it faster?". If not, everything comes back. If the computer was only busy for a moment, it comes back too.
+
 **Its own repository? (Igor)** Igor suggested one for a Blood backend. Not yet: the two versions have to change together, and there is no Blood backend so far. If there is one, it gets its own.
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the

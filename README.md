@@ -38,12 +38,12 @@ light on its way turns green for it, and drivers move aside so it can pass throu
 **Switch to day.** Press *Night* to turn it off. Houses are brick, plaster and concrete, streets have cracks, and you can see who sits in the cars. A slower computer
 gets plain surfaces by itself.
 
-![A street by day: brick and plaster houses, cars with seats and drivers inside, and a green light](docs/images/day.jpg)
+![Riding behind a car by day: its wheels turn, and brick houses and their windows pass by](docs/images/day.gif)
 
 **Let it rain.** Press *Rain*. Streets shine, and a car needs twice the distance to stop, so drivers go slower and keep more room. About 12% fewer
 trips get done. The smart lights never practised in rain, and still bring 7% more drivers home than the timer does on a dry day (2,000 cars).
 
-![A wet street at night: lamps light up the rain below them, and tail lights smear over the asphalt](docs/images/rain.jpg)
+![Riding behind a car through the rain: headlights and tail lights smear over the wet street](docs/images/rain.gif)
 
 **Start the rush hour.** Press *Rush hour*. About 1,460 of the 2,000 drivers set off for work downtown, park in garages, and then all drive home again. The card counts
 how many have arrived. Use *Compare* to let both kinds of lights face it: with the smart lights everyone is at work after 19 minutes instead of 24 (average of 10 runs).
@@ -53,7 +53,7 @@ how many have arrived. Use *Compare* to let both kinds of lights face it: with t
 **Watch how a route is found.** Press *Find a way*. Four methods look for the same way on flat maps, side by side and about 200,000 times slower than in reality: A\*, which the cars use, Dijkstra, BFS and DFS.
 Blue is where each has looked, amber is the way it found. Click any two streets to choose your own trip.
 
-![Four flat maps of the city. A* and Dijkstra find the same way, and A* looks at fewer streets. DFS finds a tour of almost three hours](docs/images/route-search.jpg)
+![Four flat maps of the city fill up as four methods search. A* and Dijkstra find the same way, and A* looks at fewer streets. DFS finds a tour of more than an hour](docs/images/route-search.gif)
 
 **Ask who started the jam.** Click a stuck car. A red thread runs through every car it waits for, to
 the one where the jam starts, and the card says what holds that one.
@@ -79,7 +79,7 @@ from green to red. *Night* switches between night and day.
 
 | Traffic map | By day |
 |---|---|
-| ![Streets coloured from green to red](docs/images/map.jpg) | ![The same city as a white plaster model](docs/images/day.jpg) |
+| ![Streets coloured from green to red](docs/images/map.jpg) | ![Houses with red and slate roofs by the river](docs/images/day.jpg) |
 
 ## How it fits together
 

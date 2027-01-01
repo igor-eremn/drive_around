@@ -347,8 +347,8 @@ pace is fair. Behind it the city goes on, but isn't drawn. "Block" in the app me
 - **Moving parts** (`Cars.tsx`, close cars only): a vertex knows which wheel it belongs to, and the graphics card turns it by the metres the car has driven. The body leans by the difference between a quick and a slow average of its speed.
   Seats and driver are not built: the shader works out what a look through the window would hit. Parked cars have no driver.
 - **Mirrors:** paint and glass follow the mirrored look in six steps through the map of building heights, and show a building where it hits one.
-- **Keeping up** (`Scene.tsx`): the app measures instead of guessing from the computer's name. It starts with everything and steps down twice when it stays under 40 pictures per second: first surfaces, then glow and extra pixels. It goes back up only
-  when the page is loaded again. Without the limit of 60, an M1 Max draws 160 to 343 with everything on (2,000 cars, 2880 × 1800 pixels).
+- **Keeping up** (`Scene.tsx`): the app measures instead of guessing from the computer's name. It starts with everything and steps down twice when it stays under 40 pictures per second: first surfaces, then glow and extra pixels. After a minute it tries
+  more again, twice at most, because the computer may only have been busy. If plain graphics were not faster, they were not the reason, and everything comes back for good: Chrome caps pages at 30 when the battery is low (`quality.ts`). Without the limit of 60, an M1 Max draws 160 to 343 with everything on (2,000 cars, 2880 × 1800 pixels).
 - **Light trails** (`Trails.tsx`): a texture holds the last 30 places of every car, one every 0.3 s of city time. One instanced ribbon draws them all.
   Speed sets the colour. Standing cars glow red instead, and streaks fade close to the camera.
 - **Light cones** (`lightCones.ts`): each shows its far wall, brighter where the eye looks through more lit air, so edges are soft without tracing rays. Lamps show them up to 420 m away, headlights up to 180 m. Close to the eye they fade, or
