@@ -75,7 +75,7 @@ All cars follow the same rules, checked to the last bit. The programs run in the
 [almost equally fast](experiments/go-against-blood/). Press *What if it's too slow?* to see cars that brake too late.
 
 **Flatten it, or turn on the day.** *Flat map* turns the city into a plan with street names, and *Show traffic* colours every street
-from green to red. *Night* switches between the night and an architect's model in white plaster and wood.
+from green to red. *Night* switches between night and day.
 
 | Traffic map | By day |
 |---|---|
