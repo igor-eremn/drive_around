@@ -567,7 +567,7 @@ destination, and add BFS and DFS. Decisions:
 - **The traffic counts.** So BFS can lose: it finds the way with the fewest blocks, even through a jam. In the picture for the README its way takes 8 minutes instead of 4.
 - **DFS is there for the fun of it.** It finds a way too, but one of almost three hours.
 
-What it also shows honestly: in heavy traffic A\* saves less, because it guesses the rest of the way as if the roads were free. In the test, without jams, it looks at half as many streets as Dijkstra, in the picture at 277 against 383.
+What it also shows honestly: in heavy traffic A\* saves less, because it guesses the rest of the way as if the roads were free. In the test, with small made-up delays, it looks at half as many streets as Dijkstra, in the picture at 277 against 383.
 
 **Its own repository? (Igor)** Igor suggested one for a Blood backend. Not yet: the two versions have to change together, and there is no Blood backend so far. If there is one, it gets its own.
 

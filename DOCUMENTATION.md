@@ -319,7 +319,7 @@ Cars find their way with A\*. `Planner.Explore` runs the same search by any of f
 | BFS | The fewest links so far | The way with the fewest links |
 | DFS | The newest link | Any way, often an absurd one |
 
-Over the 294 trips of the test, A\* looks at 123 links on average, Dijkstra at 237. In jams A\* saves less, because its estimate assumes free roads.
+Over the 294 trips of the test, with small made-up delays, A\* looks at 123 links on average, Dijkstra at 237. In jams A\* saves less, because its estimate assumes free roads.
 
 `Sim.Searches` runs all four in the traffic of that moment, without closed streets, and times them (the quickest of 5). It changes nothing in the simulation. The browser replays the steps on canvas, one link per step for every method, so the
 pace is fair. Behind it the city goes on, but isn't drawn. "Block" in the app means one direction of a street between two junctions.
