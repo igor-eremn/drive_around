@@ -13,11 +13,11 @@ const wait = (ms) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : null);
 
 /** Runs in the page before the app. Until `film.start()` the app keeps normal time, after that `film.step()` moves it. */
 function rig(port) {
-  const real = { now: performance.now.bind(performance), frame: requestAnimationFrame.bind(window), Socket: WebSocket };
-  let on = false, now = 0, id = 0, calls = new Map(), inbox = [];
+  const real = { now: performance.now.bind(performance), frame: requestAnimationFrame.bind(window), cancel: cancelAnimationFrame.bind(window), Socket: WebSocket };
+  let on = false, now = 0, id = 1e9, calls = new Map(), inbox = [];
   performance.now = () => (on ? now : real.now());
   window.requestAnimationFrame = (call) => (on ? (calls.set(++id, call), id) : real.frame(call));
-  window.cancelAnimationFrame = (n) => calls.delete(n);
+  window.cancelAnimationFrame = (n) => calls.delete(n) || real.cancel(n);
   window.WebSocket = class extends real.Socket {
     constructor(url, ...rest) {
       super(String(url).replace(":8080/", `:${port}/`), ...rest);
@@ -50,6 +50,7 @@ function rig(port) {
 async function helpers() {
   const load = (part) => import(performance.getEntriesByType("resource").map((e) => e.name).find((n) => n.includes(part)));
   const [{ useApp }, net, { playbackOf }, fiber] = await Promise.all([load("/src/store.ts"), load("/src/net/connection.ts"), load("/src/net/playback.ts"), load("react-three_fiber.js")]);
+  const { carShapes } = await load("/src/scene/carGeometry.ts");
   const stage = () => fiber._roots.get(document.querySelector("canvas")).store.getState();
   const mix = (a, b, t) => a + (b - a) * t;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -69,6 +70,16 @@ async function helpers() {
       camera.fov = fov;
       camera.updateProjectionMatrix();
       camera.lookAt(...at);
+    },
+    /** The car the camera is in, or almost in, or -1. */
+    inside: () => {
+      const { x, y, z } = stage().camera.position;
+      for (let i = 0; i < set.count(); i++) {
+        const c = set.car(i), dx = x - c.x, dz = z - c.y, { length, width } = carShapes[set.city.kinds[i]];
+        if (c.flags & 1 || Math.abs(y - c.h) > 3.9) continue;
+        if (Math.abs(dx * Math.cos(c.a) + dz * Math.sin(c.a)) < length / 2 + 0.8 && Math.abs(dz * Math.cos(c.a) - dx * Math.sin(c.a)) < width / 2 + 0.5) return i;
+      }
+      return -1;
     },
     /** Shows or hides the ring around the followed car. */
     ring: (shown) => stage().scene.traverse((o) => { if (o.geometry?.type === "RingGeometry") o.visible = shown; }),
@@ -116,14 +127,16 @@ async function shoot(name, nth) {
     await cdp("Emulation.setDeviceMetricsOverride", { width: view, height: Math.round((view * HIGH) / WIDE), deviceScaleFactor: 2, mobile: false });
     await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `localStorage.setItem("drive-around-welcome","1");(${rig})(${port})` });
     await cdp("Page.navigate", { url: APP + (shot.page ?? "") });
-    for (let i = 0; i < 100 && !(await js(`/cars standing/.test(document.body?.textContent)`)); i++) await wait(200);
-    await js(`(${helpers})()`);
+    for (let i = 0; i < 100 && !(await js(`/${shot.ready ?? "cars standing"}/.test(document.body?.textContent)`)); i++) await wait(200);
+    if (!shot.ready) await js(`(${helpers})()`);
     await js(SAY(shot.css ?? BARE));
     console.log(name, "found", await js(`(async () => { window.move = await (${shot.prepare})(window.set); return window.move.about ?? ""; })()`));
     const dir = `${out}/${name}`;
     fs.rmSync(dir, { recursive: true, force: true });
     fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(`${dir}/about.json`, JSON.stringify(await js(`move.about ?? null`)));
     await js(`film.start()`);
+    let hidden = 0;
     const total = Math.round(shot.seconds * FPS);
     const began = Date.now();
     // 60 steps a second, or the app would think the computer is slow and draw fewer pixels. Most of a second to settle.
@@ -131,11 +144,13 @@ async function shoot(name, nth) {
       const t = Math.max(0, n) / total, s = Math.max(0, n / FPS);
       await js(`for (let i = 0; i < 2; i++) { move.at(${t} + i / ${total * 2}, ${s} + i / 60); film.step(1000 / 60); }`);
       await wait(began + ((n + 20) / FPS) * 1000 + 300 - Date.now()); // the simulation runs in normal time: never overtake it
+      if (n >= 0 && !shot.ready && !shot.within && (await js(`set.inside()`)) >= 0) hidden++;
+      if (shot.until && n > 0 && (await js(shot.until))) break;
       if (n < 0 || (stills && ![0, 0.33, 0.66, 1].some((p) => n === Math.round(p * (total - 1))))) continue;
       const { result } = await cdp("Page.captureScreenshot", { format: "jpeg", quality: 93, clip: { x: 0, y: 0, width: view, height: (view * HIGH) / WIDE, scale: WIDE / view / 2 } });
       fs.writeFileSync(`${dir}/${String(n).padStart(5, "0")}.jpg`, Buffer.from(result.data, "base64"));
     }
-    console.log(name, `${total} pictures in ${((Date.now() - began) / 1000).toFixed(0)} s`);
+    console.log(name, `${fs.readdirSync(dir).length - 1} pictures in ${((Date.now() - began) / 1000).toFixed(0)} s${hidden ? `, CAMERA IN A CAR in ${hidden}` : ""}`);
   } finally {
     chrome.kill();
     server.kill();

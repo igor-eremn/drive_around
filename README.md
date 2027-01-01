@@ -4,9 +4,9 @@ A city at night, photographed with the shutter left open. Every car draws its wa
 a red glow where it stands. A Go server simulates up to 2,000 cars, and 133 traffic lights that taught themselves when to switch.
 A React and Three.js app draws it in the browser.
 
-[![A flight down to one car, a traffic light that decides by itself, an ambulance driving through the gap others leave for it, and night turning into day](docs/images/film.gif)](https://github.com/igor-eremn/drive_around/raw/main/docs/drive-around.mp4)
+[![A flight down to one car, four methods searching for a way, a traffic light that decides by itself, a police car driving through the gap others leave for it, and three programming languages racing](docs/images/film.gif)](https://github.com/igor-eremn/drive_around/raw/main/docs/drive-around.mp4)
 
-**[Get the film](https://github.com/igor-eremn/drive_around/raw/main/docs/drive-around.mp4)** (76 seconds, with sound and captions, 9 MB): what the project is, in one go. Every picture comes from the app.
+**[Get the trailer](https://github.com/igor-eremn/drive_around/raw/main/docs/drive-around.mp4)** (1 minute 44, with sound and captions, 9 MB; it has a few bright flashes): what the project is, in one go. Every picture comes from the app.
 
 ![The city at night: streaks of light along the streets, red queues at the lights](docs/images/night.jpg)
 
@@ -46,7 +46,7 @@ trips get done. The smart lights never practised in rain, and still bring 7% mor
 ![Riding behind a car through the rain: headlights and tail lights smear over the wet street](docs/images/rain.gif)
 
 **Start the rush hour.** Press *Rush hour*. About 1,460 of the 2,000 drivers set off for work downtown, park in garages, and then all drive home again. The card counts
-how many have arrived. Use *Compare* to let both kinds of lights face it: with the smart lights everyone is at work after 19 minutes instead of 24 (average of 10 runs).
+how many have arrived. Use *Compare* to let both kinds of lights face it: with the smart lights everyone is at work after 20 minutes instead of 25 (average of 10 runs).
 
 ![Two cities in the same rush hour: with the timer 1,244 of 1,460 drivers are at work, with smart lights the way home has already begun](docs/images/rush-hour.jpg)
 
@@ -124,17 +124,17 @@ the street with the most cars that have room to go. Average wait per trip, on 10
 
 | Cars | Tuned timer | Max-pressure | Learned |
 |---|---|---|---|
-| 300 | 38 s | 15 s | **14 s** |
-| 1,000 | 122 s | 95 s | **80 s** |
-| 1,500 | 183 s | 145 s | **134 s** |
-| 2,000 | 234 s | 193 s | **182 s** |
+| 300 | 39 s | 15 s | **15 s** |
+| 1,000 | 127 s | 99 s | **86 s** |
+| 1,500 | 188 s | 153 s | **140 s** |
+| 2,000 | 237 s | 200 s | **185 s** |
 
-They also let 21 to 23% more trips finish than the timer. In light traffic they are about as good as max-pressure. With 1,500 cars or more the unluckiest
-driver waits slightly longer than with the timer (1,236 s against 1,183 s with 2,000). Not every street gains: the lights take green from side streets to free
+They also let 20 to 23% more trips finish than the timer. In light traffic they are about as good as max-pressure. With 1,500 cars or more the unluckiest
+driver waits slightly longer than with the timer (1,246 s against 1,167 s with 2,000). Not every street gains: the lights take green from side streets to free
 the big ones. In an [earlier test](docs/project-story/data/street-test/) 14 of 25 streets improved and 8 got worse. The averages above are the proof; one run on screen is only an example.
 
-Is that the training, or just the plain rule? Both. On quiet streets the rule does most of the work. With 2,000 cars the network waits as long as the timer *before* its
-training (237 s against 234 s), and about 180 s after it. *Compare* → *before and after training* shows it live.
+Is that the training, or just the plain rule? Both. On quiet streets the rule does most of the work. With 2,000 cars, trips wait a little longer than with the timer *before* the
+training (245 s against 237 s), and 185 s after it. *Compare* → *before and after training* shows it live.
 
 ![A junction with waiting cars, the 25 numbers the light sees, the network, and the cheaper of two choices](docs/images/drawing-light.svg)
 

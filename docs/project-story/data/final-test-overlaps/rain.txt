@@ -1,0 +1,33 @@
+10 seeds, 20 minutes each after 5 to settle. Mean ± standard deviation.
+
+### 300 cars
+
+| Lights | Average wait per trip (s) | Shorter wait than the first | Worst wait (s) | Trips finished | Cars stuck |
+|---|---|---|---|---|---|
+| Tuned timer | 37 ± 1 |  | 193 ± 19 | 1293 ± 12 | 0 ± 0 |
+| Max-pressure | 15 ± 1 | 10 of 10 seeds | 156 ± 21 | 1556 ± 17 | 0 ± 0 |
+| Learned | 15 ± 1 | 10 of 10 seeds | 139 ± 28 | 1562 ± 10 | 0 ± 0 |
+
+### 1000 cars
+
+| Lights | Average wait per trip (s) | Shorter wait than the first | Worst wait (s) | Trips finished | Cars stuck |
+|---|---|---|---|---|---|
+| Tuned timer | 128 ± 3 |  | 902 ± 59 | 2796 ± 40 | 1 ± 2 |
+| Max-pressure | 102 ± 3 | 10 of 10 seeds | 840 ± 103 | 3101 ± 41 | 1 ± 2 |
+| Learned | 90 ± 4 | 10 of 10 seeds | 820 ± 138 | 3351 ± 63 | 1 ± 2 |
+
+### 1500 cars
+
+| Lights | Average wait per trip (s) | Shorter wait than the first | Worst wait (s) | Trips finished | Cars stuck |
+|---|---|---|---|---|---|
+| Tuned timer | 193 ± 5 |  | 1122 ± 40 | 3140 ± 57 | 4 ± 7 |
+| Max-pressure | 160 ± 4 | 10 of 10 seeds | 1049 ± 99 | 3554 ± 61 | 4 ± 6 |
+| Learned | 150 ± 3 | 10 of 10 seeds | 1147 ± 76 | 3824 ± 43 | 3 ± 5 |
+
+### 2000 cars
+
+| Lights | Average wait per trip (s) | Shorter wait than the first | Worst wait (s) | Trips finished | Cars stuck |
+|---|---|---|---|---|---|
+| Tuned timer | 243 ± 6 |  | 1164 ± 22 | 3506 ± 63 | 3 ± 4 |
+| Max-pressure | 210 ± 5 | 10 of 10 seeds | 1139 ± 35 | 3851 ± 65 | 9 ± 9 |
+| Learned | 197 ± 3 | 10 of 10 seeds | 1265 ± 43 | 4175 ± 48 | 4 ± 8 |

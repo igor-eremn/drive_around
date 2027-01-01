@@ -1,6 +1,6 @@
 # Learning traffic lights: the plan
 
-Status on 30 December 2026: **three final tests are done. The learned lights have a shorter average wait than both opponents,
+Status on 31 December 2026: **five final tests are done. The learned lights have a shorter average wait than both opponents,
 from 300 to 2,000 cars. The worst wait goal is missed with 2,000 cars.** Training keeps every processor core busy and drains a laptop battery fast.
 Start it plugged in.
 
@@ -87,6 +87,20 @@ number of lanes. On 29 December 2026, once, over 10 new test seeds (201 to 210),
 
 The worst wait stays the weak spot: 1,055 s with 1,500 cars and 1,167 s with 2,000, against 1,040 and 1,109 s for the timer.
 [All results](project-story/data/final-test-lanes/), and [why](project-story/README.md).
+
+## The fifth final test
+
+On 31 December 2026 cars stopped driving into each other while changing lanes. They now take up their real space, so every kind of light gets a little
+slower, and everything was measured again, on cities 501 to 510. The network stayed the same.
+
+| Cars | Tuned timer | Max-pressure | Learned |
+|---|---|---|---|
+| 300 | 39 s | 15 s | **15 s** |
+| 1,000 | 127 s | 99 s | **86 s** |
+| 1,500 | 188 s | 153 s | **140 s** |
+| 2,000 | 237 s | 200 s | **185 s** |
+
+The worst wait stays the weak spot: 1,246 s with 2,000 cars, against 1,167 s for the timer. [The rule and all results](project-story/data/final-test-overlaps/result.md).
 
 ## The fourth final test
 

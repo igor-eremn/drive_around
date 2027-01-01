@@ -600,6 +600,25 @@ surfaces. True mirrors would draw the city twice, motion blur would hide the car
 
 **The film again (31 December).** All 14 scenes were filmed again in the new look. Voice, music and cuts stayed, because the scenes are code: one command films them, another cuts them. The older README pictures were retaken too.
 
+**A trailer instead of a film (Igor).** Igor missed two things in the film: the four methods that search for a way, and the race between programming languages. And it
+should feel like an anime or action trailer, with a false ending: "One. More. Thing." So the film was made anew. Cuts, titles, drums and voice now hang on one list of beats, in
+`video-source/film/story.py`. The voice is deeper, the music is made from sine waves and noise, and the titles slam in with speed lines. The language race comes after
+the false ending and says both halves of the truth: in the browser Go falls behind, outside of it Go catches up with Blood.
+
+**Two cars in one place (Igor).** In the old film Igor saw a yellow taxi stuck inside a green pickup. That was no drawing mistake. A car that changed lanes counted as being
+in the new lane at once, while it was still half in the old one, so the driver behind no longer saw it. With 2,000 cars, about three pairs overlapped at any moment, up
+to 2.6 metres deep. Now a car counts in both lanes until it is across, and keeps its distance from the cars in both.
+
+- **The old test looked in the wrong place.** It compared cars in the same lane only, and these were in two different ones. The new test compares the real outlines of all cars,
+  whichever lane they are in. It finds 2,484 overlaps in the old version and none in the new one.
+- **The first fix had its own mistake.** A changing car minded only the nearest car, a fast one, and saw the standing queue behind it too late. Now it minds both.
+- **Buses are left out of the test.** The back of a long bus swings out in a turn and can brush a neighbour by a few tenths of a metre, for a moment.
+- **The published numbers had to be measured again,** because real space makes traffic a little slower. In the [fifth final test](data/final-test-overlaps/result.md) the smart lights still
+  wait 22% less than the timer with 2,000 cars, 185 s against 237 s, and win in 10 of 10 cities at every amount of traffic.
+
+**The camera inside a truck (Igor).** In one scene the camera stood on a crossing street, and a truck drove through it. It now stands above every truck, and the recorder
+reports each picture taken from inside a vehicle. There were none.
+
 **Its own repository? (Igor)** Igor suggested one for a Blood backend. Not yet: the two versions have to change together, and there is no Blood backend so far. If there is one, it gets its own.
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the

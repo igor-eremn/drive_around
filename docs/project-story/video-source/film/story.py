@@ -1,22 +1,71 @@
-"""The film at the top of the README. Every line is one shot or two; shots.mjs films them, cut.py puts them together.
-Numbers: ../../README.md and the table "Can the lights learn?" in the main README."""
-from engine import beat, state
+"""The trailer at the top of the README: what is said when, and which shot runs under it.
+Times are in beats of half a second, so that cuts, titles and music hit together. shots.mjs films the shots, cut.py puts them together.
+Numbers: the table "Can the lights learn?" in the main README, and the language city for the last part."""
 
+BEAT = 0.5
+
+# beat, name, spoken text, caption (if it differs)
 LINES = [
-    ("This city doesn't exist. But every car in it is on its way somewhere.", 0.9),
-    ("Long and white means moving. Red means standing still.", 0.8),
-    ("Move closer, and each of the two thousand drivers has a destination, and a plan to get there.", 0.5),
-    ("They keep their distance, change lanes, let others in, and look for another way when a street jams up.", 0.9),
-    ("What holds them up are the traffic lights. One hundred and thirty three of them.", 0.5),
-    ("So a small neural network took over. It learned when to switch by practising here, on simulated traffic.", 0.9),
-    ("Did it work? Here is the same city twice. On the left, a well tuned timer. On the right, the lights that learned.", 0.6),
-    ("In the final test with two thousand cars, drivers waited twenty two percent less.", 1.2),
-    ("Then, something goes wrong. A crash blocks a lane.", 0.6),
-    ("Help sets off. Lights turn green for it, and drivers move aside to let it through.", 1.1),
-    ("You can ride along with any car, close a street, or cause the crash yourself, and watch how the city copes.", 0.7),
-    ("One program moves every car. Your browser draws them, by night, and by day.", 0.9),
-    ("Drive Around. All the code is here. Take it for a drive.", 0),
+    (3, "exist", "In a city... that doesn't exist.", "In a city that doesn't exist…"),
+    (11, "drivers", "Two thousand drivers have somewhere to be.", "2,000 drivers have somewhere to be."),
+    (20, "way", "And every one of them has to find a way.", None),
+    (34, "goal", "One method heads for the goal.", None),
+    (41, "lost", "Another one... takes the scenic route.", "Another one… takes the scenic route."),
+    (52, "stands", "But something stands in their way.", None),
+    (64, "learned", "So the lights... learned to think.", "So the lights… learned to think."),
+    (76, "same", "Same city. Same cars. Smarter lights.", None),
+    (94, "wrong", "Until something goes wrong.", None),
+    (130, "title", "Drive Around.", "DriveAround."),
+    (142, "notit", "Wait. That's not it.", None),
+    (149, "one", "One.", None),
+    (152, "more", "More.", None),
+    (155, "thing", "Thing.", None),
+    (160, "language", "How many cars can a programming language drive?", None),
+    (172, "race", "In the browser, Blood and JavaScript race away from Go.", None),
+    (182, "catch", "Outside of it, Go catches up with Blood.", None),
+    (194, "ride", "Take it for a drive.", None),
 ]
-CAPTIONS = [line.replace("Drive Around.", "DriveAround.").replace("One hundred and thirty three", "133").replace("two thousand", "2,000")
-            .replace("twenty two percent", "22%").replace("well tuned", "well-tuned") for line, _ in LINES]
-BEATS = [beat(line, (0, state()), gap=gap) for line, gap in LINES]
+END = 208
+
+# beat, shot, seconds into the shot, pictures per picture (or a list of points: seconds here, seconds in the shot)
+CUTS = [
+    (0, "river", 0, 1),
+    (10, "streaks", 0, 1),
+    (18, "dive", 0, 1.1),
+    (28, "search", 0, [(0, 0), (3.6, 3.6), (6.8, 12.4), (11, 16.9)]),
+    (50, "queue", 0, 1),
+    (62, "think", 0, 1),
+    (74, "compare", 0, 1),
+    (92, "crash", 0, 1),
+    (100, "rescue", 0, 1.3),
+    (107, "rain", 0, 1.3),
+    (112, "seat", 0, 1.3),
+    (116, "map", 0, 1.3),
+    (121, "day", 0.8, 1.3),
+    (128, "end", 0, 1),
+    (140, None, 0, 1),
+    (158, "languages", 0, "fit"),
+    (192, "ahead", 0, 1),
+]
+
+# beat, until, big, small, colour. They slam in, with a hit in the music. "low" ones leave the picture free.
+WHITE, AMBER, BLUE, RED, YELLOW = "#ffffff", "#ffb347", "#45c4ff", "#ff3a4f", "#ffd02e"
+CARDS = [
+    (16, 18, "2,000 DRIVERS", "", WHITE),
+    (57, 61, "133 LIGHTS", "", RED),
+    (84, 91, "{less}% LESS WAITING", "{learned} s per trip with the lights that learned, {timer} s with a well-tuned timer", AMBER),
+    (102, 106, "SIRENS", "low", BLUE),
+    (108, 111, "RAIN", "low", WHITE),
+    (113, 115, "RIDE ALONG", "low", AMBER),
+    (117, 120, "CLOSED STREETS", "low", RED),
+    (123, 127, "NIGHT AND DAY", "low", WHITE),
+    (130, 139, "DRIVEAROUND", "", WHITE),
+    (149, 151, "ONE.", "", WHITE),
+    (152, 154, "MORE.", "", WHITE),
+    (155, 158, "THING.", "", AMBER),
+    (166, 168, "GO", "", BLUE),
+    (168, 170, "BLOOD", "", RED),
+    (170, 172, "JAVASCRIPT", "", YELLOW),
+    (198, 206, "DRIVEAROUND", "github.com/igor-eremn/drive_around", WHITE),
+]
+METHODS = [(29, "A*"), (30, "DIJKSTRA"), (31, "BFS"), (32, "DFS")]  # over the four maps

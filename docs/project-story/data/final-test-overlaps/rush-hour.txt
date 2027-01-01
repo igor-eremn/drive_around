@@ -1,0 +1,16 @@
+Minutes until 95% of the commuters have arrived, 10 seeds. Mean ± standard deviation.
+
+| Cars | Lights | To work | Home |
+|---|---|---|---|
+| 300 | Tuned timer | 6.0 ± 0.3 | 8.2 ± 0.3 |
+| 300 | Max-pressure | 5.1 ± 0.3 | 7.3 ± 0.1 |
+| 300 | Learned | 4.9 ± 0.4 | 7.3 ± 0.2 |
+| 1000 | Tuned timer | 13.2 ± 0.9 | 13.1 ± 0.8 |
+| 1000 | Max-pressure | 10.7 ± 0.6 | 12.2 ± 0.6 |
+| 1000 | Learned | 9.8 ± 0.5 | 10.5 ± 0.4 |
+| 1500 | Tuned timer | 19.3 ± 0.7 | 19.3 ± 0.9 |
+| 1500 | Max-pressure | 15.8 ± 0.7 | 19.3 ± 1.6 |
+| 1500 | Learned | 14.3 ± 0.8 | 14.8 ± 0.8 |
+| 2000 | Tuned timer | 25.4 ± 1.1 | 25.8 ± 0.9 |
+| 2000 | Max-pressure | 21.8 ± 1.0 | 30.2 ± 2.2 |
+| 2000 | Learned | 20.1 ± 0.9 | 20.9 ± 1.3 |

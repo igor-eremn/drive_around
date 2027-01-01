@@ -1,62 +1,162 @@
-"""Quiet music made from sine waves, so nobody else's rights are involved. music.py t.json out.wav seconds
-Four slow chords, a soft bell line, and a low pulse from the experiment on. It ducks under the voice."""
+"""Makes the whole soundtrack from sine waves and noise, so nobody else's rights are involved: music.py VOICE_FOLDER out.wav
+Drone, taikos, brass hits and risers follow the cues in story.py, and make way for the voice."""
 import json, sys
+from pathlib import Path
+
 import numpy as np
 import soundfile as sf
 
+from story import BEAT, CARDS, CUTS, END, LINES, METHODS
+
 RATE = 48000
-times, out, seconds = json.load(open(sys.argv[1]))["T"], sys.argv[2], float(sys.argv[3])
-n = int(seconds * RATE)
+voices, out = Path(sys.argv[1]), sys.argv[2]
+lengths = json.loads((voices / "lengths.json").read_text())
+n = int(END * BEAT * RATE)
 clock = np.arange(n) / RATE
-dry = np.zeros((n + RATE * 6, 2))
+dry, close = np.zeros((n + RATE * 8, 2)), np.zeros((n + RATE * 8, 2))  # with and without the big room
 rng = np.random.default_rng(3)
 hz = lambda note: 440 * 2 ** ((note - 69) / 12)
+time = lambda seconds: np.arange(int(seconds * RATE)) / RATE
 
 
-def add(at, sound, pan=0.0, loud=1.0):
-    i = int(at * RATE)
-    sound = sound[: max(0, len(dry) - i)]
-    dry[i : i + len(sound), 0] += sound * loud * np.cos((pan + 1) * np.pi / 4)
-    dry[i : i + len(sound), 1] += sound * loud * np.sin((pan + 1) * np.pi / 4)
+def add(beat, sound, loud=1.0, pan=0.0, to=dry):
+    i = int(beat * BEAT * RATE)
+    if i < 0:
+        sound, i = sound[-i:], 0
+    sound = sound[: max(0, len(to) - i)]
+    to[i : i + len(sound), 0] += sound * loud * np.cos((pan + 1) * np.pi / 4)
+    to[i : i + len(sound), 1] += sound * loud * np.sin((pan + 1) * np.pi / 4)
 
 
-def pad(note, length):
-    t = np.arange(int(length * RATE)) / RATE
-    tone = sum(np.sin(2 * np.pi * hz(note) * (1 + d) * k * t + rng.uniform(0, 6)) / k**2.2 for d in (-0.0016, 0, 0.0019) for k in (1, 2, 3, 4))
-    return tone * np.clip(t / 2.6, 0, 1) ** 1.5 * np.clip((length - t) / 2.8, 0, 1) ** 1.5 * (1 + 0.12 * np.sin(2 * np.pi * 0.13 * t))
+def band(seconds, low, high):
+    """Noise between two pitches."""
+    size = int(seconds * RATE)
+    spectrum = np.fft.rfft(rng.normal(size=size))
+    f = np.fft.rfftfreq(size, 1 / RATE)
+    sound = np.fft.irfft(spectrum / (1 + (low / np.maximum(f, 1)) ** 4) / (1 + (f / high) ** 4), size)
+    return sound / abs(sound).max()
 
 
-def bell(note):
-    t = np.arange(int(4.5 * RATE)) / RATE
-    return sum(a * np.sin(2 * np.pi * hz(note) * k * t) * np.exp(-t * d) for k, a, d in ((1, 1, 1.1), (2, 0.35, 2), (3.01, 0.12, 3.4))) * np.clip(t / 0.008, 0, 1)
+def drop(start, stop, seconds, fall):
+    """A drum skin: the pitch falls quickly."""
+    t = time(seconds)
+    return np.sin(2 * np.pi * (stop * t + (start - stop) / fall * (1 - np.exp(-t * fall)))) * np.clip(t / 0.003, 0, 1)
 
 
-BAR = 6.0
-chords = [(38, 57, 62, 65, 69), (34, 58, 62, 65, 72), (41, 57, 60, 65, 69), (36, 55, 60, 64, 67)]  # D minor, B flat, F, C
-for bar in range(int(seconds / BAR) + 1):
-    at, chord = bar * BAR, chords[bar % 4]
-    for i, note in enumerate(chord):
-        add(at, pad(note, BAR + 2.6), (i - 2) * 0.3, 0.10 if i == 0 else 0.045)
-    for k in range(4):  # one bell for every 1.5 seconds, going round the chord
-        if bar and (bar + k) % 3:
-            add(at + k * 1.5, bell(chord[1 + (k * 2 + bar) % 4] + 12), 0.5 if k % 2 else -0.5, 0.055)
-begin, stop = times[6][0] - 0.3, times[10][0]
-t = np.arange(int(0.5 * RATE)) / RATE
-thump = np.sin(2 * np.pi * (46 * t + 5 * (1 - np.exp(-t * 30)))) * np.exp(-t * 9) * np.clip(t / 0.004, 0, 1)
-for beat in np.arange(begin, stop, 0.75):
-    add(beat, thump, 0, 0.16)
+def taiko(deep=1.0):
+    t = time(0.9)
+    return drop(150 * deep, 62 * deep, 0.9, 28) * np.exp(-t * 6.5) + 0.22 * band(0.9, 300, 2500) * np.exp(-t * 45)
 
-# A room: noise that dies away, by convolution.
-length = int(3.2 * RATE)
-size = 2 ** int(np.ceil(np.log2(len(dry) + length)))
-wet = np.zeros_like(dry)
-for side in (0, 1):
-    noise = np.convolve(rng.normal(size=length), np.ones(12) / 12, "same") * np.exp(-np.arange(length) / RATE * 1.9)
-    wet[:, side] = np.fft.irfft(np.fft.rfft(dry[:, side], size) * np.fft.rfft(noise / np.sqrt((noise**2).sum()), size), size)[: len(dry)]
-mix = (dry + 0.55 * wet)[:n]
 
-quiet = np.ones(n)
-for at, spoken in times:
-    quiet = np.minimum(quiet, 1 - 0.55 * np.clip((clock - at + 0.35) / 0.35, 0, 1) * np.clip((at + spoken + 0.7 - clock) / 0.7, 0, 1))
-mix *= (quiet * np.clip(clock / 1.5, 0, 1) * np.clip((seconds - clock) / 3, 0, 1))[:, None]
-sf.write(out, mix / abs(mix).max() * 0.5, RATE)
+def boom():
+    t = time(3.5)
+    return np.tanh(1.8 * drop(110, 32, 3.5, 9) * np.exp(-t * 1.5)) + 0.35 * band(3.5, 60, 1800) * np.exp(-t * 9)
+
+
+def brass(note, seconds=2.6):
+    """The low blast of a trailer: many saws, duller as it dies away."""
+    t = time(seconds)
+    sound = np.zeros_like(t)
+    for shift in (-12, 0, 7, 12):
+        for detune in (-0.004, 0, 0.005):
+            f = hz(note + shift) * (1 + detune)
+            for k in range(1, 15):
+                if f * k < 5000:
+                    sound += np.sin(2 * np.pi * f * k * t + rng.uniform(0, 6)) / k * np.exp(-t * (0.5 + 0.28 * k))
+    return np.tanh(sound / abs(sound).max() * 2.2) * np.clip(t / 0.03, 0, 1) * np.clip((seconds - t) / 0.5, 0, 1)
+
+
+def riser(beats):
+    seconds = beats * BEAT
+    t = time(seconds)
+    k = t / seconds
+    return (0.7 * band(seconds, 900, 9000) + 0.3 * np.sin(2 * np.pi * (180 * t + 420 * seconds * k**3 / 3))) * k**2.6
+
+
+def whoosh():
+    t = time(0.5)
+    return band(0.5, 500, 5000) * np.exp(-(((t - 0.25) / 0.09) ** 2))
+
+
+def pad(note, seconds):
+    t = time(seconds)
+    tone = sum(np.sin(2 * np.pi * hz(note) * (1 + d) * k * t + rng.uniform(0, 6)) / k**1.8 for d in (-0.002, 0, 0.0023) for k in (1, 2, 3, 4, 5))
+    return 0.3 * tone * np.clip(t / 1.2, 0, 1) * np.clip((seconds - t) / 1.2, 0, 1)
+
+
+def pluck(note):
+    t = time(0.35)
+    return sum(np.sin(2 * np.pi * hz(note) * k * t) / k * np.exp(-t * (9 + 5 * k)) for k in range(1, 7)) * np.clip(t / 0.002, 0, 1)
+
+
+def hat():
+    return band(0.08, 6000, 14000) * np.exp(-time(0.08) * 60)
+
+
+ROOTS = [38, 34, 41, 36]  # D minor, B flat, F, C: a bar of eight beats each
+root = lambda beat: ROOTS[int(beat // 8) % 4]
+minor = lambda note: [0, 3, 7] if note == 38 else [0, 4, 7]
+spot = lambda name: next(at for at, shot, *_ in CUTS if shot == name)
+silent, back = next(at for at, shot, *_ in CUTS if shot is None), spot("languages")
+music = lambda beat: beat < silent or beat >= back
+
+for bar in [b for b in range(0, END, 8) if music(b)]:
+    for k, step in enumerate((0, 12, *(12 + s for s in minor(root(bar))))):
+        add(bar, pad(root(bar) + step, 8 * BEAT + 1.0) if bar + 8 <= silent or bar >= back else pad(root(bar) + step, (silent - bar) * BEAT), 0.10 if k < 2 else 0.05, (k - 2) * 0.3)
+# A heartbeat at first, then a ticking pulse, then drums.
+for beat in range(2, 28, 4):
+    add(beat, taiko(0.6), 0.35, to=close)
+    add(beat + 0.5, taiko(0.6), 0.2, to=close)
+for beat in np.arange(28, silent - 1, 0.5):
+    note = root(beat) + 24 + [0, *minor(root(beat))[1:], 12][int(beat * 2) % 4]
+    add(beat, pluck(note), 0.16 if beat < 92 else 0.11, 0.5 if int(beat * 2) % 2 else -0.5)
+for beat in np.arange(back, END - 10, 0.5):
+    note = root(beat) + 24 + [0, 12, *minor(root(beat))[1:]][int(beat * 2) % 4]
+    add(beat, pluck(note), 0.2, 0.5 if int(beat * 2) % 2 else -0.5)
+    add(beat, hat(), 0.05 if beat % 1 else 0.09, 0.2, close)
+    if beat % 1 == 0:
+        add(beat, taiko(0.8), 0.42, to=close)
+for beat in np.arange(64, 92, 2):
+    add(beat, taiko(0.8), 0.35, to=close)
+montage, title = spot("rescue"), spot("end")
+for beat in np.arange(montage, title, 0.5):  # the drums of the chase
+    if beat % 4 in (0, 1, 1.5, 2, 3, 3.5):
+        add(beat, taiko(0.8 if beat % 4 == 0 else 1.1), 0.62 if beat % 4 == 0 else 0.42, 0.3 if beat % 1 else -0.2, close)
+for k, beat in enumerate(np.arange(title - 4, title, 0.25)):
+    add(beat, taiko(1.2), 0.15 + 0.03 * k, 0.4 if k % 2 else -0.4, close)
+for at, shot, *_ in CUTS:
+    if shot and at:
+        add(at - 0.5, whoosh(), 0.22)
+for at, *_ in METHODS:
+    add(at, taiko(1.3), 0.5, to=close)
+for at, _, big, *_ in CARDS:
+    strong = big in ("133 LIGHTS", "DRIVEAROUND", "ONE.", "MORE.", "THING.") or "%" in big
+    add(at, boom(), 0.75 if strong else 0.4)
+    if strong:
+        add(at, brass(root(at) if music(at) else 38), 0.42)
+add(spot("crash"), boom(), 0.9)
+for at, beats in ((montage, 6), (title, 6), (155, 2.5), (back, 2), (198, 6)):
+    add(at - beats, riser(beats), 0.3)
+
+# The room: noise that dies away, by convolution.
+size = 2 ** int(np.ceil(np.log2(len(dry) + 4 * RATE)))
+def room(sound, seconds, fall):
+    wet = np.zeros_like(sound)
+    for side in (0, 1):
+        noise = np.convolve(rng.normal(size=int(seconds * RATE)), np.ones(10) / 10, "same") * np.exp(-time(seconds) * fall)
+        wet[:, side] = np.fft.irfft(np.fft.rfft(sound[:, side], size) * np.fft.rfft(noise / np.sqrt((noise**2).sum()), size), size)[: len(sound)]
+    return wet
+mix = (dry + close + 0.5 * room(dry, 3.5, 1.7) + 0.15 * room(close, 1.5, 4))[:n]
+
+speech, quiet = np.zeros_like(dry), np.ones(n)
+for beat, name, *_ in LINES:
+    sound, rate = sf.read(voices / f"{name}.wav")
+    sound = np.interp(np.arange(int(len(sound) / rate * RATE)) / RATE, np.arange(len(sound)) / rate, sound)
+    add(beat, sound / np.sqrt((sound[abs(sound) > 0.02] ** 2).mean()) * 0.12, 1.4, to=speech)
+    at, stop = beat * BEAT, beat * BEAT + lengths[name]
+    quiet = np.minimum(quiet, 1 - 0.62 * np.clip((clock - at + 0.2) / 0.2, 0, 1) * np.clip((stop + 0.35 - clock) / 0.35, 0, 1))
+speech = (speech + 0.22 * room(speech, 2.2, 3))[:n]
+mix = np.tanh(mix / np.percentile(abs(mix), 99.7) * 0.9) * 0.55
+mix *= (quiet * np.clip(clock / 1.5, 0, 1) * np.clip((n / RATE - clock) / 3, 0, 1))[:, None]
+both = mix + speech
+sf.write(out, both / max(1, abs(both).max() / 0.95), RATE)
