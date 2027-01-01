@@ -184,7 +184,7 @@ In rain the roads get wet within 30 s, and dry again as fast. Every value below 
 
 The estimates are checked by their result: a green light lets 22% fewer cars through a minute. Studies of motorways find 10 to 30% in heavy rain.
 
-`go run ./cmd/bench -rain`, average over the 10 test seeds ([all numbers](docs/project-story/data/rain-test/)):
+`go run ./cmd/bench -rain -lights internal/learn/trained.json`, average over the 10 test seeds ([all numbers](docs/project-story/data/rain-test/)):
 
 | 2,000 cars | Timer, dry | Timer, rain | Learned, dry | Learned, rain |
 |---|---|---|---|---|
@@ -204,7 +204,7 @@ Everyone in a car or on a motorbike is a commuter, about 73% of all vehicles. Ta
    In the app the car goes down on a lift. Nobody else parks on those places meanwhile.
 3. When 95% have arrived, they all drive home, to places outside the centre. Then it starts again, until it is switched off.
 
-`go run ./cmd/bench -rush`, minutes until 95% have arrived, average over the 10 test seeds ([all numbers](docs/project-story/data/rush-hour-test/rush.md)):
+`go run ./cmd/bench -rush -lights internal/learn/trained.json`, minutes until 95% have arrived, average over the 10 test seeds ([all numbers](docs/project-story/data/rush-hour-test/rush.md)):
 
 | Cars | Way | Timer | Max-pressure | Learned |
 |---|---|---|---|---|
