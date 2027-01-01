@@ -38,7 +38,7 @@ light on its way turns green for it, and drivers move aside so it can pass throu
 **Let it rain.** Press *Rain*. Streets shine, and a car needs twice the distance to stop, so drivers go slower and keep more room. About 12% fewer
 trips get done. The smart lights never practised in rain, and still bring 7% more drivers home than the timer does on a dry day (2,000 cars).
 
-![A wet street at night: tail lights smear over the asphalt while rain falls](docs/images/rain.jpg)
+![A wet street at night: lamps light up the rain below them, and tail lights smear over the asphalt](docs/images/rain.jpg)
 
 **Start the rush hour.** Press *Rush hour*. About 1,460 of the 2,000 drivers set off for work downtown, park in garages, and then all drive home again. The card counts
 how many have arrived. Use *Compare* to let both kinds of lights face it: with the smart lights everyone is at work after 19 minutes instead of 24 (average of 10 runs).

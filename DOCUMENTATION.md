@@ -344,6 +344,10 @@ pace is fair. Behind it the city goes on, but isn't drawn. "Block" in the app me
   within 100 m of the camera, and about 700 with the same outline farther away. Paint and glass reflect the sky and the street lamps, read from the lamp light map.
 - **Light trails** (`Trails.tsx`): a texture holds the last 30 places of every car, one every 0.3 s of city time. One instanced ribbon draws them all.
   Speed sets the colour. Standing cars glow red instead, and streaks fade close to the camera.
+- **Light cones** (`lightCones.ts`): each shows its far wall, brighter where the eye looks through more lit air, so edges are soft without tracing rays. Lamps show them up to 420 m away, headlights up to 180 m. Close to the eye they fade, or
+  standing in one would fog the view. In a queue the headlight cones shrink, because the next car is in the way.
+- **Glow and colors** (`finish.ts`): copies the finished picture from the screen, shrinks its bright parts in five steps, adds them back up as a glow and grades the colors. Working on a copy keeps the drawing before it, and its smooth edges, as they were.
+  Without the limit of 60 pictures per second, an M1 Max drew 190 to 265 at night with both (2,000 cars, 2880 × 1800 pixels, two cities being the slowest).
 - **Rain** (`model.wet`, 1 on a wet street): the shader darkens the ground and adds what it mirrors: five looks into the lamp light map along the view, and the walls behind. Puddles mirror more, grass hardly anything.
   A mirror image of every car's lamps is smeared toward the camera (`Cars.tsx`). Drops (`Rain.tsx`) fall through a box around the camera that grows with its height, so it rains the same from a roof and from above the city.
 - **Garages** (`Cars.tsx`): a car that is parked and braking is in a garage. It sinks out of sight within 1.6 s, and can't be clicked there.

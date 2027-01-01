@@ -569,6 +569,14 @@ destination, and add BFS and DFS. Decisions:
 
 What it also shows honestly: in heavy traffic A\* saves less, because it guesses the rest of the way as if the roads were free. In the test, with small made-up delays, it looks at half as many streets as Dijkstra, in the picture at 277 against 383.
 
+**Light you can see (Igor, 31 December).** Igor found a list of twelve graphics tricks for games on TikTok and asked which would help here. About half were already in the city. Four were worth adding: light cones, a color grade with glow, a night sky, and finer
+surfaces. True mirrors would draw the city twice, motion blur would hide the cars, and light scattering under the surface is for skin and wax. The first two are built:
+
+- **Cones in the rain.** Lamps and headlights light up the air, faintly when it is dry and clearly when it rains.
+- **Glow as a last step.** It works on a copy of the finished picture, so nothing before it changed.
+- **Three corrections after looking at it.** At first the queues were overexposed. Standing under a lamp turned the whole view orange. And headlights shone through the car in front.
+- **Only at night.** By day the city stays a white model, and the flat map stays a plan.
+
 **Its own repository? (Igor)** Igor suggested one for a Blood backend. Not yet: the two versions have to change together, and there is no Blood backend so far. If there is one, it gets its own.
 
 **A skill for videos (Igor).** Igor put together a setup for explainer videos with a natural voice, because the
